@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "92467317971",
+    "project_id": "isd-app-51310",
+    "storage_bucket": "isd-app-51310.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:92467317971:android:c26d6ef166e6394f961826",
+        "android_client_info": {
+          "package_name": "com.example.isd_application"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDmlMElhzdtAss-TJvk8CP0GvzUvYeTtkI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
