@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:isd_application/auth_wrapper.dart';
 import 'package:isd_application/firebase_options.dart';
 import 'package:isd_application/screens/admin_home_screen.dart';
+import 'package:isd_application/screens/login_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,6 +20,15 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Flutter Demo',
       theme: ThemeData(
+        appBarTheme: AppBarTheme(
+          titleTextStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w500,
+            color: Colors.black,
+          ),
+
+          centerTitle: true,
+        ),
+
         visualDensity: VisualDensity.adaptivePlatformDensity,
         colorScheme: ColorScheme.fromSeed(
           seedColor: Color(0xFF000000),

@@ -48,8 +48,8 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _loginToggle(bool value) {
-    isLogin.value = value;
+  void _loginToggle() {
+    isLogin.value = !isLogin.value;
   }
 
   @override
@@ -118,12 +118,12 @@ class _LoginScreenState extends State<LoginScreen> {
                           MyTabButton(
                             label: 'Login',
                             isSelected: isLogin.value,
-                            onTap: () => _loginToggle(true),
+                            onTap: () => _loginToggle(),
                           ),
                           MyTabButton(
                             label: 'Sign Up',
                             isSelected: !isLogin.value,
-                            onTap: () => _loginToggle(false),
+                            onTap: () => _loginToggle(),
                           ),
                         ],
                       ),

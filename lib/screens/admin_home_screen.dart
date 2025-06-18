@@ -2,6 +2,9 @@ import 'dart:math' as math;
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:isd_application/screens/incentives_screen.dart';
+import 'package:isd_application/screens/signup_screen.dart';
+import 'package:isd_application/screens/user_details_screen.dart';
 import 'package:isd_application/widgets/my_small_tab_button.dart';
 import 'package:isd_application/widgets/my_tab_button.dart';
 
@@ -12,11 +15,45 @@ class AdminHomeScreen extends StatefulWidget {
   State<AdminHomeScreen> createState() => _AdminHomeScreenState();
 }
 
-class _AdminHomeScreenState extends State<AdminHomeScreen> {
+class _AdminHomeScreenState extends State<AdminHomeScreen>
+    with SingleTickerProviderStateMixin {
   ValueNotifier<int> selectedIndex = ValueNotifier(0);
+  ValueNotifier<bool> add = ValueNotifier(false);
   double paid = 25000;
   double pending = 10000;
   double totalIncentive = 100000;
+  late AnimationController _controller;
+  late Animation<Offset> _slideAnimation;
+
+  @override
+  void initState() {
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 300), // Animation duration
+      vsync: this,
+    );
+
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0, 1.0),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: Curves.easeOutCubic, // A smooth curve for the sliding motion
+      ),
+    );
+
+    // Listen to changes in 'showMiniFabs' to trigger the animation
+    add.addListener(() {
+      if (add.value) {
+        _controller.forward(); // Play animation forward (slide down into view)
+      } else {
+        _controller
+            .reverse(); // Play animation in reverse (slide up out of view)
+      }
+    });
+    super.initState();
+  }
+
   @override
   Widget build(BuildContext context) {
     Future<void> signOut() async {
@@ -24,14 +61,9 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('DashBoard', style: TextStyle(fontWeight: FontWeight.w500)),
-
-        forceMaterialTransparency: true,
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: Text('DashBoard'), forceMaterialTransparency: true),
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
 
         child: Column(
           children: [
@@ -88,138 +120,174 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
               ),
             ),
             SizedBox(height: 12),
-            Container(
-              padding: EdgeInsets.all(12),
-
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.secondary,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.person_outline_rounded, size: 50),
-                  SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Lidin Alby',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 16,
-                        ),
-                      ),
-                      Text('58469', style: TextStyle(fontSize: 12)),
-                      Text('9422477913', style: TextStyle(fontSize: 12)),
-
-                      // Text(''),
-                      Text('Units Sold: 40', style: TextStyle(fontSize: 12)),
-                    ],
-                  ),
-                  Spacer(),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Units Sold: ',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        '40',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        'Paid: ',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        '₹ 25,000',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        'Pending: ',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        '₹ 3,000',
-                        style: TextStyle(
-                          fontSize: 18,
-                          color: Colors.red[600],
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(width: 16),
-                  SizedBox(
-                    height: 50,
-                    width: 50,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 8,
-                      value: paid / totalIncentive,
-                      strokeCap: StrokeCap.round,
-                      backgroundColor: Colors.white,
+            InkWell(
+              onTap:
+                  () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => UserDetailsScreen(),
                     ),
                   ),
-                  Column(
-                    children: [
-                      // SizedBox(height: 10),
-                      // Column(
-                      //   crossAxisAlignment: CrossAxisAlignment.start,
-                      //   children: [
-                      //     Text.rich(
-                      //       TextSpan(
-                      //         children: [
-                      //           TextSpan(text: 'Paid: '),
-                      //           TextSpan(
-                      //             text: '25,000',
-                      //             style: TextStyle(color: Colors.green[800]),
-                      //           ),
-                      //         ],
-                      //       ),
-                      //       style: TextStyle(fontSize: 10),
-                      //     ),
-                      //     Text.rich(
-                      //       TextSpan(
-                      //         children: [
-                      //           TextSpan(text: 'Pending: '),
-                      //           TextSpan(
-                      //             text: '3,000',
-                      //             style: TextStyle(color: Colors.red[800]),
-                      //           ),
-                      //         ],
-                      //       ),
-                      //       style: TextStyle(fontSize: 10),
-                      //     ),
-                      //   ],
-                      // ),
-                    ],
-                  ),
-                ],
+              borderRadius: BorderRadius.circular(12),
+              child: Ink(
+                padding: EdgeInsets.fromLTRB(12, 16, 16, 10),
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.secondary,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.person_outline_rounded, size: 50),
+                    SizedBox(width: 8),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Lidin Alby',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
+                        ),
+                        Text('58469', style: TextStyle(fontSize: 12)),
+                        Text(
+                          'lidinalby@gmail.com',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                        Text('9422477913', style: TextStyle(fontSize: 12)),
+                      ],
+                    ),
+                    Spacer(),
+
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            SizedBox(
+                              height: 65,
+                              width: 65,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 8,
+                                value: paid / totalIncentive,
+                                strokeCap: StrokeCap.round,
+                                backgroundColor: Colors.white,
+                              ),
+                            ),
+
+                            Column(
+                              children: [
+                                Text(
+                                  'Units',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  '40',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Text(
+                              '₹ 25,000  |  ',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              '₹ 3,000',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.red[700],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {},
-        child: Icon(Icons.add_rounded),
+      floatingActionButton: ValueListenableBuilder(
+        valueListenable: add,
+        builder: (context, value, child) {
+          return Column(
+            spacing: 6,
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              SlideTransition(
+                position: _slideAnimation,
+
+                child: AnimatedOpacity(
+                  duration: Duration(milliseconds: 300),
+                  opacity: value ? 1 : 0,
+                  child: Column(
+                    children: [
+                      FloatingActionButton(
+                        heroTag: 'Incentives',
+                        mini: true,
+                        onPressed:
+                            () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => IncentivesScreen(),
+                              ),
+                            ),
+
+                        child: Icon(Icons.attach_money_rounded),
+                      ),
+                      FloatingActionButton(
+                        heroTag: 'addUser',
+                        mini: true,
+                        onPressed:
+                            () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder:
+                                    (context) => Scaffold(
+                                      appBar: AppBar(title: Text('Add User')),
+                                      body: SignupScreen(),
+                                    ),
+                              ),
+                            ),
+                        child: Icon(Icons.person_outline_rounded),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              FloatingActionButton(
+                heroTag: 'add',
+                onPressed: () {
+                  add.value = !value;
+                },
+                child: AnimatedRotation(
+                  duration: Duration(milliseconds: 300),
+                  turns: value ? 1 : 1,
+                  child: Icon(value ? Icons.close : Icons.add_rounded),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
