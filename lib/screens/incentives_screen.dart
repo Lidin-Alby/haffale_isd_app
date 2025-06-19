@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:isd_application/screens/add_product_dialog.dart';
 
 class IncentivesScreen extends StatefulWidget {
   const IncentivesScreen({super.key});
@@ -121,11 +122,7 @@ class _IncentivesScreenState extends State<IncentivesScreen> {
                               onPressed:
                                   () => showDialog(
                                     context: context,
-                                    builder:
-                                        (context) => AlertDialog(
-                                          title: Text('Add Item'),
-                                          content: Text('data'),
-                                        ),
+                                    builder: (context) => AddProductDialog(),
                                   ),
                               child: Icon(Icons.add),
                             ),
