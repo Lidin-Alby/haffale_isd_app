@@ -16,11 +16,11 @@ class Incentive {
       products: parsedProducts,
     );
   }
-  Map toJson() {
+  Map<String, dynamic> toJson() {
     return {
       'incentiveTitle': incentiveTitle,
       'products': products.map((product) => product.toJson()).toList(),
-      'createdAt': FieldValue.serverTimestamp(),
+      'modified': FieldValue.serverTimestamp(),
     };
   }
 }

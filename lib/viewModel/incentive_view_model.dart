@@ -64,13 +64,11 @@ class IncentiveViewModel {
       List<Incentive> fetchedIncentives = [];
       List<QueryDocumentSnapshot> incentives = data.docs;
       for (var doc in incentives) {
-        final incentiveTitle = doc['name'];
-        var productsData = await doc.reference.collection('products').get();
-        List<Product> products =
-            productsData.docs.map((e) => Product.fromJson(e.data())).toList();
-        fetchedIncentives.add(
-          Incentive(incentiveTitle: incentiveTitle, products: products),
-        );
+        // final incentiveTitle = doc['name'];
+        // var productsData = await doc.reference.collection('products').get();
+        // List<Product> products =
+        //     productsData.docs.map((e) => Product.fromJson(e.data())).toList();
+        fetchedIncentives.add(Incentive.fromJson(doc.data()));
       }
 
       incentiveListenable.value = IncentiveDataState.success(fetchedIncentives);
@@ -85,17 +83,7 @@ class IncentiveViewModel {
       await _firestore
           .collection('incentives')
           .doc(incentive.incentiveTitle)
-          .set({
-            'name': incentive.incentiveTitle,
-            'createdAt': FieldValue.serverTimestamp(),
-          });
-      for (Product product in incentive.products) {
-        await _firestore
-            .collection('incentives')
-            .doc(incentive.incentiveTitle)
-            .collection('products')
-            .add(product.toJson());
-      }
+          .set(incentive.toJson());
 
       incentiveSaveListenable.value = IncentiveSaveState.success();
       getAllIncentives();

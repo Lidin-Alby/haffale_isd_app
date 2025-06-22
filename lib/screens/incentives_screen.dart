@@ -15,12 +15,32 @@ class IncentivesScreen extends StatefulWidget {
 }
 
 class _IncentivesScreenState extends State<IncentivesScreen> {
-  // List<Map<String, TextEditingController>> productControllers = [];
+  TextEditingController incentiveTitleController = TextEditingController();
   List<Map<String, TextEditingController>> productControllers = [];
 
   final IncentiveViewModel _incentiveViewModel = IncentiveViewModel();
   ValueNotifier<int?> edit = ValueNotifier(null);
   int newProduct = 0;
+
+  saveIncentive(bool createNew) {
+    _incentiveViewModel.addIncentive(
+      Incentive(
+        incentiveTitle:
+            createNew
+                ? '${incentiveTitleController.text.trim()}(1)'
+                : incentiveTitleController.text.trim(),
+        products:
+            productControllers
+                .map(
+                  (e) => Product(
+                    productName: e['productName']!.text.trim(),
+                    incentiveAmt: double.parse(e['incentiveAmt']!.text.trim()),
+                  ),
+                )
+                .toList(),
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -82,19 +102,27 @@ class _IncentivesScreenState extends State<IncentivesScreen> {
                           itemBuilder: (context, index) {
                             bool isEditing = selectedIndex == index;
                             Incentive incentive = incentives[index];
-                            if (isEditing && productControllers.isEmpty) {
-                              productControllers =
-                                  incentive.products.map((product) {
-                                    return {
-                                      'productName': TextEditingController(
-                                        text: product.productName,
-                                      ),
-                                      'incentiveAmt': TextEditingController(
-                                        text: product.incentiveAmt.toString(),
-                                      ),
-                                    };
-                                  }).toList();
+                            if (isEditing) {
+                              incentiveTitleController.text =
+                                  incentive.incentiveTitle;
+
+                              if (productControllers.isEmpty) {
+                                productControllers =
+                                    incentive.products.map((product) {
+                                      return {
+                                        'productName': TextEditingController(
+                                          text: product.productName,
+                                        ),
+                                        'incentiveAmt': TextEditingController(
+                                          text: product.incentiveAmt.toString(),
+                                        ),
+                                      };
+                                    }).toList();
+                              }
                             }
+
+                            final GlobalKey<FormState> formKey =
+                                GlobalKey<FormState>();
 
                             return Padding(
                               padding: const EdgeInsets.symmetric(
@@ -129,169 +157,229 @@ class _IncentivesScreenState extends State<IncentivesScreen> {
                                           ),
                                   child: Padding(
                                     padding: const EdgeInsets.all(12),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Expanded(
-                                              child: AnimatedSize(
-                                                duration: Duration(
-                                                  milliseconds: 300,
-                                                ),
-                                                child:
-                                                    isEditing
-                                                        ? TextFormField(
-                                                          initialValue:
-                                                              incentives[index]
-                                                                  .incentiveTitle,
-                                                          decoration:
-                                                              InputDecoration(
-                                                                isDense: true,
-                                                                label: Text(
-                                                                  'Incentive Title',
-                                                                ),
-                                                              ),
-                                                        )
-                                                        : Text(
-                                                          incentives[index]
-                                                              .incentiveTitle
-                                                              .toString(),
-                                                          style: TextStyle(
-                                                            fontSize: 20,
-                                                            fontWeight:
-                                                                FontWeight.w600,
-                                                          ),
-                                                        ),
-                                              ),
-                                            ),
-                                            if (!isEditing)
-                                              SizedBox(
-                                                height: 35,
-                                                width: 35,
-                                                child: IconButton.outlined(
-                                                  onPressed: () {
-                                                    edit.value = index;
-                                                  },
-                                                  icon: Icon(
-                                                    Icons.edit_outlined,
-                                                  ),
-                                                  style: IconButton.styleFrom(
-                                                    padding: EdgeInsets.all(5),
-                                                  ),
-                                                ),
-                                              ),
-                                          ],
-                                        ),
-                                        SizedBox(height: 4),
-
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            left: 40,
-                                          ),
-                                          child: Column(
-                                            // mainAxisAlignment: MainAxisAlignment.end,
+                                    child: Form(
+                                      key: formKey,
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
                                             crossAxisAlignment:
-                                                CrossAxisAlignment.end,
+                                                CrossAxisAlignment.start,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
-                                              if (!isEditing)
-                                                for (Product p in incentive
-                                                    .products
-                                                    .take(2))
-                                                  Text(
-                                                    '${p.productName}:   ${p.incentiveAmt}',
+                                              Expanded(
+                                                child: AnimatedSize(
+                                                  duration: Duration(
+                                                    milliseconds: 300,
                                                   ),
-                                              if (isEditing)
-                                                for (Map product
-                                                    in productControllers)
-                                                  ProductControllerWidget(
-                                                    product: product,
-                                                    onPressed: (product) {
+                                                  child:
+                                                      isEditing
+                                                          ? TextFormField(
+                                                            controller:
+                                                                incentiveTitleController,
+                                                            validator: (value) {
+                                                              if (value!
+                                                                  .trim()
+                                                                  .isEmpty) {
+                                                                return 'Field cannot be empty';
+                                                              }
+                                                              return null;
+                                                            },
+
+                                                            decoration:
+                                                                InputDecoration(
+                                                                  isDense: true,
+                                                                  label: Text(
+                                                                    'Incentive Title',
+                                                                  ),
+                                                                ),
+                                                          )
+                                                          : Text(
+                                                            incentives[index]
+                                                                .incentiveTitle
+                                                                .toString(),
+                                                            style: TextStyle(
+                                                              fontSize: 20,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w600,
+                                                            ),
+                                                          ),
+                                                ),
+                                              ),
+                                              if (!isEditing)
+                                                SizedBox(
+                                                  height: 35,
+                                                  width: 35,
+                                                  child: IconButton.outlined(
+                                                    onPressed: () {
+                                                      edit.value = index;
+                                                    },
+                                                    icon: Icon(
+                                                      Icons.edit_outlined,
+                                                    ),
+                                                    style: IconButton.styleFrom(
+                                                      padding: EdgeInsets.all(
+                                                        5,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
+                                          SizedBox(height: 4),
+
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                              left: 40,
+                                            ),
+                                            child: Column(
+                                              // mainAxisAlignment: MainAxisAlignment.end,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.end,
+                                              children: [
+                                                if (!isEditing)
+                                                  for (Product p in incentive
+                                                      .products
+                                                      .take(2))
+                                                    Text(
+                                                      '${p.productName}:   ${p.incentiveAmt}',
+                                                    ),
+                                                if (isEditing)
+                                                  for (Map product
+                                                      in productControllers)
+                                                    ProductControllerWidget(
+                                                      validator: (value) {
+                                                        if (value!
+                                                            .trim()
+                                                            .isEmpty) {
+                                                          return 'Field cannot be empty';
+                                                        }
+                                                        // if()
+                                                        return null;
+                                                      },
+                                                      product: product,
+                                                      onPressed: (product) {
+                                                        setState(() {
+                                                          productControllers
+                                                              .remove(product);
+                                                        });
+                                                      },
+                                                    ),
+                                                if (isEditing)
+                                                  TextButton(
+                                                    onPressed: () {
                                                       setState(() {
-                                                        productControllers
-                                                            .remove(product);
+                                                        productControllers.add({
+                                                          'productName':
+                                                              TextEditingController(),
+                                                          'incentiveAmt':
+                                                              TextEditingController(),
+                                                        });
                                                       });
                                                     },
+                                                    child: Icon(Icons.add),
                                                   ),
-                                              if (isEditing)
-                                                TextButton(
-                                                  onPressed: () {
-                                                    setState(() {
-                                                      productControllers.add({
-                                                        'productName':
-                                                            TextEditingController(),
-                                                        'incentiveAmt':
-                                                            TextEditingController(),
-                                                      });
-                                                    });
-                                                  },
-                                                  child: Icon(Icons.add),
-                                                ),
-                                              SizedBox(height: 6),
-                                            ],
+                                                SizedBox(height: 6),
+                                              ],
+                                            ),
                                           ),
-                                        ),
-                                        AnimatedSize(
-                                          duration: Duration(milliseconds: 300),
-                                          // curve: Curves.easeInOut,
-                                          child: Column(
-                                            children: [
-                                              if (isEditing)
-                                                SizedBox(height: 20),
-                                              if (isEditing)
-                                                Row(
-                                                  spacing: 6,
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.end,
-                                                  children: [
-                                                    SizedBox(
-                                                      height: 35,
-                                                      width: 72,
-                                                      child: OutlinedButton(
-                                                        onPressed: () {
-                                                          edit.value = null;
-                                                        },
+                                          AnimatedSize(
+                                            duration: Duration(
+                                              milliseconds: 300,
+                                            ),
+                                            // curve: Curves.easeInOut,
+                                            child: Column(
+                                              children: [
+                                                if (isEditing)
+                                                  SizedBox(height: 20),
+                                                if (isEditing)
+                                                  Row(
+                                                    spacing: 6,
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment.end,
+                                                    children: [
+                                                      SizedBox(
+                                                        height: 35,
+                                                        width: 72,
+                                                        child: OutlinedButton(
+                                                          onPressed: () {
+                                                            edit.value = null;
+                                                          },
 
-                                                        style: FilledButton.styleFrom(
-                                                          padding:
-                                                              EdgeInsets.symmetric(
-                                                                horizontal: 0,
-                                                              ),
+                                                          style: FilledButton.styleFrom(
+                                                            padding:
+                                                                EdgeInsets.symmetric(
+                                                                  horizontal: 0,
+                                                                ),
+                                                          ),
+                                                          child: Text('Cancel'),
                                                         ),
-                                                        child: Text('Cancel'),
                                                       ),
-                                                    ),
-                                                    SizedBox(
-                                                      height: 35,
-                                                      width: 72,
-                                                      child: FilledButton(
-                                                        onPressed: () {
-                                                          _incentiveViewModel
-                                                              .addIncentive(
-                                                                incentive,
-                                                              );
-                                                        },
+                                                      SizedBox(
+                                                        height: 35,
+                                                        width: 72,
+                                                        child: FilledButton(
+                                                          onPressed:
+                                                              () => showDialog(
+                                                                context:
+                                                                    context,
+                                                                builder:
+                                                                    (
+                                                                      context,
+                                                                    ) => AlertDialog(
+                                                                      content: Text(
+                                                                        'Create as New?',
+                                                                      ),
+                                                                      actions: [
+                                                                        OutlinedButton(
+                                                                          onPressed: () {
+                                                                            Navigator.pop(
+                                                                              context,
+                                                                            );
+                                                                            saveIncentive(
+                                                                              false,
+                                                                            );
+                                                                          },
+                                                                          child: Text(
+                                                                            'No',
+                                                                          ),
+                                                                        ),
+                                                                        FilledButton(
+                                                                          onPressed: () {
+                                                                            Navigator.pop(
+                                                                              context,
+                                                                            );
+                                                                            saveIncentive(
+                                                                              true,
+                                                                            );
+                                                                          },
+                                                                          child: Text(
+                                                                            'Yes',
+                                                                          ),
+                                                                        ),
+                                                                      ],
+                                                                    ),
+                                                              ),
 
-                                                        style: FilledButton.styleFrom(
-                                                          padding:
-                                                              EdgeInsets.symmetric(
-                                                                horizontal: 0,
-                                                              ),
+                                                          style: FilledButton.styleFrom(
+                                                            padding:
+                                                                EdgeInsets.symmetric(
+                                                                  horizontal: 0,
+                                                                ),
+                                                          ),
+                                                          child: Text('Save'),
                                                         ),
-                                                        child: Text('Save'),
                                                       ),
-                                                    ),
-                                                  ],
-                                                ),
-                                            ],
+                                                    ],
+                                                  ),
+                                              ],
+                                            ),
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),

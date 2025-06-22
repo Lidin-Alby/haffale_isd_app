@@ -5,8 +5,10 @@ class ProductControllerWidget extends StatelessWidget {
     super.key,
     required this.product,
     required this.onPressed,
+    required this.validator,
   });
   final Map product;
+  final Function(String? value) validator;
   final Function(Map product) onPressed;
 
   @override
@@ -16,12 +18,14 @@ class ProductControllerWidget extends StatelessWidget {
       children: [
         Expanded(
           child: TextFormField(
+            validator: (value) => validator(value),
             controller: product['productName'],
             decoration: InputDecoration(isDense: true, label: Text('Product')),
           ),
         ),
         Expanded(
           child: TextFormField(
+            validator: (value) => validator(value),
             controller: product['incentiveAmt'],
             decoration: InputDecoration(
               isDense: true,

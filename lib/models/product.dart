@@ -16,7 +16,7 @@ class Product {
     return {
       'productName': productName,
       'incentiveAmt': incentiveAmt,
-      'createdAt': FieldValue.serverTimestamp(),
+      // 'createdAt': FieldValue.serverTimestamp(),
     };
   }
 }

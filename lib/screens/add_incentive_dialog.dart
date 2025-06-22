@@ -46,6 +46,7 @@ class _AddIncentiveDialogState extends State<AddIncentiveDialog> {
                     children: [
                       for (Map product in productControllers)
                         ProductControllerWidget(
+                          validator: (value) {},
                           product: product,
                           onPressed: (product) {
                             setState(() {
