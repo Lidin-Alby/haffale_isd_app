@@ -63,6 +63,7 @@ class IncentiveViewModel {
       var data = await _firestore.collection('incentives').get();
       List<Incentive> fetchedIncentives = [];
       List<QueryDocumentSnapshot> incentives = data.docs;
+
       for (var doc in incentives) {
         // final incentiveTitle = doc['name'];
         // var productsData = await doc.reference.collection('products').get();
@@ -73,6 +74,7 @@ class IncentiveViewModel {
 
       incentiveListenable.value = IncentiveDataState.success(fetchedIncentives);
     } catch (e) {
+      print(e);
       incentiveListenable.value = IncentiveDataState.error(e.toString());
     }
   }

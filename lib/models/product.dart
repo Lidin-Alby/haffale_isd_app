@@ -1,22 +1,22 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-class Product {
-  final String productName;
+class ProductDetails {
+  // final String productName;
   final double incentiveAmt;
 
-  Product({required this.productName, required this.incentiveAmt});
+  ProductDetails({required this.incentiveAmt});
 
-  factory Product.fromJson(json) {
-    return Product(
-      productName: json['productName'],
+  factory ProductDetails.fromJson(json) {
+    return ProductDetails(
+      // productName: json['productName'],
       incentiveAmt: json['incentiveAmt'],
     );
   }
   Map<String, dynamic> toJson() {
     return {
-      'productName': productName,
+      // 'productName': productName,
       'incentiveAmt': incentiveAmt,
-      // 'createdAt': FieldValue.serverTimestamp(),
+      'modified': FieldValue.serverTimestamp(),
     };
   }
 }

@@ -22,24 +22,52 @@ class _IncentivesScreenState extends State<IncentivesScreen> {
   ValueNotifier<int?> edit = ValueNotifier(null);
   int newProduct = 0;
 
+  checkDupliacte(GlobalKey<FormState> formKey) {
+    if (formKey.currentState!.validate()) {
+      showDialog(
+        context: context,
+        builder:
+            (context) => AlertDialog(
+              content: Text('Create as New?'),
+              actions: [
+                OutlinedButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    saveIncentive(false);
+                  },
+                  child: Text('No'),
+                ),
+                FilledButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    saveIncentive(true);
+                  },
+                  child: Text('Yes'),
+                ),
+              ],
+            ),
+      );
+    }
+  }
+
   saveIncentive(bool createNew) {
-    _incentiveViewModel.addIncentive(
-      Incentive(
-        incentiveTitle:
-            createNew
-                ? '${incentiveTitleController.text.trim()}(1)'
-                : incentiveTitleController.text.trim(),
-        products:
-            productControllers
-                .map(
-                  (e) => Product(
-                    productName: e['productName']!.text.trim(),
-                    incentiveAmt: double.parse(e['incentiveAmt']!.text.trim()),
-                  ),
-                )
-                .toList(),
-      ),
-    );
+    // _incentiveViewModel.addIncentive(
+    //   Incentive(
+    //     incentiveTitle:
+    //         createNew
+    //             ? '${incentiveTitleController.text.trim()}(1)'
+    //             : incentiveTitleController.text.trim(),
+    //     products:
+    //         productControllers
+    //             .map(
+    //               (e) => Product(
+    //                 productName: e['productName']!.text.trim(),
+    //                 incentiveAmt: double.parse(e['incentiveAmt']!.text.trim()),
+    //               ),
+    //             )
+    //             .toList(),
+    //   ),
+    // );
   }
 
   @override
@@ -107,17 +135,17 @@ class _IncentivesScreenState extends State<IncentivesScreen> {
                                   incentive.incentiveTitle;
 
                               if (productControllers.isEmpty) {
-                                productControllers =
-                                    incentive.products.map((product) {
-                                      return {
-                                        'productName': TextEditingController(
-                                          text: product.productName,
-                                        ),
-                                        'incentiveAmt': TextEditingController(
-                                          text: product.incentiveAmt.toString(),
-                                        ),
-                                      };
-                                    }).toList();
+                                // productControllers =
+                                //     incentive.products.map((product) {
+                                //       return {
+                                //         'productName': TextEditingController(
+                                //           text: product.productName,
+                                //         ),
+                                //         'incentiveAmt': TextEditingController(
+                                //           text: product.incentiveAmt.toString(),
+                                //         ),
+                                //       };
+                                //     }).toList();
                               }
                             }
 
@@ -240,34 +268,43 @@ class _IncentivesScreenState extends State<IncentivesScreen> {
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.end,
                                               children: [
-                                                if (!isEditing)
-                                                  for (Product p in incentive
-                                                      .products
-                                                      .take(2))
-                                                    Text(
-                                                      '${p.productName}:   ${p.incentiveAmt}',
-                                                    ),
-                                                if (isEditing)
-                                                  for (Map product
-                                                      in productControllers)
-                                                    ProductControllerWidget(
-                                                      validator: (value) {
-                                                        if (value!
-                                                            .trim()
-                                                            .isEmpty) {
-                                                          return 'Field cannot be empty';
-                                                        }
-                                                        // if()
-                                                        return null;
-                                                      },
-                                                      product: product,
-                                                      onPressed: (product) {
-                                                        setState(() {
-                                                          productControllers
-                                                              .remove(product);
-                                                        });
-                                                      },
-                                                    ),
+                                                // if (!isEditing)
+                                                //   for (Product p in incentive
+                                                //       .products
+                                                //       .take(2))
+                                                //     Text(
+                                                //       '${p.productName}:   ${p.incentiveAmt}',
+                                                //     ),
+                                                // if (isEditing)
+                                                //   for (Map product
+                                                //       in productControllers)
+                                                //     ProductControllerWidget(
+                                                //       validator: (value) {
+                                                //         if (value!
+                                                //             .trim()
+                                                //             .isEmpty) {
+                                                //           return 'Field cannot be empty';
+                                                //         }
+                                                //         for (var i
+                                                //             in productControllers) {
+                                                //           if (value.trim() ==
+                                                //               i['productName']!
+                                                //                   .text
+                                                //                   .trim()) {
+                                                //             return 'product already exsists';
+                                                //           }
+                                                //         }
+
+                                                //         return null;
+                                                //       },
+                                                //       product: product,
+                                                //       onPressed: (product) {
+                                                //         setState(() {
+                                                //           productControllers
+                                                //               .remove(product);
+                                                //         });
+                                                //       },
+                                                //     ),
                                                 if (isEditing)
                                                   TextButton(
                                                     onPressed: () {
@@ -323,46 +360,10 @@ class _IncentivesScreenState extends State<IncentivesScreen> {
                                                         width: 72,
                                                         child: FilledButton(
                                                           onPressed:
-                                                              () => showDialog(
-                                                                context:
-                                                                    context,
-                                                                builder:
-                                                                    (
-                                                                      context,
-                                                                    ) => AlertDialog(
-                                                                      content: Text(
-                                                                        'Create as New?',
-                                                                      ),
-                                                                      actions: [
-                                                                        OutlinedButton(
-                                                                          onPressed: () {
-                                                                            Navigator.pop(
-                                                                              context,
-                                                                            );
-                                                                            saveIncentive(
-                                                                              false,
-                                                                            );
-                                                                          },
-                                                                          child: Text(
-                                                                            'No',
-                                                                          ),
-                                                                        ),
-                                                                        FilledButton(
-                                                                          onPressed: () {
-                                                                            Navigator.pop(
-                                                                              context,
-                                                                            );
-                                                                            saveIncentive(
-                                                                              true,
-                                                                            );
-                                                                          },
-                                                                          child: Text(
-                                                                            'Yes',
-                                                                          ),
-                                                                        ),
-                                                                      ],
-                                                                    ),
-                                                              ),
+                                                              () =>
+                                                                  checkDupliacte(
+                                                                    formKey,
+                                                                  ),
 
                                                           style: FilledButton.styleFrom(
                                                             padding:

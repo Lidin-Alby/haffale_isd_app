@@ -3,13 +3,15 @@ import 'package:flutter/material.dart';
 class ProductControllerWidget extends StatelessWidget {
   const ProductControllerWidget({
     super.key,
-    required this.product,
+    required this.productName,
     required this.onPressed,
     required this.validator,
+    required this.productDetails,
   });
-  final Map product;
+  final TextEditingController productName;
+  final Map<String, TextEditingController> productDetails;
   final Function(String? value) validator;
-  final Function(Map product) onPressed;
+  final Function(String product) onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -19,14 +21,14 @@ class ProductControllerWidget extends StatelessWidget {
         Expanded(
           child: TextFormField(
             validator: (value) => validator(value),
-            controller: product['productName'],
+            controller: productName,
             decoration: InputDecoration(isDense: true, label: Text('Product')),
           ),
         ),
         Expanded(
           child: TextFormField(
             validator: (value) => validator(value),
-            controller: product['incentiveAmt'],
+            controller: productDetails['incentiveAmt'],
             decoration: InputDecoration(
               isDense: true,
               label: Text('Incentive'),
@@ -34,7 +36,7 @@ class ProductControllerWidget extends StatelessWidget {
           ),
         ),
         IconButton(
-          onPressed: () => onPressed(product),
+          onPressed: () => onPressed(productName.text.trim()),
           icon: Icon(Icons.delete_outline, color: Colors.red),
         ),
       ],

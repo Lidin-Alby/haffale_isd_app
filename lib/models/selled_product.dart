@@ -1,7 +1,7 @@
 import 'package:isd_application/models/product.dart';
 
 class SelledProduct {
-  final Product product;
+  final String product;
   final int qty;
   final DateTime date;
   final String invoice;

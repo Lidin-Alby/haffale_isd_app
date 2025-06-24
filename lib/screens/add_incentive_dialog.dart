@@ -14,7 +14,8 @@ class AddIncentiveDialog extends StatefulWidget {
 
 class _AddIncentiveDialogState extends State<AddIncentiveDialog> {
   TextEditingController incentiveTitle = TextEditingController();
-  List<Map<String, TextEditingController>> productControllers = [];
+  Map<TextEditingController, Map<String, TextEditingController>>
+  productControllers = {};
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder(
@@ -44,10 +45,12 @@ class _AddIncentiveDialogState extends State<AddIncentiveDialog> {
                     mainAxisSize: MainAxisSize.min,
                     spacing: 6,
                     children: [
-                      for (Map product in productControllers)
+                      for (var productName in productControllers.keys)
                         ProductControllerWidget(
                           validator: (value) {},
-                          product: product,
+                          productName: productName,
+                          productDetails: productControllers[productName]!,
+
                           onPressed: (product) {
                             setState(() {
                               productControllers.remove(product);
@@ -57,9 +60,10 @@ class _AddIncentiveDialogState extends State<AddIncentiveDialog> {
                       TextButton(
                         onPressed: () {
                           setState(() {
-                            productControllers.add({
-                              'productName': TextEditingController(),
-                              'incentiveAmt': TextEditingController(),
+                            productControllers.addAll({
+                              TextEditingController(): {
+                                'incentiveAmt': TextEditingController(),
+                              },
                             });
                           });
                         },
@@ -90,15 +94,13 @@ class _AddIncentiveDialogState extends State<AddIncentiveDialog> {
                       () => widget.incentiveViewModel.addIncentive(
                         Incentive(
                           incentiveTitle: incentiveTitle.text.trim(),
-                          products: List.generate(
-                            productControllers.length,
-                            (index) => Product(
-                              productName:
-                                  productControllers[index]['productName']!.text
-                                      .trim(),
-                              incentiveAmt: double.parse(
-                                productControllers[index]['incentiveAmt']!.text
-                                    .trim(),
+                          products: productControllers.map(
+                            (key, value) => MapEntry(
+                              key.text.trim(),
+                              ProductDetails(
+                                incentiveAmt: double.parse(
+                                  value['incentiveAmt']!.text.trim(),
+                                ),
                               ),
                             ),
                           ),
