@@ -16,7 +16,9 @@ class IncentivesScreen extends StatefulWidget {
 
 class _IncentivesScreenState extends State<IncentivesScreen> {
   TextEditingController incentiveTitleController = TextEditingController();
-  List<Map<String, TextEditingController>> productControllers = [];
+  Map<TextEditingController, Map<String, TextEditingController>>
+  productControllers = {};
+  // List<Map<String, TextEditingController>> productControllers = [];
 
   final IncentiveViewModel _incentiveViewModel = IncentiveViewModel();
   ValueNotifier<int?> edit = ValueNotifier(null);
@@ -135,17 +137,18 @@ class _IncentivesScreenState extends State<IncentivesScreen> {
                                   incentive.incentiveTitle;
 
                               if (productControllers.isEmpty) {
-                                // productControllers =
-                                //     incentive.products.map((product) {
-                                //       return {
-                                //         'productName': TextEditingController(
-                                //           text: product.productName,
-                                //         ),
-                                //         'incentiveAmt': TextEditingController(
-                                //           text: product.incentiveAmt.toString(),
-                                //         ),
-                                //       };
-                                //     }).toList();
+                                productControllers = incentives[selectedIndex!]
+                                    .products
+                                    .map(
+                                      (key, value) => MapEntry(
+                                        TextEditingController(text: key),
+                                        {
+                                          'incentiveAmt': TextEditingController(
+                                            text: value.incentiveAmt.toString(),
+                                          ),
+                                        },
+                                      ),
+                                    );
                               }
                             }
 
@@ -268,52 +271,56 @@ class _IncentivesScreenState extends State<IncentivesScreen> {
                                               crossAxisAlignment:
                                                   CrossAxisAlignment.end,
                                               children: [
-                                                // if (!isEditing)
-                                                //   for (Product p in incentive
-                                                //       .products
-                                                //       .take(2))
-                                                //     Text(
-                                                //       '${p.productName}:   ${p.incentiveAmt}',
-                                                //     ),
-                                                // if (isEditing)
-                                                //   for (Map product
-                                                //       in productControllers)
-                                                //     ProductControllerWidget(
-                                                //       validator: (value) {
-                                                //         if (value!
-                                                //             .trim()
-                                                //             .isEmpty) {
-                                                //           return 'Field cannot be empty';
-                                                //         }
-                                                //         for (var i
-                                                //             in productControllers) {
-                                                //           if (value.trim() ==
-                                                //               i['productName']!
-                                                //                   .text
-                                                //                   .trim()) {
-                                                //             return 'product already exsists';
-                                                //           }
-                                                //         }
+                                                if (!isEditing)
+                                                  for (var p in incentive
+                                                      .products
+                                                      .keys
+                                                      .take(2))
+                                                    Text(
+                                                      '$p:   ${incentive.products[p]!.incentiveAmt}',
+                                                    ),
+                                                if (isEditing)
+                                                  for (var productName
+                                                      in productControllers
+                                                          .keys)
+                                                    ProductControllerWidget(
+                                                      productName: productName,
+                                                      validator: (value) {
+                                                        if (value!
+                                                            .trim()
+                                                            .isEmpty) {
+                                                          return 'Field cannot be empty';
+                                                        }
+                                                        // for (var i
+                                                        //     in productControllers) {
+                                                        //   if (value.trim() ==
+                                                        //       i['productName']!
+                                                        //           .text
+                                                        //           .trim()) {
+                                                        //     return 'product already exsists';
+                                                        //   }
+                                                        // }
 
-                                                //         return null;
-                                                //       },
-                                                //       product: product,
-                                                //       onPressed: (product) {
-                                                //         setState(() {
-                                                //           productControllers
-                                                //               .remove(product);
-                                                //         });
-                                                //       },
-                                                //     ),
+                                                        return null;
+                                                      },
+                                                      productDetails:
+                                                          productControllers[productName]!,
+                                                      onPressed: (product) {
+                                                        // setState(() {
+                                                        //   productControllers
+                                                        //       .remove(product);
+                                                        // });
+                                                      },
+                                                    ),
                                                 if (isEditing)
                                                   TextButton(
                                                     onPressed: () {
                                                       setState(() {
-                                                        productControllers.add({
-                                                          'productName':
-                                                              TextEditingController(),
-                                                          'incentiveAmt':
-                                                              TextEditingController(),
+                                                        productControllers.addAll({
+                                                          TextEditingController(): {
+                                                            'incentiveAmt':
+                                                                TextEditingController(),
+                                                          },
                                                         });
                                                       });
                                                     },

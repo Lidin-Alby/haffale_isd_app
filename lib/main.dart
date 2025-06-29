@@ -58,22 +58,6 @@ class MyApp extends StatelessWidget {
           onTertiary: Colors.grey,
           onSecondary: Colors.grey,
           surface: Colors.white,
-
-          // primarySwatch: MaterialColor(0xFF000000, {
-          //   50: Color(0xFFF3E5F5),
-          //   100: Color(0xFFE1BEE7),
-          //   200: Color(0xFFCE93D8),
-          //   300: Color(0xFFBA68C8),
-          //   400: Color(0xFFAB47BC),
-          //   500: Color(0xFF9C27B0), // This is typically your primary color
-          //   600: Color(0xFF8E24AA),
-          //   700:
-          //       Colors
-          //           .black, // This is a good candidate for the 'primary' argument
-          //   800: Color(0xFF6A1B9A),
-          //   900: Color(0xFF4A148C),
-          // }
-          // ),
         ),
       ),
       home: AdminHomeScreen(),
