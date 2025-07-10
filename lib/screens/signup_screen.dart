@@ -1,17 +1,17 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:isd_application/models/user.dart';
+import 'package:isd_application/viewModel/user_view_model.dart';
 import 'package:isd_application/widgets/my_text_field.dart';
 
 class SignupScreen extends StatefulWidget {
-  const SignupScreen({super.key});
+  const SignupScreen({super.key, this.refresh});
+  final VoidCallback? refresh;
 
   @override
   State<SignupScreen> createState() => _SignupScreenState();
 }
 
 class _SignupScreenState extends State<SignupScreen> {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _fullNameController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
@@ -28,46 +28,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
   final ValueNotifier<bool> _isEmployee = ValueNotifier(false);
 
-  String? _errorMessage;
-  bool _isLoading = false;
-
-  Future<void> _signup() async {
-    if (_formKey.currentState!.validate()) {
-      setState(() {
-        _isLoading = true;
-        _errorMessage = null;
-      });
-      try {
-        UserCredential userCredential = await _auth
-            .createUserWithEmailAndPassword(
-              email: _emailController.text.trim(),
-              password: _passwordController.text.trim(),
-            );
-        // Optionally, send email verification
-        // await _auth.currentUser?.sendEmailVerification();
-        String uid = userCredential.user!.uid;
-        String email = userCredential.user!.email!;
-
-        await FirebaseFirestore.instance.collection('users').doc(uid).set({
-          'email': email,
-          'role': 'user',
-          'createdAt': FieldValue.serverTimestamp(),
-        });
-
-        if (mounted) {
-          Navigator.pop(context);
-        }
-      } on FirebaseAuthException catch (e) {
-        setState(() {
-          _errorMessage = e.message;
-        });
-      } finally {
-        setState(() {
-          _isLoading = false;
-        });
-      }
-    }
-  }
+  final UserViewModel _userViewModel = UserViewModel();
 
   @override
   void dispose() {
@@ -223,21 +184,48 @@ class _SignupScreenState extends State<SignupScreen> {
 
               SizedBox(height: 8),
 
-              _isLoading
-                  ? const CircularProgressIndicator()
-                  : FilledButton(
-                    onPressed: _signup,
-                    child: const Text('Sign Up'),
-                  ),
-              if (_errorMessage != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 16.0),
-                  child: Text(
-                    _errorMessage!,
-                    style: const TextStyle(color: Colors.red),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
+              ValueListenableBuilder(
+                valueListenable: _userViewModel.signUpListenable,
+                builder: (context, state, child) {
+                  return Column(
+                    children: [
+                      state.status == SignupStatus.loading
+                          ? const CircularProgressIndicator()
+                          : FilledButton(
+                            onPressed: () {
+                              if (_formKey.currentState!.validate()) {
+                                _userViewModel.sigupUser(
+                                  MyUser(
+                                    email: _emailController.text.trim(),
+                                    fullName: _fullNameController.text.trim(),
+                                    phoneNo: _phoneController.text.trim(),
+                                    address: _addressController.text.trim(),
+                                    shopName: _shopNameController.text.trim(),
+                                    bankName: _bankNameController.text.trim(),
+                                    accountNo: _accountNoController.text.trim(),
+                                    ifsc: _ifscController.text.trim(),
+                                    upi: upiController.text.trim(),
+                                  ),
+                                  _passwordController.text.trim(),
+                                );
+                              }
+                            },
+                            child: const Text('Sign Up'),
+                          ),
+                      if (state.status == SignupStatus.error)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 16.0),
+                          child: Text(
+                            state.error!,
+                            style: const TextStyle(color: Colors.red),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+
               SizedBox(height: 70),
             ],
           ),

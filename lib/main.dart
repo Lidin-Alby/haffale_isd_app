@@ -42,6 +42,7 @@ class MyApp extends StatelessWidget {
           primaryContainer: Colors.black,
           onPrimaryContainer: Colors.white,
           secondary: Colors.grey[300],
+          surfaceContainerHigh: Colors.white,
 
           // secondary: Colors.amber,
           // inversePrimary: Colors.red,

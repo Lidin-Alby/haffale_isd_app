@@ -1,9 +1,7 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:isd_application/models/incentive.dart';
 import 'package:isd_application/models/product.dart';
 import 'package:isd_application/screens/add_incentive_dialog.dart';
-import 'package:isd_application/screens/add_product_dialog.dart';
 import 'package:isd_application/viewModel/incentive_view_model.dart';
 import 'package:isd_application/widgets/product_controller_widget.dart';
 
@@ -15,6 +13,7 @@ class IncentivesScreen extends StatefulWidget {
 }
 
 class _IncentivesScreenState extends State<IncentivesScreen> {
+  final Map<String, GlobalKey<FormState>> formKeys = {};
   TextEditingController incentiveTitleController = TextEditingController();
   Map<TextEditingController, Map<String, TextEditingController>>
   productControllers = {};
@@ -24,8 +23,8 @@ class _IncentivesScreenState extends State<IncentivesScreen> {
   ValueNotifier<int?> edit = ValueNotifier(null);
   int newProduct = 0;
 
-  checkDupliacte(GlobalKey<FormState> formKey) {
-    if (formKey.currentState!.validate()) {
+  checkDupliacte(GlobalKey<FormState>? formKey) {
+    if (formKey!.currentState!.validate()) {
       showDialog(
         context: context,
         builder:
@@ -53,23 +52,22 @@ class _IncentivesScreenState extends State<IncentivesScreen> {
   }
 
   saveIncentive(bool createNew) {
-    // _incentiveViewModel.addIncentive(
-    //   Incentive(
-    //     incentiveTitle:
-    //         createNew
-    //             ? '${incentiveTitleController.text.trim()}(1)'
-    //             : incentiveTitleController.text.trim(),
-    //     products:
-    //         productControllers
-    //             .map(
-    //               (e) => Product(
-    //                 productName: e['productName']!.text.trim(),
-    //                 incentiveAmt: double.parse(e['incentiveAmt']!.text.trim()),
-    //               ),
-    //             )
-    //             .toList(),
-    //   ),
-    // );
+    _incentiveViewModel.addIncentive(
+      Incentive(
+        incentiveTitle:
+            createNew
+                ? '${incentiveTitleController.text.trim()}(1)'
+                : incentiveTitleController.text.trim(),
+        products: productControllers.map(
+          (key, value) => MapEntry(
+            key.text.trim(),
+            ProductDetails(
+              incentiveAmt: double.parse(value['incentiveAmt']!.text.trim()),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -123,6 +121,9 @@ class _IncentivesScreenState extends State<IncentivesScreen> {
                   if (incentives.isEmpty) {
                     return Center(child: Text('No incentives added'));
                   }
+                  for (var i in incentives) {
+                    formKeys.addAll({i.incentiveTitle: GlobalKey<FormState>()});
+                  }
                   return ValueListenableBuilder(
                     valueListenable: edit,
                     builder: (context, selectedIndex, child) {
@@ -132,6 +133,7 @@ class _IncentivesScreenState extends State<IncentivesScreen> {
                           itemBuilder: (context, index) {
                             bool isEditing = selectedIndex == index;
                             Incentive incentive = incentives[index];
+
                             if (isEditing) {
                               incentiveTitleController.text =
                                   incentive.incentiveTitle;
@@ -151,9 +153,6 @@ class _IncentivesScreenState extends State<IncentivesScreen> {
                                     );
                               }
                             }
-
-                            final GlobalKey<FormState> formKey =
-                                GlobalKey<FormState>();
 
                             return Padding(
                               padding: const EdgeInsets.symmetric(
@@ -189,7 +188,7 @@ class _IncentivesScreenState extends State<IncentivesScreen> {
                                   child: Padding(
                                     padding: const EdgeInsets.all(12),
                                     child: Form(
-                                      key: formKey,
+                                      key: formKeys[incentive.incentiveTitle],
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
@@ -240,7 +239,7 @@ class _IncentivesScreenState extends State<IncentivesScreen> {
                                                           ),
                                                 ),
                                               ),
-                                              if (!isEditing)
+                                              if (selectedIndex == null)
                                                 SizedBox(
                                                   height: 35,
                                                   width: 35,
@@ -351,6 +350,8 @@ class _IncentivesScreenState extends State<IncentivesScreen> {
                                                         child: OutlinedButton(
                                                           onPressed: () {
                                                             edit.value = null;
+                                                            productControllers =
+                                                                {};
                                                           },
 
                                                           style: FilledButton.styleFrom(
@@ -367,10 +368,10 @@ class _IncentivesScreenState extends State<IncentivesScreen> {
                                                         width: 72,
                                                         child: FilledButton(
                                                           onPressed:
-                                                              () =>
-                                                                  checkDupliacte(
-                                                                    formKey,
-                                                                  ),
+                                                              () => checkDupliacte(
+                                                                formKeys[incentive
+                                                                    .incentiveTitle],
+                                                              ),
 
                                                           style: FilledButton.styleFrom(
                                                             padding:

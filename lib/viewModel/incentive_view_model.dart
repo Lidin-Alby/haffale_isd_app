@@ -2,7 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:isd_application/models/incentive.dart';
-import 'package:isd_application/models/product.dart';
 
 enum IncentiveDataStatus { initial, loading, success, error }
 

@@ -100,7 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               Expanded(
                 child: Container(
-                  padding: EdgeInsets.only(top: 50, left: 24, right: 24),
+                  padding: EdgeInsets.only(top: 50, left: 20, right: 20),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.only(

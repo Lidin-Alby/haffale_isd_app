@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:isd_application/models/user.dart';
 
 class UserDetailsScreen extends StatelessWidget {
-  const UserDetailsScreen({super.key});
+  const UserDetailsScreen({super.key, required this.user});
+  final MyUser user;
 
   @override
   Widget build(BuildContext context) {
@@ -38,29 +40,30 @@ class UserDetailsScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Lidin Alby',
+                            user.fullName,
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 16,
                               color: Theme.of(context).colorScheme.onPrimary,
                             ),
                           ),
+                          if (user.employeeId != null)
+                            Text(
+                              user.employeeId!,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Theme.of(context).colorScheme.onPrimary,
+                              ),
+                            ),
                           Text(
-                            '58469',
+                            user.email,
                             style: TextStyle(
                               fontSize: 12,
                               color: Theme.of(context).colorScheme.onPrimary,
                             ),
                           ),
                           Text(
-                            'lidinalby@gmail.com',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Theme.of(context).colorScheme.onPrimary,
-                            ),
-                          ),
-                          Text(
-                            '9422477913',
+                            user.phoneNo,
                             style: TextStyle(
                               fontSize: 12,
                               color: Theme.of(context).colorScheme.onPrimary,
@@ -163,7 +166,7 @@ class UserDetailsScreen extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              'Kulathunkal(H), Elanji PO, Ernakulam-686665',
+                              user.address,
                               style: TextStyle(
                                 fontSize: 12,
                                 color: Theme.of(context).colorScheme.onPrimary,
@@ -186,7 +189,7 @@ class UserDetailsScreen extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              'Kulathunkal(H), Elanji PO, Ernakulam-686665',
+                              user.shopName,
                               style: TextStyle(
                                 fontSize: 12,
                                 color: Theme.of(context).colorScheme.onPrimary,
@@ -233,7 +236,7 @@ class UserDetailsScreen extends StatelessWidget {
                                 ),
                               ),
                               TextSpan(
-                                text: 'Fedral Bank',
+                                text: user.bankName,
                                 style: TextStyle(
                                   color: Theme.of(context).colorScheme.primary,
                                   fontSize: 12,
@@ -253,7 +256,7 @@ class UserDetailsScreen extends StatelessWidget {
                                 ),
                               ),
                               TextSpan(
-                                text: '1457458412545',
+                                text: user.accountNo,
                                 style: TextStyle(
                                   color: Theme.of(context).colorScheme.primary,
                                   fontSize: 12,
@@ -282,7 +285,7 @@ class UserDetailsScreen extends StatelessWidget {
                                 ),
                               ),
                               TextSpan(
-                                text: 'FDRL000012585',
+                                text: user.ifsc,
                                 style: TextStyle(
                                   color: Theme.of(context).colorScheme.primary,
                                   fontSize: 12,
@@ -302,7 +305,7 @@ class UserDetailsScreen extends StatelessWidget {
                                 ),
                               ),
                               TextSpan(
-                                text: 'lidin@okicici',
+                                text: user.upi,
                                 style: TextStyle(
                                   color: Theme.of(context).colorScheme.primary,
                                   fontSize: 12,
