@@ -1,30 +1,33 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 class SoldProduct {
   final String productName;
   final int qty;
-  final DateTime date;
-  final String invoice;
+  final DateTime soldDate;
+  final double incentiveAmt;
+  String invoice;
 
   SoldProduct({
+    required this.incentiveAmt,
     required this.productName,
-    required this.date,
+    required this.soldDate,
     required this.invoice,
     required this.qty,
   });
   factory SoldProduct.fromJson(json) {
     return SoldProduct(
       productName: json['productName'],
-      date: json['date'],
+      soldDate: DateTime.parse(json['soldDate']),
       invoice: json['invoice'],
       qty: json['qty'],
+      incentiveAmt: json['incentiveAmt'],
     );
   }
 
   Map toJson() {
     return {
       'productName': productName,
-      'date': FieldValue.serverTimestamp(),
+      'soldDate': soldDate.toString(),
+      'incentiveAmt': incentiveAmt,
+      // 'uploadDate': FieldValue.serverTimestamp(),
       'invoice': invoice,
       'qty': qty,
     };

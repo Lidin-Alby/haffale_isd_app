@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:isd_application/models/user.dart';
 import 'package:isd_application/screens/download_csv_dialog.dart';
@@ -62,10 +61,6 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
 
   @override
   Widget build(BuildContext context) {
-    Future<void> signOut() async {
-      await FirebaseAuth.instance.signOut();
-    }
-
     return Scaffold(
       appBar: AppBar(
         title: Text('DashBoard'),

@@ -1,6 +1,7 @@
 import 'package:isd_application/models/sold_product.dart';
 
 class MyUser {
+  String uid;
   final String email;
   final String fullName;
   final String phoneNo;
@@ -9,13 +10,14 @@ class MyUser {
   final String? employeeId;
   final String bankName;
   final String accountNo;
-  final String? incentiveName;
+  String? incentiveName;
   final String ifsc;
   final String upi;
   final List<SoldProduct>? soldProducts;
   // final bool isEmployee;
 
   MyUser({
+    required this.uid,
     required this.email,
     required this.fullName,
     required this.phoneNo,
@@ -34,6 +36,7 @@ class MyUser {
   factory MyUser.fromJson(json) {
     List soldProducts = json['soldProducts'] ?? [];
     return MyUser(
+      uid: json['uid'],
       email: json['email'],
       fullName: json['fullName'] ?? '',
       phoneNo: json['phoneNo'] ?? '',
@@ -52,6 +55,7 @@ class MyUser {
 
   Map<String, dynamic> toJson() {
     return {
+      'uid': uid,
       'email': email,
       'fullName': fullName,
       'phoneNo': phoneNo,

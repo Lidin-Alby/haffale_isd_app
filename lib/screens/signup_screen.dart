@@ -196,6 +196,7 @@ class _SignupScreenState extends State<SignupScreen> {
                               if (_formKey.currentState!.validate()) {
                                 _userViewModel.sigupUser(
                                   MyUser(
+                                    uid: '',
                                     email: _emailController.text.trim(),
                                     fullName: _fullNameController.text.trim(),
                                     phoneNo: _phoneController.text.trim(),

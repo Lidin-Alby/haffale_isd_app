@@ -1,11 +1,8 @@
 import 'dart:io';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:csv/csv.dart';
-import 'package:file_saver/file_saver.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class DownloadCsvDialog extends StatefulWidget {
@@ -41,11 +38,6 @@ class _DownloadCsvDialogState extends State<DownloadCsvDialog> {
     rows.add(['Lidin', 'lidinalby@gmail.com']);
     String csv = ListToCsvConverter().convert(rows);
 
-    final directory = await getExternalStorageDirectories(
-      type: StorageDirectory.downloads,
-    );
-    print(directory);
-
     final String filename =
         'users_data_${DateTime.now().millisecondsSinceEpoch}.txt'; // Unique filename
     final String path = '/storage/emulated/0/Download/$filename';
@@ -53,13 +45,6 @@ class _DownloadCsvDialogState extends State<DownloadCsvDialog> {
     // 5. Create and write to the file
     final File file = File(path);
     await file.writeAsString(csv);
-
-    print("CSV file saved to: $path");
-    // FileSaver.instance.saveFile(name: filename, file: file);
-
-    // Optionally provide a user message that the download is complete
-    // e.g., using a SnackBar in your UI
-    // ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('CSV file downloaded! Check your file manager.')));
 
     return path;
   }

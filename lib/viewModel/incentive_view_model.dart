@@ -56,26 +56,9 @@ class IncentiveViewModel {
   );
   final ValueNotifier<IncentiveSaveState<QueryDocumentSnapshot>>
   incentiveSaveListenable = ValueNotifier(IncentiveSaveState.initial());
-  Future getAllIncentives() async {
-    incentiveListenable.value = IncentiveDataState.loading();
-    try {
-      var data = await _firestore.collection('incentives').get();
-      List<Incentive> fetchedIncentives = [];
-      List<QueryDocumentSnapshot> incentives = data.docs;
-
-      for (var doc in incentives) {
-        // final incentiveTitle = doc['name'];
-        // var productsData = await doc.reference.collection('products').get();
-        // List<Product> products =
-        //     productsData.docs.map((e) => Product.fromJson(e.data())).toList();
-        fetchedIncentives.add(Incentive.fromJson(doc.data()));
-      }
-
-      incentiveListenable.value = IncentiveDataState.success(fetchedIncentives);
-    } catch (e) {
-      print(e);
-      incentiveListenable.value = IncentiveDataState.error(e.toString());
-    }
+  Future<QuerySnapshot> getAllIncentives() async {
+    var data = await _firestore.collection('incentives').get();
+    return data;
   }
 
   Future addIncentive(Incentive incentive) async {
@@ -91,5 +74,14 @@ class IncentiveViewModel {
     } catch (e) {
       incentiveSaveListenable.value = IncentiveSaveState.error(e.toString());
     }
+  }
+
+  Future<QuerySnapshot> getSingleIncentive(String incentiveTitle) async {
+    var data =
+        await _firestore
+            .collection('incentives')
+            .where('incentiveTitle', isEqualTo: incentiveTitle)
+            .get();
+    return data;
   }
 }

@@ -1,10 +1,19 @@
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:isd_application/models/user.dart';
+import 'package:isd_application/screens/incentive_assign_dialog.dart';
+import 'package:isd_application/viewModel/user_view_model.dart';
 
-class UserDetailsScreen extends StatelessWidget {
+class UserDetailsScreen extends StatefulWidget {
   const UserDetailsScreen({super.key, required this.user});
   final MyUser user;
 
+  @override
+  State<UserDetailsScreen> createState() => _UserDetailsScreenState();
+}
+
+class _UserDetailsScreenState extends State<UserDetailsScreen> {
+  final UserViewModel _userViewModel = UserViewModel();
   @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width - (36 + 28);
@@ -16,8 +25,65 @@ class UserDetailsScreen extends StatelessWidget {
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
-          // crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Row(
+              spacing: 6,
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Text(widget.user.incentiveName ?? 'Not Assigned'),
+                SizedBox(
+                  width: 65,
+                  height: 32,
+                  child: OutlinedButton(
+                    onPressed:
+                        () => showDialog(
+                          context: context,
+                          builder:
+                              (context) => IncentiveAssignDialog(
+                                assignIncentive: (value) async {
+                                  setState(() {
+                                    widget.user.incentiveName = value;
+                                  });
+                                  try {
+                                    await _userViewModel.updateUser(
+                                      widget.user.uid,
+                                      widget.user,
+                                    );
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text('Saved Successfully'),
+                                      ),
+                                    );
+                                  } on FirebaseException catch (e) {
+                                    if (!mounted) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(e.message.toString()),
+                                        ),
+                                      );
+                                    }
+                                  } catch (e) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text(e.toString())),
+                                    );
+                                  }
+                                },
+                              ),
+                        ),
+                    style: OutlinedButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadiusGeometry.circular(6),
+                      ),
+                      padding: EdgeInsets.symmetric(horizontal: 0),
+                    ),
+                    child: Text('Assign'),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 8),
             Ink(
               padding: EdgeInsets.fromLTRB(16, 20, 16, 16),
               // width: double.infinity,
@@ -40,30 +106,30 @@ class UserDetailsScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            user.fullName,
+                            widget.user.fullName,
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 16,
                               color: Theme.of(context).colorScheme.onPrimary,
                             ),
                           ),
-                          if (user.employeeId != null)
+                          if (widget.user.employeeId != null)
                             Text(
-                              user.employeeId!,
+                              widget.user.employeeId!,
                               style: TextStyle(
                                 fontSize: 12,
                                 color: Theme.of(context).colorScheme.onPrimary,
                               ),
                             ),
                           Text(
-                            user.email,
+                            widget.user.email,
                             style: TextStyle(
                               fontSize: 12,
                               color: Theme.of(context).colorScheme.onPrimary,
                             ),
                           ),
                           Text(
-                            user.phoneNo,
+                            widget.user.phoneNo,
                             style: TextStyle(
                               fontSize: 12,
                               color: Theme.of(context).colorScheme.onPrimary,
@@ -166,7 +232,7 @@ class UserDetailsScreen extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              user.address,
+                              widget.user.address,
                               style: TextStyle(
                                 fontSize: 12,
                                 color: Theme.of(context).colorScheme.onPrimary,
@@ -189,7 +255,7 @@ class UserDetailsScreen extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              user.shopName,
+                              widget.user.shopName,
                               style: TextStyle(
                                 fontSize: 12,
                                 color: Theme.of(context).colorScheme.onPrimary,
@@ -236,7 +302,7 @@ class UserDetailsScreen extends StatelessWidget {
                                 ),
                               ),
                               TextSpan(
-                                text: user.bankName,
+                                text: widget.user.bankName,
                                 style: TextStyle(
                                   color: Theme.of(context).colorScheme.primary,
                                   fontSize: 12,
@@ -256,7 +322,7 @@ class UserDetailsScreen extends StatelessWidget {
                                 ),
                               ),
                               TextSpan(
-                                text: user.accountNo,
+                                text: widget.user.accountNo,
                                 style: TextStyle(
                                   color: Theme.of(context).colorScheme.primary,
                                   fontSize: 12,
@@ -285,7 +351,7 @@ class UserDetailsScreen extends StatelessWidget {
                                 ),
                               ),
                               TextSpan(
-                                text: user.ifsc,
+                                text: widget.user.ifsc,
                                 style: TextStyle(
                                   color: Theme.of(context).colorScheme.primary,
                                   fontSize: 12,
@@ -305,7 +371,7 @@ class UserDetailsScreen extends StatelessWidget {
                                 ),
                               ),
                               TextSpan(
-                                text: user.upi,
+                                text: widget.user.upi,
                                 style: TextStyle(
                                   color: Theme.of(context).colorScheme.primary,
                                   fontSize: 12,
