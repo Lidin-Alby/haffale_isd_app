@@ -13,7 +13,7 @@ class MyUser {
   String? incentiveName;
   final String ifsc;
   final String upi;
-  final List<SoldProduct>? soldProducts;
+  List<SoldProduct>? soldProducts;
   // final bool isEmployee;
 
   MyUser({
@@ -34,7 +34,6 @@ class MyUser {
   });
 
   factory MyUser.fromJson(json) {
-    List soldProducts = json['soldProducts'] ?? [];
     return MyUser(
       uid: json['uid'],
       email: json['email'],
@@ -48,8 +47,6 @@ class MyUser {
       ifsc: json['ifsc'] ?? '',
       upi: json['upi'] ?? '',
       employeeId: json['employeeId'],
-      soldProducts:
-          soldProducts.map((json) => SoldProduct.fromJson(json)).toList(),
     );
   }
 
@@ -68,7 +65,6 @@ class MyUser {
       'ifsc': ifsc,
       'role': 'user',
       'upi': upi,
-      'soldProducts': soldProducts?.map((product) => product.toJson()).toList(),
     };
   }
 }

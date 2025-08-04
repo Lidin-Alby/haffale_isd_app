@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:isd_application/screens/forgot_passowrd_screen.dart';
 import 'package:isd_application/screens/signup_screen.dart';
 import 'package:isd_application/widgets/my_tab_button.dart';
 import 'package:isd_application/widgets/my_text_field.dart';
@@ -139,6 +140,26 @@ class _LoginScreenState extends State<LoginScreen> {
                               MyTextField(
                                 controller: _passwordController,
                                 label: 'Password',
+                              ),
+                              Align(
+                                alignment: Alignment.bottomLeft,
+                                child: TextButton(
+                                  onPressed:
+                                      () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder:
+                                              (context) =>
+                                                  ForgotPassowrdScreen(),
+                                        ),
+                                      ),
+                                  child: Text(
+                                    'Forgot password?',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
                               ),
                               SizedBox(height: 8),
 

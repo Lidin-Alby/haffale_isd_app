@@ -7,6 +7,8 @@ import 'package:isd_application/screens/user_details_screen.dart';
 import 'package:isd_application/viewModel/user_view_model.dart';
 import 'package:isd_application/widgets/my_small_tab_button.dart';
 
+enum Filter { employee, promotor, paid, unpaid }
+
 class AdminHomeScreen extends StatefulWidget {
   const AdminHomeScreen({super.key});
 
@@ -16,13 +18,11 @@ class AdminHomeScreen extends StatefulWidget {
 
 class _AdminHomeScreenState extends State<AdminHomeScreen>
     with SingleTickerProviderStateMixin {
-  ValueNotifier<int> selectedIndex = ValueNotifier(0);
   ValueNotifier<bool> add = ValueNotifier(false);
-  double paid = 25000;
-  double pending = 10000;
-  double totalIncentive = 100000;
+
   late AnimationController _controller;
   late Animation<Offset> _slideAnimation;
+  Set<Filter> filter = {Filter.employee};
 
   final UserViewModel _userViewModel = UserViewModel();
   late Future<List<MyUser>> _getAllUsers;
@@ -37,20 +37,13 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
     _slideAnimation = Tween<Offset>(
       begin: const Offset(0, 1.0),
       end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: Curves.easeOutCubic, // A smooth curve for the sliding motion
-      ),
-    );
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
 
-    // Listen to changes in 'showMiniFabs' to trigger the animation
     add.addListener(() {
       if (add.value) {
-        _controller.forward(); // Play animation forward (slide down into view)
+        _controller.forward();
       } else {
-        _controller
-            .reverse(); // Play animation in reverse (slide up out of view)
+        _controller.reverse();
       }
     });
 
@@ -81,56 +74,33 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
 
         child: Column(
           children: [
-            ValueListenableBuilder(
-              valueListenable: selectedIndex,
-              builder: (context, value, child) {
-                return Row(
-                  spacing: 12,
-                  children: [
-                    MySmallTabButton(
-                      label: 'Employee',
-                      selected: selectedIndex.value == 0,
-                      onTap: (value) {
-                        if (value) {
-                          selectedIndex.value = 0;
-                        }
-                      },
-                    ),
-                    MySmallTabButton(
-                      label: 'Promotor',
-                      selected: selectedIndex.value == 1,
-                      onTap: (value) {
-                        if (value) {
-                          selectedIndex.value = 1;
-                        }
-                      },
-                    ),
-                  ],
-                );
-              },
-            ),
-            SizedBox(height: 12),
             SingleChildScrollView(
               child: Row(
                 spacing: 6,
-                children: [
-                  FilterChip(
-                    visualDensity: VisualDensity.compact,
-                    showCheckmark: false,
-                    label: Text('Pending'),
-                    onSelected: (value) {},
-                    selected: true,
-                    shape: StadiumBorder(),
-                  ),
-                  FilterChip(
-                    visualDensity: VisualDensity.compact,
-                    showCheckmark: false,
-                    label: Text('Paid'),
-                    onSelected: (value) {},
-                    selected: false,
-                    shape: StadiumBorder(),
-                  ),
-                ],
+                children:
+                    Filter.values
+                        .map(
+                          (e) => FilterChip(
+                            visualDensity: VisualDensity.compact,
+                            showCheckmark: false,
+                            label: Text(
+                              e.name[0].toUpperCase() + e.name.substring(1),
+                              style: TextStyle(fontSize: 12),
+                            ),
+                            onSelected: (value) {
+                              setState(() {
+                                if (!value && filter.length > 1) {
+                                  filter.remove(e);
+                                } else {
+                                  filter.add(e);
+                                }
+                              });
+                            },
+                            selected: filter.contains(e),
+                            shape: StadiumBorder(),
+                          ),
+                        )
+                        .toList(),
               ),
             ),
             SizedBox(height: 12),
@@ -140,6 +110,47 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
                 builder: (context, snapshot) {
                   if (snapshot.hasData) {
                     List<MyUser> users = snapshot.data!;
+                    if (filter.contains(Filter.employee)) {
+                      users =
+                          users
+                              .where((element) => element.employeeId != null)
+                              .toList();
+                    }
+                    if (filter.contains(Filter.promotor)) {
+                      users =
+                          users
+                              .where((element) => element.employeeId == null)
+                              .toList();
+                    }
+
+                    if (filter.contains(Filter.unpaid)) {
+                      List<MyUser> unPaidUsers =
+                          users
+                              .where(
+                                (element) => element.soldProducts!.any(
+                                  (element) => element.isPaid == false,
+                                ),
+                              )
+                              .toList();
+                      users = unPaidUsers;
+                    }
+                    if (filter.contains(Filter.paid)) {
+                      List<MyUser> unPaidUsers =
+                          users
+                              .where(
+                                (element) => element.soldProducts!.any(
+                                  (element) => element.isPaid == false,
+                                ),
+                              )
+                              .toList();
+                      users =
+                          users
+                              .where(
+                                (element) => !unPaidUsers.contains(element),
+                              )
+                              .toList();
+                    }
+
                     if (users.isEmpty) {
                       return Center(child: Text('No users added'));
                     }
@@ -147,14 +158,27 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
                       itemCount: users.length,
                       itemBuilder: (context, index) {
                         MyUser user = users[index];
+                        var stats = _userViewModel.getStats(
+                          user.soldProducts ?? [],
+                        );
+
                         return InkWell(
                           onTap:
                               () => Navigator.push(
                                 context,
                                 MaterialPageRoute(
                                   builder:
-                                      (context) =>
-                                          UserDetailsScreen(user: user),
+                                      (context) => UserDetailsScreen(
+                                        user: user,
+                                        soldProducts: user.soldProducts ?? [],
+                                        stats: stats,
+                                        refresh: () {
+                                          setState(() {
+                                            _getAllUsers =
+                                                _userViewModel.getAllUsers();
+                                          });
+                                        },
+                                      ),
                                 ),
                               ),
                           borderRadius: BorderRadius.circular(12),
@@ -208,7 +232,10 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
                                           width: 65,
                                           child: CircularProgressIndicator(
                                             strokeWidth: 8,
-                                            value: paid / totalIncentive,
+                                            value:
+                                                stats.total == 0
+                                                    ? 0
+                                                    : stats.paid / stats.total,
                                             strokeCap: StrokeCap.round,
                                             backgroundColor: Colors.white,
                                           ),
@@ -224,7 +251,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
                                               ),
                                             ),
                                             Text(
-                                              '40',
+                                              stats.units.toString(),
                                               style: TextStyle(
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.bold,
@@ -238,14 +265,14 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
                                     Row(
                                       children: [
                                         Text(
-                                          '₹ 25,000  |  ',
+                                          '₹ ${stats.total}  |  ',
                                           style: TextStyle(
                                             fontSize: 14,
                                             fontWeight: FontWeight.bold,
                                           ),
                                         ),
                                         Text(
-                                          '₹ 3,000',
+                                          '₹ ${stats.total - stats.paid}',
                                           style: TextStyle(
                                             fontSize: 14,
                                             fontWeight: FontWeight.bold,

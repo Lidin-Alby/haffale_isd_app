@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:isd_application/auth_wrapper.dart';
 import 'package:isd_application/firebase_options.dart';
+import 'package:isd_application/screens/admin_home_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -42,6 +43,8 @@ class MyApp extends StatelessWidget {
           secondary: Colors.grey[300],
           surfaceContainerHigh: Colors.white,
 
+          surfaceContainerLow: Colors.grey.shade200,
+
           // secondary: Colors.amber,
           // inversePrimary: Colors.red,
           // surfaceContainer: Colors.amber,
@@ -59,7 +62,7 @@ class MyApp extends StatelessWidget {
           surface: Colors.white,
         ),
       ),
-      home: AuthWrapper(),
+      home: AdminHomeScreen(),
     );
   }
 }
