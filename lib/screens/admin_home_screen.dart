@@ -158,134 +158,147 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
                       itemCount: users.length,
                       itemBuilder: (context, index) {
                         MyUser user = users[index];
-                        var stats = _userViewModel.getStats(
-                          user.soldProducts ?? [],
-                        );
 
-                        return InkWell(
-                          onTap:
-                              () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) => UserDetailsScreen(
-                                        user: user,
-                                        soldProducts: user.soldProducts ?? [],
-                                        stats: stats,
-                                        refresh: () {
-                                          setState(() {
-                                            _getAllUsers =
-                                                _userViewModel.getAllUsers();
-                                          });
-                                        },
-                                      ),
-                                ),
-                              ),
-                          borderRadius: BorderRadius.circular(12),
-                          child: Ink(
-                            padding: EdgeInsets.fromLTRB(12, 16, 16, 10),
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.secondary,
+                        return ValueListenableBuilder(
+                          valueListenable: _userViewModel.statsNotifier,
+                          builder: (context, value, child) {
+                            var stats = _userViewModel.getStats(
+                              user.soldProducts ?? [],
+                            );
+                            return InkWell(
+                              onTap:
+                                  () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) => UserDetailsScreen(
+                                            user: user,
+                                            soldProducts:
+                                                user.soldProducts ?? [],
+                                            stats: stats,
+                                            refresh: () {
+                                              setState(() {
+                                                _getAllUsers =
+                                                    _userViewModel
+                                                        .getAllUsers();
+                                              });
+                                            },
+                                          ),
+                                    ),
+                                  ),
                               borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(Icons.person_outline_rounded, size: 50),
-                                SizedBox(width: 8),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      user.fullName,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-
-                                    Text(
-                                      user.employeeId ?? user.shopName,
-                                      style: TextStyle(fontSize: 12),
-                                    ),
-                                    Text(
-                                      user.email,
-                                      style: TextStyle(fontSize: 12),
-                                    ),
-                                    Text(
-                                      user.phoneNo,
-                                      style: TextStyle(fontSize: 12),
-                                    ),
-                                  ],
+                              child: Ink(
+                                padding: EdgeInsets.fromLTRB(12, 16, 16, 10),
+                                width: double.infinity,
+                                decoration: BoxDecoration(
+                                  color:
+                                      Theme.of(context).colorScheme.secondary,
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
-                                Spacer(),
-
-                                Column(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
+                                child: Row(
                                   children: [
-                                    Stack(
-                                      alignment: Alignment.center,
+                                    Icon(
+                                      Icons.person_outline_rounded,
+                                      size: 50,
+                                    ),
+                                    SizedBox(width: 8),
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        SizedBox(
-                                          height: 65,
-                                          width: 65,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 8,
-                                            value:
-                                                stats.total == 0
-                                                    ? 0
-                                                    : stats.paid / stats.total,
-                                            strokeCap: StrokeCap.round,
-                                            backgroundColor: Colors.white,
+                                        Text(
+                                          user.fullName,
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 16,
                                           ),
                                         ),
 
-                                        Column(
+                                        Text(
+                                          user.employeeId ?? user.shopName,
+                                          style: TextStyle(fontSize: 12),
+                                        ),
+                                        Text(
+                                          user.email,
+                                          style: TextStyle(fontSize: 12),
+                                        ),
+                                        Text(
+                                          user.phoneNo,
+                                          style: TextStyle(fontSize: 12),
+                                        ),
+                                      ],
+                                    ),
+                                    Spacer(),
+
+                                    Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Stack(
+                                          alignment: Alignment.center,
+                                          children: [
+                                            SizedBox(
+                                              height: 65,
+                                              width: 65,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 8,
+                                                value:
+                                                    stats.total == 0
+                                                        ? 0
+                                                        : stats.paid /
+                                                            stats.total,
+                                                strokeCap: StrokeCap.round,
+                                                backgroundColor: Colors.white,
+                                              ),
+                                            ),
+
+                                            Column(
+                                              children: [
+                                                Text(
+                                                  'Units',
+                                                  style: TextStyle(
+                                                    fontSize: 10,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  stats.units.toString(),
+                                                  style: TextStyle(
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                        SizedBox(height: 8),
+                                        Row(
                                           children: [
                                             Text(
-                                              'Units',
+                                              '₹ ${stats.total}  |  ',
                                               style: TextStyle(
-                                                fontSize: 10,
+                                                fontSize: 14,
                                                 fontWeight: FontWeight.bold,
                                               ),
                                             ),
                                             Text(
-                                              stats.units.toString(),
+                                              '₹ ${stats.total - stats.paid}',
                                               style: TextStyle(
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.bold,
+                                                color: Colors.red[700],
                                               ),
                                             ),
                                           ],
                                         ),
                                       ],
                                     ),
-                                    SizedBox(height: 8),
-                                    Row(
-                                      children: [
-                                        Text(
-                                          '₹ ${stats.total}  |  ',
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                        Text(
-                                          '₹ ${stats.total - stats.paid}',
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.red[700],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
                                   ],
                                 ),
-                              ],
-                            ),
-                          ),
+                              ),
+                            );
+                          },
                         );
                       },
                     );

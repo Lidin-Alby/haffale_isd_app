@@ -42,6 +42,7 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
   @override
   void initState() {
     stats = widget.stats;
+    _userViewModel.statsNotifier = ValueNotifier(widget.stats);
     soldProducts = widget.soldProducts;
     super.initState();
   }
@@ -181,43 +182,66 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                         ),
                         Spacer(),
 
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Stack(
-                              alignment: Alignment.center,
+                        ValueListenableBuilder(
+                          valueListenable: _userViewModel.statsNotifier,
+                          builder: (context, value, child) {
+                            return Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                SizedBox(
-                                  height: 65,
-                                  width: 65,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 8,
-                                    value:
-                                        stats.total == 0
-                                            ? 0
-                                            : stats.paid / stats.total,
-                                    strokeCap: StrokeCap.round,
-                                    color:
-                                        Theme.of(context).colorScheme.onPrimary,
-                                    backgroundColor: Colors.grey,
-                                  ),
-                                ),
-
-                                Column(
+                                Stack(
+                                  alignment: Alignment.center,
                                   children: [
-                                    Text(
-                                      'Units',
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.bold,
+                                    SizedBox(
+                                      height: 65,
+                                      width: 65,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 8,
+                                        value:
+                                            stats.total == 0
+                                                ? 0
+                                                : value!.paid / value.total,
+                                        strokeCap: StrokeCap.round,
                                         color:
                                             Theme.of(
                                               context,
                                             ).colorScheme.onPrimary,
+                                        backgroundColor: Colors.grey,
                                       ),
                                     ),
+
+                                    Column(
+                                      children: [
+                                        Text(
+                                          'Units',
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                            color:
+                                                Theme.of(
+                                                  context,
+                                                ).colorScheme.onPrimary,
+                                          ),
+                                        ),
+                                        Text(
+                                          stats.units.toString(),
+                                          style: TextStyle(
+                                            color:
+                                                Theme.of(
+                                                  context,
+                                                ).colorScheme.onPrimary,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                                SizedBox(height: 12),
+                                Row(
+                                  children: [
                                     Text(
-                                      stats.units.toString(),
+                                      '₹ ${value!.total}  |  ',
                                       style: TextStyle(
                                         color:
                                             Theme.of(
@@ -227,33 +251,19 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
+                                    Text(
+                                      '₹ ${value.total - value.paid}',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.red[700],
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ],
-                            ),
-                            SizedBox(height: 12),
-                            Row(
-                              children: [
-                                Text(
-                                  '₹ ${stats.total}  |  ',
-                                  style: TextStyle(
-                                    color:
-                                        Theme.of(context).colorScheme.onPrimary,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                Text(
-                                  '₹ ${stats.total - stats.paid}',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.red[700],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
+                            );
+                          },
                         ),
                       ],
                     ),
@@ -525,15 +535,15 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                       DataColumn(label: Text('')),
                     ],
                     rows: [
-                      for (SoldProduct soldProduct in soldProducts)
+                      for (int i = 0; i < soldProducts.length; i++)
                         DataRow(
                           cells: [
                             DataCell(
                               Tooltip(
-                                message: soldProduct.productName,
+                                message: soldProducts[i].productName,
                                 child: Row(
                                   children: [
-                                    if (soldProduct.isPaid)
+                                    if (soldProducts[i].isPaid)
                                       Icon(
                                         Icons.circle,
                                         size: 10,
@@ -541,20 +551,22 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                                       ),
                                     SizedBox(width: 6),
                                     Text(
-                                      soldProduct.productName,
+                                      soldProducts[i].productName,
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ],
                                 ),
                               ),
                             ),
-                            DataCell(Text(soldProduct.qty.toString())),
-                            DataCell(Text(soldProduct.incentiveAmt.toString())),
+                            DataCell(Text(soldProducts[i].qty.toString())),
+                            DataCell(
+                              Text(soldProducts[i].incentiveAmt.toString()),
+                            ),
                             DataCell(
                               Text(
                                 DateFormat(
                                   'dd-MM-yy',
-                                ).format(soldProduct.soldDate),
+                                ).format(soldProducts[i].soldDate),
                               ),
                             ),
                             DataCell(
@@ -563,20 +575,25 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                                     (context) => [
                                       PopupMenuItem(
                                         child: Text(
-                                          soldProduct.isPaid
+                                          soldProducts[i].isPaid
                                               ? 'Mark Unpaid'
                                               : 'Mark Paid',
                                         ),
                                         onTap: () async {
+                                          _userViewModel.markPaid(
+                                            soldProducts,
+                                            i,
+                                          );
                                           await _userViewModel
                                               .updateSoldProduct(
                                                 widget.user.uid,
-                                                soldProduct.id!,
-                                                !soldProduct.isPaid,
+                                                soldProducts[i].id!,
+                                                !soldProducts[i].isPaid,
                                               );
+
                                           setState(() {
-                                            soldProduct.isPaid =
-                                                !soldProduct.isPaid;
+                                            // soldProducts[i].isPaid =
+                                            //     soldProducts[i].isPaid;
 
                                             widget.refresh();
                                           });

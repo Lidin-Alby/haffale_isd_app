@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:92467317971:android:c26d6ef166e6394f961826",
+        "mobilesdk_app_id": "1:92467317971:android:72f2f5b45c5e1d16961826",
         "android_client_info": {
-          "package_name": "com.example.isd_application"
+          "package_name": "com.hafele.hafeleIsd"
         }
       },
       "oauth_client": [],

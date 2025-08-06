@@ -52,7 +52,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyDmlMElhzdtAss-TJvk8CP0GvzUvYeTtkI',
-    appId: '1:92467317971:android:c26d6ef166e6394f961826',
+    appId: '1:92467317971:android:72f2f5b45c5e1d16961826',
     messagingSenderId: '92467317971',
     projectId: 'isd-app-51310',
     storageBucket: 'isd-app-51310.firebasestorage.app',
@@ -60,11 +60,11 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyBwr9lE8_T4j2FfULeIsy0lpa4YF5gAXAY',
-    appId: '1:92467317971:ios:3026f0a419729d09961826',
+    appId: '1:92467317971:ios:f187e2f83452c97c961826',
     messagingSenderId: '92467317971',
     projectId: 'isd-app-51310',
     storageBucket: 'isd-app-51310.firebasestorage.app',
-    iosBundleId: 'com.example.isdApplication',
+    iosBundleId: 'com.hafele.hafeleIsd',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
@@ -78,11 +78,12 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions windows = FirebaseOptions(
     apiKey: 'AIzaSyAvMQJJbPfdYTfC4xtHMs6xTmn0_XInx_I',
-    appId: '1:92467317971:web:e5be8791a8c112ca961826',
+    appId: '1:92467317971:web:86f3cf96ddbce106961826',
     messagingSenderId: '92467317971',
     projectId: 'isd-app-51310',
     authDomain: 'isd-app-51310.firebaseapp.com',
     storageBucket: 'isd-app-51310.firebasestorage.app',
-    measurementId: 'G-MFES1FYSYR',
+    measurementId: 'G-WD4MLWR3XB',
   );
+
 }

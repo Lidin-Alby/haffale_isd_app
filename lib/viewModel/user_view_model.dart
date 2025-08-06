@@ -25,6 +25,15 @@ class SignupState {
 class UserViewModel {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
+  ValueNotifier<
+    ({
+      MapEntry<dynamic, dynamic> mostSold,
+      double paid,
+      double total,
+      int units,
+    })?
+  >
+  statsNotifier = ValueNotifier(null);
   ValueNotifier<SignupState> signUpListenable = ValueNotifier(
     SignupState.initial(),
   );
@@ -210,6 +219,12 @@ class UserViewModel {
       (a, b) => a.value > b.value ? a : b,
     );
     return (total: total, paid: paid, mostSold: mostSold, units: units);
+  }
+
+  void markPaid(List<SoldProduct> soldProducts, int index) {
+    soldProducts[index].isPaid = !soldProducts[index].isPaid;
+    var newStats = getStats(soldProducts);
+    statsNotifier.value = newStats;
   }
 
   Future updateSoldProduct(String uid, String id, bool isPaid) async {
