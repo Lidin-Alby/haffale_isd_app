@@ -1,116 +1,136 @@
 import 'package:flutter/material.dart';
 import 'package:isd_application/models/incentive.dart';
-import 'package:isd_application/models/product.dart';
 import 'package:isd_application/viewModel/incentive_view_model.dart';
-import 'package:isd_application/widgets/product_controller_widget.dart';
 
 class AddIncentiveDialog extends StatefulWidget {
-  const AddIncentiveDialog({super.key, required this.incentiveViewModel});
-  final IncentiveViewModel incentiveViewModel;
+  const AddIncentiveDialog({super.key});
 
   @override
   State<AddIncentiveDialog> createState() => _AddIncentiveDialogState();
 }
 
 class _AddIncentiveDialogState extends State<AddIncentiveDialog> {
+  final IncentiveViewModel _incentiveViewModel = IncentiveViewModel();
   TextEditingController incentiveTitle = TextEditingController();
-  Map<TextEditingController, Map<String, TextEditingController>>
-  productControllers = {};
+  TextEditingController incentiveDescription = TextEditingController();
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: widget.incentiveViewModel.incentiveSaveListenable,
-      builder: (context, state, child) {
-        if (state.status == IncentiveSaveStatus.success) {
-          Navigator.of(context).pop();
-          widget.incentiveViewModel.incentiveSaveListenable.value =
-              IncentiveSaveState.initial();
-        }
-        return AlertDialog(
-          title: Text('Add Incentive'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                controller: incentiveTitle,
-                decoration: InputDecoration(
-                  isDense: true,
-                  label: Text('Incentive Title'),
-                ),
-              ),
-              SizedBox(height: 20),
-              Flexible(
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: 6,
-                    children: [
-                      for (var productName in productControllers.keys)
-                        ProductControllerWidget(
-                          validator: (value) {},
-                          productName: productName,
-                          productDetails: productControllers[productName]!,
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: ValueListenableBuilder(
+        valueListenable: _incentiveViewModel.incentiveSaveListenable,
+        builder: (context, state, child) {
+          if (state.status == IncentiveSaveStatus.success) {
+            _incentiveViewModel.incentiveSaveListenable.value =
+                IncentiveSaveState.initial();
 
-                          onPressed: (product) {
-                            setState(() {
-                              productControllers.remove(product);
-                            });
-                          },
-                        ),
-                      TextButton(
-                        onPressed: () {
-                          setState(() {
-                            productControllers.addAll({
-                              TextEditingController(): {
-                                'incentiveAmt': TextEditingController(),
-                              },
-                            });
-                          });
-                        },
-                        child: Icon(Icons.add),
+            Navigator.of(context).pop(true);
+          }
+          return Padding(
+            padding: const EdgeInsets.all(24),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 16,
+                children: [
+                  SizedBox(),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Add Incentive',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
                       ),
+                    ),
+                  ),
+                  TextFormField(
+                    validator: (value) {
+                      if (value!.trim().isEmpty) {
+                        return 'This field is required';
+                      }
+                      return null;
+                    },
+                    controller: incentiveTitle,
+                    decoration: InputDecoration(
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                      label: Text('Incentive Title'),
+                    ),
+                  ),
+
+                  TextFormField(
+                    controller: incentiveDescription,
+
+                    minLines: 3,
+                    maxLines: null,
+                    decoration: InputDecoration(
+                      alignLabelWithHint: true,
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                      label: Text('Description (Optional)'),
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  Row(
+                    spacing: 8,
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      OutlinedButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: Text('Cancel'),
+                      ),
+
+                      state.status == IncentiveSaveStatus.saving
+                          ? CircularProgressIndicator()
+                          : FilledButton(
+                            onPressed: () {
+                              if (_formKey.currentState!.validate()) {
+                                _incentiveViewModel.addIncentive(
+                                  Incentive(
+                                    incentiveTitle: incentiveTitle.text.trim(),
+                                    description:
+                                        incentiveDescription.text.trim(),
+                                  ),
+                                );
+                              }
+                            },
+                            // => widget.incentiveViewModel.addIncentive(
+                            //   Incentive(
+                            //     incentiveTitle: incentiveTitle.text.trim(),
+                            //     products: productControllers.map(
+                            //       (key, value) => MapEntry(
+                            //         key.text.trim(),
+                            //         ProductDetails(
+                            //           incentiveAmt: double.parse(
+                            //             value['incentiveAmt']!.text.trim(),
+                            //           ),
+                            //         ),
+                            //       ),
+                            //     ),
+                            //   ),
+                            // ),
+                            child: Text('Save'),
+                          ),
                     ],
                   ),
-                ),
+                  if (state.status == IncentiveSaveStatus.error)
+                    Text(
+                      state.error.toString(),
+                      style: TextStyle(color: Colors.red),
+                    ),
+                  SizedBox(height: 28),
+                ],
               ),
-
-              if (state.status == IncentiveSaveStatus.error)
-                Text(
-                  state.error.toString(),
-                  style: TextStyle(color: Colors.red),
-                ),
-            ],
-          ),
-          actions: [
-            OutlinedButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text('Cancel'),
             ),
-
-            state.status == IncentiveSaveStatus.saving
-                ? CircularProgressIndicator()
-                : FilledButton(
-                  onPressed:
-                      () => widget.incentiveViewModel.addIncentive(
-                        Incentive(
-                          incentiveTitle: incentiveTitle.text.trim(),
-                          products: productControllers.map(
-                            (key, value) => MapEntry(
-                              key.text.trim(),
-                              ProductDetails(
-                                incentiveAmt: double.parse(
-                                  value['incentiveAmt']!.text.trim(),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  child: Text('Save'),
-                ),
-          ],
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

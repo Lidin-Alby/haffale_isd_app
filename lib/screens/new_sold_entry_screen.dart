@@ -3,11 +3,10 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:isd_application/models/incentive.dart';
 import 'package:isd_application/models/product.dart';
+import 'package:isd_application/models/product_category.dart';
 import 'package:isd_application/models/sold_product.dart';
 import 'package:isd_application/models/user.dart';
-import 'package:isd_application/viewModel/incentive_view_model.dart';
 import 'package:isd_application/viewModel/user_view_model.dart';
 import 'package:isd_application/widgets/my_snack_bar.dart';
 
@@ -27,7 +26,6 @@ class _NewSoldEntryScreenState extends State<NewSoldEntryScreen> {
 
   TextEditingController dateController = TextEditingController();
   TextEditingController quantityController = TextEditingController();
-  final IncentiveViewModel _incentiveViewModel = IncentiveViewModel();
   final UserViewModel _userViewModel = UserViewModel();
   XFile? invoice;
   late MyUser user;
@@ -40,9 +38,9 @@ class _NewSoldEntryScreenState extends State<NewSoldEntryScreen> {
   void initState() {
     user = widget.user;
     if (user.incentiveName != null) {
-      _getIncentive = _incentiveViewModel.getSingleIncentive(
-        user.incentiveName!,
-      );
+      // _getIncentive = _incentiveViewModel.getSingleIncentive(
+      //   user.incentiveName!,
+      // );
     }
     super.initState();
   }
@@ -55,7 +53,9 @@ class _NewSoldEntryScreenState extends State<NewSoldEntryScreen> {
         future: _getIncentive,
         builder: (context, AsyncSnapshot<QuerySnapshot> snapshot) {
           if (snapshot.hasData) {
-            Incentive incentive = Incentive.fromJson(snapshot.data!.docs.first);
+            ProductCategory incentive = ProductCategory.fromJson(
+              snapshot.data!.docs.first,
+            );
             Map<String, ProductDetails> products = incentive.products;
 
             return Form(

@@ -5,6 +5,7 @@ import 'package:isd_application/models/sold_product.dart';
 import 'package:isd_application/models/user.dart';
 import 'package:isd_application/screens/incentive_assign_dialog.dart';
 import 'package:isd_application/viewModel/user_view_model.dart';
+import 'package:isd_application/widgets/my_snack_bar.dart';
 
 class UserDetailsScreen extends StatefulWidget {
   const UserDetailsScreen({
@@ -80,33 +81,30 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                                     setState(() {
                                       widget.user.incentiveName = value;
                                     });
+                                    Navigator.pop(context);
                                     try {
                                       await _userViewModel.updateUser(
                                         widget.user.uid,
                                         widget.user,
                                       );
-                                      ScaffoldMessenger.of(
+                                      mySnackBar(
                                         context,
-                                      ).showSnackBar(
-                                        SnackBar(
-                                          content: Text('Saved Successfully'),
-                                        ),
+                                        message: 'Saved Successfully',
+                                        isError: false,
                                       );
                                     } on FirebaseException catch (e) {
                                       if (!mounted) {
-                                        ScaffoldMessenger.of(
+                                        mySnackBar(
                                           context,
-                                        ).showSnackBar(
-                                          SnackBar(
-                                            content: Text(e.message.toString()),
-                                          ),
+                                          message: e.message.toString(),
+                                          isError: true,
                                         );
                                       }
                                     } catch (e) {
-                                      ScaffoldMessenger.of(
+                                      mySnackBar(
                                         context,
-                                      ).showSnackBar(
-                                        SnackBar(content: Text(e.toString())),
+                                        message: e.toString(),
+                                        isError: true,
                                       );
                                     }
                                   },
@@ -580,17 +578,16 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                                               : 'Mark Paid',
                                         ),
                                         onTap: () async {
-                                          _userViewModel.markPaid(
-                                            soldProducts,
-                                            i,
-                                          );
                                           await _userViewModel
                                               .updateSoldProduct(
                                                 widget.user.uid,
                                                 soldProducts[i].id!,
                                                 !soldProducts[i].isPaid,
                                               );
-
+                                          _userViewModel.markPaid(
+                                            soldProducts,
+                                            i,
+                                          );
                                           setState(() {
                                             // soldProducts[i].isPaid =
                                             //     soldProducts[i].isPaid;

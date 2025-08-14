@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:isd_application/models/incentive.dart';
 import 'package:isd_application/viewModel/incentive_view_model.dart';
@@ -12,7 +11,7 @@ class IncentiveAssignDialog extends StatefulWidget {
 }
 
 class _IncentiveAssignDialogState extends State<IncentiveAssignDialog> {
-  late Future<QuerySnapshot> incentives;
+  late Future<List<Incentive>> incentives;
   final IncentiveViewModel _incentiveViewModel = IncentiveViewModel();
 
   @override
@@ -24,13 +23,13 @@ class _IncentiveAssignDialogState extends State<IncentiveAssignDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      content: FutureBuilder<QuerySnapshot>(
+      content: FutureBuilder<List<Incentive>>(
         future: incentives,
-        builder: (context, AsyncSnapshot<QuerySnapshot> snapshot) {
+        builder: (context, AsyncSnapshot<List<Incentive>> snapshot) {
           if (snapshot.hasData) {
-            List<Incentive> incentives =
-                snapshot.data!.docs.map((e) => Incentive.fromJson(e)).toList();
+            List<Incentive> incentives = snapshot.data ?? [];
             return Wrap(
+              alignment: WrapAlignment.center,
               spacing: 12,
               runSpacing: 12,
               children: [
@@ -38,7 +37,6 @@ class _IncentiveAssignDialogState extends State<IncentiveAssignDialog> {
                   FilterChip(
                     label: Text(i.incentiveTitle),
                     onSelected: (_) {
-                      Navigator.pop(context);
                       widget.assignIncentive(i.incentiveTitle);
                     },
                   ),

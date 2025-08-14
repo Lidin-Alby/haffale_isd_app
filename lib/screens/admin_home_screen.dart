@@ -5,7 +5,6 @@ import 'package:isd_application/screens/incentives_screen.dart';
 import 'package:isd_application/screens/signup_screen.dart';
 import 'package:isd_application/screens/user_details_screen.dart';
 import 'package:isd_application/viewModel/user_view_model.dart';
-import 'package:isd_application/widgets/my_small_tab_button.dart';
 
 enum Filter { employee, promotor, paid, unpaid }
 
@@ -110,43 +109,41 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
                 builder: (context, snapshot) {
                   if (snapshot.hasData) {
                     List<MyUser> users = snapshot.data!;
+                    List<bool Function(MyUser)> conditions = [];
+
                     if (filter.contains(Filter.employee)) {
-                      users =
-                          users
-                              .where((element) => element.employeeId != null)
-                              .toList();
+                      conditions.add((user) => user.employeeId != null);
                     }
                     if (filter.contains(Filter.promotor)) {
+                      conditions.add((user) => user.employeeId == null);
+                    }
+
+                    if (conditions.isNotEmpty) {
                       users =
-                          users
-                              .where((element) => element.employeeId == null)
-                              .toList();
+                          users.where((user) {
+                            return conditions.any(
+                              (condition) => condition(user),
+                            );
+                          }).toList();
                     }
 
                     if (filter.contains(Filter.unpaid)) {
-                      List<MyUser> unPaidUsers =
-                          users
-                              .where(
-                                (element) => element.soldProducts!.any(
-                                  (element) => element.isPaid == false,
-                                ),
-                              )
-                              .toList();
-                      users = unPaidUsers;
-                    }
-                    if (filter.contains(Filter.paid)) {
-                      List<MyUser> unPaidUsers =
-                          users
-                              .where(
-                                (element) => element.soldProducts!.any(
-                                  (element) => element.isPaid == false,
-                                ),
-                              )
-                              .toList();
                       users =
                           users
                               .where(
-                                (element) => !unPaidUsers.contains(element),
+                                (element) => element.soldProducts!.any(
+                                  (element) => element.isPaid == false,
+                                ),
+                              )
+                              .toList();
+                    }
+                    if (filter.contains(Filter.paid)) {
+                      users =
+                          users
+                              .where(
+                                (element) => element.soldProducts!.every(
+                                  (element) => element.isPaid == true,
+                                ),
                               )
                               .toList();
                     }

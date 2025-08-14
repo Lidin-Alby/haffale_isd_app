@@ -11,7 +11,7 @@ class ProductControllerWidget extends StatelessWidget {
   final TextEditingController productName;
   final Map<String, TextEditingController> productDetails;
   final Function(String? value) validator;
-  final Function(String product) onPressed;
+  final Function(TextEditingController product) onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -35,9 +35,12 @@ class ProductControllerWidget extends StatelessWidget {
             ),
           ),
         ),
-        IconButton(
-          onPressed: () => onPressed(productName.text.trim()),
-          icon: Icon(Icons.delete_outline, color: Colors.red),
+        Padding(
+          padding: const EdgeInsets.only(top: 28),
+          child: IconButton(
+            onPressed: () => onPressed(productName),
+            icon: Icon(Icons.delete_outline, color: Colors.red),
+          ),
         ),
       ],
     );

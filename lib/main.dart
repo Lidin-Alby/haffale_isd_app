@@ -17,7 +17,6 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
       theme: ThemeData(
         appBarTheme: AppBarTheme(
           titleTextStyle: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -62,7 +61,7 @@ class MyApp extends StatelessWidget {
           surface: Colors.white,
         ),
       ),
-      home: AdminHomeScreen(),
+      home: AuthWrapper(),
     );
   }
 }
