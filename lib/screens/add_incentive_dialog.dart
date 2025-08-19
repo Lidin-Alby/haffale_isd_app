@@ -3,7 +3,8 @@ import 'package:isd_application/models/incentive.dart';
 import 'package:isd_application/viewModel/incentive_view_model.dart';
 
 class AddIncentiveDialog extends StatefulWidget {
-  const AddIncentiveDialog({super.key});
+  const AddIncentiveDialog({super.key, required this.oldIncentiveTitle});
+  final String? oldIncentiveTitle;
 
   @override
   State<AddIncentiveDialog> createState() => _AddIncentiveDialogState();
@@ -42,7 +43,9 @@ class _AddIncentiveDialogState extends State<AddIncentiveDialog> {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      'Add Incentive',
+                      widget.oldIncentiveTitle != null
+                          ? 'New Copy'
+                          : 'Add Incentive',
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -50,6 +53,7 @@ class _AddIncentiveDialogState extends State<AddIncentiveDialog> {
                     ),
                   ),
                   TextFormField(
+                    textCapitalization: TextCapitalization.words,
                     validator: (value) {
                       if (value!.trim().isEmpty) {
                         return 'This field is required';
@@ -65,6 +69,8 @@ class _AddIncentiveDialogState extends State<AddIncentiveDialog> {
                   ),
 
                   TextFormField(
+                    textCapitalization: TextCapitalization.sentences,
+
                     controller: incentiveDescription,
 
                     minLines: 3,
@@ -97,6 +103,7 @@ class _AddIncentiveDialogState extends State<AddIncentiveDialog> {
                                     description:
                                         incentiveDescription.text.trim(),
                                   ),
+                                  widget.oldIncentiveTitle,
                                 );
                               }
                             },

@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:isd_application/models/incentive.dart';
+import 'package:isd_application/models/category_and_products.dart';
+import 'package:isd_application/viewModel/category_and_product_view_model.dart';
 
 //save
 
@@ -25,11 +27,11 @@ class IncentiveSaveState<T> {
 
 class IncentiveViewModel {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  // final ValueNotifier<IncentiveDataState> incentiveListenable = ValueNotifier(
-  //   IncentiveDataState.initial(),
-  // );
+
   final ValueNotifier<IncentiveSaveState<QueryDocumentSnapshot>>
   incentiveSaveListenable = ValueNotifier(IncentiveSaveState.initial());
+  final CategoryAndProductViewModel _categoryAndProductViewModel =
+      CategoryAndProductViewModel();
 
   Future<List<Incentive>> getAllIncentives() async {
     try {
@@ -40,7 +42,7 @@ class IncentiveViewModel {
     }
   }
 
-  Future addIncentive(Incentive incentive) async {
+  Future addIncentive(Incentive incentive, String? oldIncentiveTitle) async {
     incentiveSaveListenable.value = IncentiveSaveState.saving();
 
     try {
@@ -48,9 +50,34 @@ class IncentiveViewModel {
           .collection('incentives')
           .doc(incentive.incentiveTitle)
           .set(incentive.toJson());
+      if (oldIncentiveTitle != null) {
+        try {
+          List<CategoryAndProducts> categoryAndProducts =
+              await _categoryAndProductViewModel.getCategoriesAndProducts(
+                oldIncentiveTitle,
+              );
+          _categoryAndProductViewModel.saveCategory(
+            incentive.incentiveTitle,
+            categoryAndProducts,
+            false,
+          );
+        } catch (e) {
+          incentiveSaveListenable.value = IncentiveSaveState.error(
+            e.toString(),
+          );
+        }
+      }
       incentiveSaveListenable.value = IncentiveSaveState.success();
     } catch (e) {
       incentiveSaveListenable.value = IncentiveSaveState.error(e.toString());
+    }
+  }
+
+  Future deleteIncentive(String incentiveTitle) async {
+    try {
+      await _firestore.collection('incentives').doc(incentiveTitle).delete();
+    } catch (e) {
+      rethrow;
     }
   }
 }

@@ -9,7 +9,7 @@ class ProductDetails {
   factory ProductDetails.fromJson(json) {
     return ProductDetails(
       // productName: json['productName'],
-      incentiveAmt: json['incentiveAmt'],
+      incentiveAmt: json['incentiveAmt'] ?? 0,
     );
   }
   Map<String, dynamic> toJson() {

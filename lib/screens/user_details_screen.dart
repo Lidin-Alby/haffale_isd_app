@@ -1,9 +1,11 @@
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:isd_application/models/sold_product.dart';
+import 'package:isd_application/models/bill.dart';
 import 'package:isd_application/models/user.dart';
+import 'package:isd_application/screens/bill_details_screen.dart';
 import 'package:isd_application/screens/incentive_assign_dialog.dart';
+import 'package:isd_application/viewModel/category_and_product_view_model.dart';
 import 'package:isd_application/viewModel/user_view_model.dart';
 import 'package:isd_application/widgets/my_snack_bar.dart';
 
@@ -11,19 +13,13 @@ class UserDetailsScreen extends StatefulWidget {
   const UserDetailsScreen({
     super.key,
     required this.user,
-    required this.soldProducts,
+    required this.bills,
     required this.stats,
     required this.refresh,
   });
   final MyUser user;
-  final List<SoldProduct> soldProducts;
-  final ({
-    MapEntry<dynamic, dynamic> mostSold,
-    double paid,
-    double total,
-    int units,
-  })
-  stats;
+  final List<Bill> bills;
+  final ({double paid, double unPaid, double total, int totalQty}) stats;
   final VoidCallback refresh;
 
   @override
@@ -31,22 +27,21 @@ class UserDetailsScreen extends StatefulWidget {
 }
 
 class _UserDetailsScreenState extends State<UserDetailsScreen> {
+  final CategoryAndProductViewModel _categoryAndProductViewModel =
+      CategoryAndProductViewModel();
+
   final UserViewModel _userViewModel = UserViewModel();
-  late ({
-    MapEntry<dynamic, dynamic> mostSold,
-    double paid,
-    double total,
-    int units,
-  })
-  stats;
-  late List<SoldProduct> soldProducts;
+  late ({double paid, double unPaid, double total, int totalQty}) stats;
+  late List<Bill> bills;
   @override
   void initState() {
     stats = widget.stats;
     _userViewModel.statsNotifier = ValueNotifier(widget.stats);
-    soldProducts = widget.soldProducts;
+    bills = widget.bills;
     super.initState();
   }
+
+  TextStyle tableHeadingStyle = TextStyle(fontWeight: FontWeight.bold);
 
   String? sort;
 
@@ -221,7 +216,7 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                                           ),
                                         ),
                                         Text(
-                                          stats.units.toString(),
+                                          stats.totalQty.toString(),
                                           style: TextStyle(
                                             color:
                                                 Theme.of(
@@ -482,26 +477,24 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                           ),
                           itemBuilder:
                               (context) => [
-                                PopupMenuItem(
-                                  value: 'name',
-                                  onTap: () {
-                                    setState(() {
-                                      soldProducts.sort(
-                                        (a, b) => a.productName.compareTo(
-                                          b.productName,
-                                        ),
-                                      );
-                                    });
-                                  },
-                                  child: Text('Name'),
-                                ),
+                                // PopupMenuItem(
+                                //   value: 'name',
+                                //   onTap: () {
+                                //     setState(() {
+                                //     bills.  soldProducts.sort(
+                                //         (a, b) => a.productName.compareTo(
+                                //           b.productName,
+                                //         ),
+                                //       );
+                                //     });
+                                //   },
+                                //   child: Text('Name'),
+                                // ),
                                 PopupMenuItem(
                                   value: 'paid',
                                   onTap: () {
                                     setState(() {
-                                      soldProducts.sort(
-                                        (a, b) => a.isPaid ? 1 : -1,
-                                      );
+                                      bills.sort((a, b) => a.isPaid ? 1 : -1);
                                     });
                                   },
                                   child: Text('Paid'),
@@ -510,7 +503,7 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                                   value: 'date',
                                   onTap: () {
                                     setState(() {
-                                      soldProducts.sort(
+                                      bills.sort(
                                         (a, b) =>
                                             a.soldDate.compareTo(b.soldDate),
                                       );
@@ -523,57 +516,116 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                       ),
                     ],
                   ),
-                  DataTable(
-                    columnSpacing: 30,
-                    columns: [
-                      DataColumn(label: Text('Name')),
-                      DataColumn(numeric: true, label: Text('Qty')),
-                      DataColumn(numeric: true, label: Text('Amount')),
-                      DataColumn(label: Text('Sold')),
-                      DataColumn(label: Text('')),
-                    ],
-                    rows: [
-                      for (int i = 0; i < soldProducts.length; i++)
-                        DataRow(
-                          cells: [
-                            DataCell(
-                              Tooltip(
-                                message: soldProducts[i].productName,
-                                child: Row(
-                                  children: [
-                                    if (soldProducts[i].isPaid)
-                                      Icon(
-                                        Icons.circle,
-                                        size: 10,
-                                        color: Colors.green,
-                                      ),
-                                    SizedBox(width: 6),
-                                    Text(
-                                      soldProducts[i].productName,
+                  Padding(
+                    padding: const EdgeInsets.only(left: 16.0),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          flex: 2,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Text('Invoice ID', style: tableHeadingStyle),
+                          ),
+                        ),
+                        Expanded(
+                          flex: 1,
+                          child: Text('Items', style: tableHeadingStyle),
+                        ),
+
+                        Expanded(
+                          flex: 2,
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 8.0),
+                            child: Text('Amount', style: tableHeadingStyle),
+                          ),
+                        ),
+
+                        Expanded(
+                          flex: 2,
+                          child: Text('Sold', style: tableHeadingStyle),
+                        ),
+                        Expanded(flex: 1, child: Text('')),
+                      ],
+                    ),
+                  ),
+                  Divider(height: 0),
+                  ListView.separated(
+                    physics: NeverScrollableScrollPhysics(),
+                    shrinkWrap: true,
+                    itemCount: bills.length,
+                    separatorBuilder: (context, index) => Divider(height: 0),
+                    itemBuilder: (context, index) {
+                      Bill bill = bills[index];
+                      return InkWell(
+                        onTap:
+                            () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder:
+                                    (context) => BillDetailsScreen(bill: bill),
+                              ),
+                            ),
+                        child: Row(
+                          children: [
+                            if (bill.isPaid)
+                              Icon(Icons.circle, color: Colors.green, size: 10),
+                            SizedBox(width: 6),
+                            Expanded(
+                              flex: 2,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 10,
+                                ),
+                                child: Tooltip(
+                                  message: bill.invoiceId,
+                                  child: SizedBox(
+                                    width: 40,
+                                    child: Text(
+                                      bill.invoiceId,
                                       overflow: TextOverflow.ellipsis,
                                     ),
-                                  ],
+                                  ),
                                 ),
                               ),
                             ),
-                            DataCell(Text(soldProducts[i].qty.toString())),
-                            DataCell(
-                              Text(soldProducts[i].incentiveAmt.toString()),
-                            ),
-                            DataCell(
-                              Text(
-                                DateFormat(
-                                  'dd-MM-yy',
-                                ).format(soldProducts[i].soldDate),
+                            Expanded(
+                              flex: 1,
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 8.0),
+                                child: Text(
+                                  _categoryAndProductViewModel
+                                      .getTotalQty(bill.soldProducts)
+                                      .toString(),
+                                ),
                               ),
                             ),
-                            DataCell(
-                              PopupMenuButton(
+                            Expanded(
+                              flex: 2,
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 8.0),
+                                child: Text(
+                                  _categoryAndProductViewModel
+                                      .getOneBillIncentiveAmt(bill.soldProducts)
+                                      .toString(),
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              flex: 2,
+                              child: Text(
+                                DateFormat(
+                                  'MMM dd, yyyy',
+                                ).format(bill.soldDate),
+                              ),
+                            ),
+                            Expanded(
+                              flex: 1,
+                              child: PopupMenuButton(
                                 itemBuilder:
                                     (context) => [
                                       PopupMenuItem(
                                         child: Text(
-                                          soldProducts[i].isPaid
+                                          bill.isPaid
                                               ? 'Mark Unpaid'
                                               : 'Mark Paid',
                                         ),
@@ -581,13 +633,10 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                                           await _userViewModel
                                               .updateSoldProduct(
                                                 widget.user.uid,
-                                                soldProducts[i].id!,
-                                                !soldProducts[i].isPaid,
+                                                bill.invoiceId,
+                                                !bill.isPaid,
                                               );
-                                          _userViewModel.markPaid(
-                                            soldProducts,
-                                            i,
-                                          );
+                                          _userViewModel.markPaid(bills, index);
                                           setState(() {
                                             // soldProducts[i].isPaid =
                                             //     soldProducts[i].isPaid;
@@ -598,12 +647,11 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                                       ),
                                     ],
                               ),
-
-                              // InkWell(onTap: () {}, child: Icon(Icons.more_vert)),
                             ),
                           ],
                         ),
-                    ],
+                      );
+                    },
                   ),
                 ],
               ),

@@ -4,6 +4,7 @@ import 'package:isd_application/screens/download_csv_dialog.dart';
 import 'package:isd_application/screens/incentives_screen.dart';
 import 'package:isd_application/screens/signup_screen.dart';
 import 'package:isd_application/screens/user_details_screen.dart';
+import 'package:isd_application/viewModel/category_and_product_view_model.dart';
 import 'package:isd_application/viewModel/user_view_model.dart';
 
 enum Filter { employee, promotor, paid, unpaid }
@@ -24,6 +25,8 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
   Set<Filter> filter = {Filter.employee};
 
   final UserViewModel _userViewModel = UserViewModel();
+  final CategoryAndProductViewModel _categoryAndProductViewModel =
+      CategoryAndProductViewModel();
   late Future<List<MyUser>> _getAllUsers;
 
   @override
@@ -131,7 +134,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
                       users =
                           users
                               .where(
-                                (element) => element.soldProducts!.any(
+                                (element) => element.bills!.any(
                                   (element) => element.isPaid == false,
                                 ),
                               )
@@ -141,7 +144,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
                       users =
                           users
                               .where(
-                                (element) => element.soldProducts!.every(
+                                (element) => element.bills!.every(
                                   (element) => element.isPaid == true,
                                 ),
                               )
@@ -159,9 +162,8 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
                         return ValueListenableBuilder(
                           valueListenable: _userViewModel.statsNotifier,
                           builder: (context, value, child) {
-                            var stats = _userViewModel.getStats(
-                              user.soldProducts ?? [],
-                            );
+                            var stats = _categoryAndProductViewModel
+                                .getPaymentStats(user.bills!);
                             return InkWell(
                               onTap:
                                   () => Navigator.push(
@@ -170,8 +172,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
                                       builder:
                                           (context) => UserDetailsScreen(
                                             user: user,
-                                            soldProducts:
-                                                user.soldProducts ?? [],
+                                            bills: user.bills ?? [],
                                             stats: stats,
                                             refresh: () {
                                               setState(() {
@@ -259,7 +260,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
                                                   ),
                                                 ),
                                                 Text(
-                                                  stats.units.toString(),
+                                                  stats.totalQty.toString(),
                                                   style: TextStyle(
                                                     fontSize: 14,
                                                     fontWeight: FontWeight.bold,

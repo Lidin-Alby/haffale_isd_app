@@ -1,20 +1,20 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:isd_application/models/product.dart';
 
-class ProductCategory {
+class CategoryAndProducts {
   final String category;
   final Map<String, ProductDetails> products;
 
-  ProductCategory({required this.category, required this.products});
+  CategoryAndProducts({required this.category, required this.products});
 
-  factory ProductCategory.fromJson(json) {
+  factory CategoryAndProducts.fromJson(json) {
     Map productsData = json['products'];
 
     Map<String, ProductDetails> convertedProducts = productsData.map(
       (key, value) => MapEntry(key, ProductDetails.fromJson(value)),
     );
 
-    return ProductCategory(
+    return CategoryAndProducts(
       category: json['category'],
       products: convertedProducts,
     );

@@ -6,8 +6,9 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:isd_application/models/sold_product.dart';
+import 'package:isd_application/models/bill.dart';
 import 'package:isd_application/models/user.dart';
+import 'package:isd_application/viewModel/category_and_product_view_model.dart';
 
 enum SignupStatus { initial, loading, error }
 
@@ -25,14 +26,9 @@ class SignupState {
 class UserViewModel {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
-  ValueNotifier<
-    ({
-      MapEntry<dynamic, dynamic> mostSold,
-      double paid,
-      double total,
-      int units,
-    })?
-  >
+  final CategoryAndProductViewModel _categoryAndProductViewModel =
+      CategoryAndProductViewModel();
+  ValueNotifier<({double paid, double unPaid, double total, int totalQty})?>
   statsNotifier = ValueNotifier(null);
   ValueNotifier<SignupState> signUpListenable = ValueNotifier(
     SignupState.initial(),
@@ -59,13 +55,13 @@ class UserViewModel {
                 await _firestore
                     .collection('users')
                     .doc(user['uid'])
-                    .collection('soldProducts')
+                    .collection('sales')
                     .get();
             var u = MyUser.fromJson(user.data());
 
-            u.soldProducts =
+            u.bills =
                 soldProductsSnap.docs
-                    .map((e) => SoldProduct.fromJson(e, e.id))
+                    .map((e) => Bill.fromJson(e, e.id))
                     .toList();
             return u;
           }).toList();
@@ -83,16 +79,10 @@ class UserViewModel {
     MyUser user = MyUser.fromJson(userSnapshot);
 
     var soldProductsSnap =
-        await _firestore
-            .collection('users')
-            .doc(uid)
-            .collection('soldProducts')
-            .get();
+        await _firestore.collection('users').doc(uid).collection('sales').get();
 
-    user.soldProducts =
-        soldProductsSnap.docs
-            .map((e) => SoldProduct.fromJson(e, e.id))
-            .toList();
+    user.bills =
+        soldProductsSnap.docs.map((e) => Bill.fromJson(e, e.id)).toList();
 
     return user;
   }
@@ -121,109 +111,94 @@ class UserViewModel {
     }
   }
 
-  addNewEntry(
+  Future<void> addNewEntry(
     String uid,
-    SoldProduct product,
+    Bill product,
     XFile invoice, {
-    Function(double)? uploadProgress,
-  }) {
-    final storageRef = FirebaseStorage.instance.ref();
-    String fileName =
-        '${DateTime.now().millisecondsSinceEpoch}_${invoice.name}';
-    String file = 'invoices/$fileName';
-    final uploadTask = storageRef.child(file).putFile(File(invoice.path));
-    uploadTask.snapshotEvents.listen((event) {
-      switch (event.state) {
-        case TaskState.running:
-          final progress = event.bytesTransferred / event.totalBytes;
-          if (uploadProgress != null) {
-            uploadProgress(progress);
-          }
-          break;
-        case TaskState.paused:
-          throw UnimplementedError();
-        case TaskState.success:
+    Function(double, {String? message})? uploadProgress,
+  }) async {
+    try {
+      final storageRef = FirebaseStorage.instance.ref();
+      String fileName =
+          '${DateTime.now().millisecondsSinceEpoch}_${invoice.name}';
+      String file = 'invoices/$fileName';
+      final uploadTask = storageRef.child(file).putFile(File(invoice.path));
+      uploadTask.snapshotEvents.listen((event) {
+        switch (event.state) {
+          case TaskState.running:
+            final progress = event.bytesTransferred / event.totalBytes;
+            if (uploadProgress != null) {
+              uploadProgress(progress);
+            }
+            break;
+          case TaskState.paused:
+            throw UnimplementedError();
+          case TaskState.success:
+            break;
+          case TaskState.canceled:
+            throw UnimplementedError();
+          case TaskState.error:
+            if (uploadProgress != null) {
+              uploadProgress(-1);
+            }
+        }
+      });
+
+      uploadTask.whenComplete(() async {
+        try {
+          var fileRef = FirebaseStorage.instance.ref().child(file);
+          String url = await fileRef.getDownloadURL();
+          product.invoiceUrl = url;
+          product.fileName = fileName;
+
+          var soldProduct = product.toJson();
+
+          await _firestore
+              .collection('users')
+              .doc(uid)
+              .collection('sales')
+              .doc(product.invoiceId)
+              .set(soldProduct);
           if (uploadProgress != null) {
             uploadProgress(100);
           }
-          break;
-        case TaskState.canceled:
-          throw UnimplementedError();
-        case TaskState.error:
+        } catch (e) {
           if (uploadProgress != null) {
-            uploadProgress(-1);
+            uploadProgress(-1, message: e.toString());
           }
+        }
+      });
+    } catch (e) {
+      if (uploadProgress != null) {
+        uploadProgress(-1, message: e.toString());
       }
-    });
-
-    uploadTask.whenComplete(() async {
-      var fileRef = FirebaseStorage.instance.ref().child(file);
-      String url = await fileRef.getDownloadURL();
-      product.invoiceUrl = url;
-      product.fileName = fileName;
-
-      var soldProduct = product.toJson();
-
-      await _firestore
-          .collection('users')
-          .doc(uid)
-          .collection('soldProducts')
-          .add(soldProduct);
-    });
+    }
   }
 
-  deleteEntry(String uid, SoldProduct soldProduct) async {
+  deleteEntry(String uid, Bill bill) async {
     try {
       final storageRef = FirebaseStorage.instance.ref();
-      final fileRef = storageRef.child('invoices/${soldProduct.fileName}');
+      final fileRef = storageRef.child('invoices/${bill.fileName}');
       try {
         await fileRef.delete();
       } catch (e) {
+        // print(e);
         rethrow;
       }
       await _firestore
           .collection('users')
           .doc(uid)
-          .collection('soldProducts')
-          .doc(soldProduct.id)
+          .collection('sales')
+          .doc(bill.invoiceId)
           .delete();
     } catch (e) {
       rethrow;
     }
   }
 
-  ({double total, double paid, MapEntry mostSold, int units}) getStats(
-    List<SoldProduct> soldProducts,
-  ) {
-    if (soldProducts.isEmpty) {
-      return (total: 0, paid: 0, mostSold: MapEntry('Nil', 0), units: 0);
-    }
-    Map quantities = {};
-    double total = 0;
-    double paid = 0;
-    int units = 0;
-    for (var product in soldProducts) {
-      total += product.incentiveAmt * product.qty;
-      units += product.qty;
-      if (product.isPaid) {
-        paid += product.incentiveAmt * product.qty;
-      }
-      quantities.update(
-        product.productName,
-        (value) => value + product.qty,
-        ifAbsent: () => product.qty,
-      );
-    }
-
-    var mostSold = quantities.entries.reduce(
-      (a, b) => a.value > b.value ? a : b,
-    );
-    return (total: total, paid: paid, mostSold: mostSold, units: units);
-  }
-
-  void markPaid(List<SoldProduct> soldProducts, int index) {
-    soldProducts[index].isPaid = !soldProducts[index].isPaid;
-    var newStats = getStats(soldProducts);
+  void markPaid(List<Bill> bills, int index) {
+    bills[index].isPaid = !bills[index].isPaid;
+    var newStats = _categoryAndProductViewModel.getPaymentStats(bills);
     statsNotifier.value = newStats;
   }
 
@@ -231,7 +206,7 @@ class UserViewModel {
     await _firestore
         .collection('users')
         .doc(uid)
-        .collection('soldProducts')
+        .collection('sales')
         .doc(id)
         .update({'isPaid': isPaid});
   }

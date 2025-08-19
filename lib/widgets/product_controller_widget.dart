@@ -20,6 +20,7 @@ class ProductControllerWidget extends StatelessWidget {
       children: [
         Expanded(
           child: TextFormField(
+            textCapitalization: TextCapitalization.words,
             validator: (value) => validator(value),
             controller: productName,
             decoration: InputDecoration(isDense: true, label: Text('Product')),
@@ -27,6 +28,7 @@ class ProductControllerWidget extends StatelessWidget {
         ),
         Expanded(
           child: TextFormField(
+            keyboardType: TextInputType.number,
             validator: (value) => validator(value),
             controller: productDetails['incentiveAmt'],
             decoration: InputDecoration(

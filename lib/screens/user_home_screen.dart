@@ -1,10 +1,12 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:isd_application/models/sold_product.dart';
+import 'package:isd_application/models/bill.dart';
 import 'package:isd_application/models/user.dart';
+import 'package:isd_application/screens/bill_details_screen.dart';
 import 'package:isd_application/screens/new_sold_entry_screen.dart';
 import 'package:isd_application/screens/sold_table_screen.dart';
+import 'package:isd_application/viewModel/category_and_product_view_model.dart';
 import 'package:isd_application/viewModel/user_view_model.dart';
 
 class UserHomeScreen extends StatefulWidget {
@@ -18,14 +20,19 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
   late Future _getUserDetails;
   late MyUser user;
   final UserViewModel _userViewModel = UserViewModel();
+  final CategoryAndProductViewModel _categoryAndProductViewModel =
+      CategoryAndProductViewModel();
+  late String uid;
 
   @override
   void initState() {
-    String uid = FirebaseAuth.instance.currentUser!.uid;
+    uid = FirebaseAuth.instance.currentUser!.uid;
 
     _getUserDetails = _userViewModel.getSingleUser(uid);
     super.initState();
   }
+
+  TextStyle tableHeadingStyle = TextStyle(fontWeight: FontWeight.bold);
 
   @override
   Widget build(BuildContext context) {
@@ -47,8 +54,9 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
           builder: (context, snapshot) {
             if (snapshot.hasData) {
               user = snapshot.data;
-              List<SoldProduct> soldProducts = user.soldProducts ?? [];
-              var stats = _userViewModel.getStats(soldProducts);
+
+              List<Bill> bills = user.bills ?? [];
+              var stats = _categoryAndProductViewModel.getPaymentStats(bills);
 
               return Padding(
                 padding: const EdgeInsets.all(16),
@@ -106,7 +114,7 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                                                 ),
                                               ),
                                               Text(
-                                                stats.units.toString(),
+                                                stats.totalQty.toString(),
                                                 style: TextStyle(
                                                   fontSize: 14,
                                                   fontWeight: FontWeight.bold,
@@ -142,7 +150,7 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                                               ),
                                             ),
                                             Text(
-                                              '₹ ${stats.total - stats.paid}',
+                                              '₹ ${stats.unPaid}',
                                               style: TextStyle(
                                                 fontSize: 12,
                                                 color: Colors.red,
@@ -179,7 +187,11 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                                     TextSpan(
                                       children: [
                                         TextSpan(
-                                          text: stats.mostSold.value.toString(),
+                                          text:
+                                              _categoryAndProductViewModel
+                                                  .getTopSeller(bills)
+                                                  .value
+                                                  .toString(),
                                           style: TextStyle(
                                             fontSize: 28,
                                             fontWeight: FontWeight.w600,
@@ -187,7 +199,10 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                                         ),
                                         WidgetSpan(child: SizedBox(width: 4)),
                                         TextSpan(
-                                          text: stats.mostSold.key,
+                                          text:
+                                              _categoryAndProductViewModel
+                                                  .getTopSeller(bills)
+                                                  .key,
                                           style: TextStyle(
                                             fontSize: 12,
                                             // fontWeight: FontWeight.w600,
@@ -209,7 +224,7 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                       child: Align(
                         alignment: Alignment.topLeft,
                         child: Text(
-                          'Sold Products',
+                          'Sales',
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w600,
@@ -217,10 +232,10 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                         ),
                       ),
                     ),
-                    soldProducts.isEmpty
+                    bills.isEmpty
                         ? Padding(
                           padding: const EdgeInsets.only(top: 52),
-                          child: Text('No items sold'),
+                          child: Text('No sales made'),
                         )
                         : Column(
                           children: [
@@ -234,7 +249,7 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                                         builder:
                                             (context) => SoldTableScreen(
                                               uid: user.uid,
-                                              soldProducts: soldProducts,
+                                              bills: bills,
                                               refresh: () {
                                                 setState(() {
                                                   _getUserDetails =
@@ -256,50 +271,121 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                                 ),
                               ),
                             ),
-                            DataTable(
-                              columnSpacing: 40,
-                              columns: [
-                                DataColumn(label: Text('Name')),
-                                DataColumn(
-                                  // columnWidth: FixedColumnWidth(80),
-                                  numeric: true,
-                                  label: Text('Qty'),
+
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 8,
+                                    ),
+                                    child: Text(
+                                      'Invoice ID',
+                                      style: tableHeadingStyle,
+                                    ),
+                                  ),
                                 ),
-                                DataColumn(
-                                  numeric: true,
-                                  label: Text('Amount'),
+                                Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(left: 22.0),
+                                    child: Text(
+                                      'Items',
+                                      style: tableHeadingStyle,
+                                    ),
+                                  ),
                                 ),
-                                DataColumn(label: Text('Sold')),
+
+                                Expanded(
+                                  child: Text(
+                                    'Amount',
+                                    style: tableHeadingStyle,
+                                  ),
+                                ),
+
+                                Expanded(
+                                  child: Text('Sold', style: tableHeadingStyle),
+                                ),
                               ],
-                              rows: [
-                                for (var i in soldProducts)
-                                  DataRow(
-                                    cells: [
-                                      DataCell(
-                                        Tooltip(
-                                          message: i.productName,
-                                          child: SizedBox(
-                                            width: 40,
-                                            child: Text(
-                                              i.productName,
-                                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Divider(height: 0),
+                            ListView.separated(
+                              physics: NeverScrollableScrollPhysics(),
+                              shrinkWrap: true,
+                              itemCount: bills.length,
+                              separatorBuilder:
+                                  (context, index) => Divider(height: 0),
+                              itemBuilder: (context, index) {
+                                Bill bill = bills[index];
+                                return InkWell(
+                                  onTap:
+                                      () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder:
+                                              (context) =>
+                                                  BillDetailsScreen(bill: bill),
+                                        ),
+                                      ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 10,
+                                          ),
+                                          child: Tooltip(
+                                            message: bill.invoiceId,
+                                            child: SizedBox(
+                                              width: 40,
+                                              child: Text(
+                                                bill.invoiceId,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
                                             ),
                                           ),
                                         ),
                                       ),
-                                      DataCell(Text(i.qty.toString())),
-                                      DataCell(Text(i.incentiveAmt.toString())),
-                                      DataCell(
-                                        Text(
+                                      Expanded(
+                                        child: Padding(
+                                          padding: const EdgeInsets.only(
+                                            left: 22.0,
+                                          ),
+                                          child: Text(
+                                            _categoryAndProductViewModel
+                                                .getTotalQty(bill.soldProducts)
+                                                .toString(),
+                                          ),
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: Text(
+                                          _categoryAndProductViewModel
+                                              .getOneBillIncentiveAmt(
+                                                bill.soldProducts,
+                                              )
+                                              .toString(),
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: Text(
                                           DateFormat(
                                             'MMM dd, yyyy',
-                                          ).format(i.soldDate),
+                                          ).format(bill.soldDate),
                                         ),
                                       ),
                                     ],
                                   ),
-                              ],
+                                );
+                              },
                             ),
+
+                            // DataTable(
+                            //   columnSpacing: 40,
+                            //   columns: [],
+                            //   rows: [
+                            //
+                            //   ],
+                            // ),
                           ],
                         ),
                   ],
@@ -316,7 +402,15 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
             () => Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => NewSoldEntryScreen(user: user),
+                builder:
+                    (context) => NewSoldEntryScreen(
+                      user: user,
+                      refresh: () {
+                        setState(() {
+                          _getUserDetails = _userViewModel.getSingleUser(uid);
+                        });
+                      },
+                    ),
               ),
             ),
         child: Icon(Icons.add_rounded),

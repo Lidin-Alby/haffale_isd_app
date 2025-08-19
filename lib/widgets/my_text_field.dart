@@ -26,6 +26,7 @@ class MyTextField extends StatelessWidget {
           ),
         ),
         TextFormField(
+          textCapitalization: TextCapitalization.sentences,
           validator: (value) => validator!(value),
           controller: controller,
           obscureText: obscureText,

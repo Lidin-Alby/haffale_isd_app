@@ -1,4 +1,4 @@
-import 'package:isd_application/models/sold_product.dart';
+import 'package:isd_application/models/bill.dart';
 
 class MyUser {
   String uid;
@@ -13,7 +13,7 @@ class MyUser {
   String? incentiveName;
   final String ifsc;
   final String upi;
-  List<SoldProduct>? soldProducts;
+  List<Bill>? bills;
   // final bool isEmployee;
 
   MyUser({
@@ -29,7 +29,7 @@ class MyUser {
     required this.accountNo,
     required this.ifsc,
     required this.upi,
-    this.soldProducts,
+    this.bills,
     // required this.isEmployee,
   });
 

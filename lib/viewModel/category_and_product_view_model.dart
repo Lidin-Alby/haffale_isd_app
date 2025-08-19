@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:isd_application/models/product_category.dart';
+import 'package:isd_application/models/bill.dart';
+import 'package:isd_application/models/category_and_products.dart';
+import 'package:isd_application/models/sold_product.dart';
 
 enum CategoryAndProductSaveStatus { initial, saving, success, error }
 
@@ -30,7 +32,7 @@ class CategoryAndProductViewModel {
     CategoryAndProductSaveState.initial(),
   );
 
-  Future<List<ProductCategory>> getCategoriesAndProducts(
+  Future<List<CategoryAndProducts>> getCategoriesAndProducts(
     String incentiveTitle,
   ) async {
     var data =
@@ -40,27 +42,92 @@ class CategoryAndProductViewModel {
             .collection('categories')
             .get();
 
-    return data.docs.map((e) => ProductCategory.fromJson(e.data())).toList();
+    return data.docs
+        .map((e) => CategoryAndProducts.fromJson(e.data()))
+        .toList();
   }
 
   Future saveCategory(
     String incentiveTitle,
-    ProductCategory productCategory,
+    List<CategoryAndProducts> categoryAndProducts,
     bool update,
   ) async {
     categoryAndProductSaveListenable.value =
         CategoryAndProductSaveState.saving();
     try {
-      await _firestore
-          .collection('incentives')
-          .doc(incentiveTitle)
-          .collection('categories')
-          .doc(productCategory.category)
-          .set(productCategory.toJson(), SetOptions(merge: !update));
+      for (CategoryAndProducts categoryAndProduct in categoryAndProducts) {
+        await _firestore
+            .collection('incentives')
+            .doc(incentiveTitle)
+            .collection('categories')
+            .doc(categoryAndProduct.category)
+            .set(categoryAndProduct.toJson(), SetOptions(merge: !update));
+      }
       categoryAndProductSaveListenable.value =
           CategoryAndProductSaveState.success();
     } catch (e) {
       CategoryAndProductSaveState.error(e.toString());
     }
+  }
+
+  int getTotalQty(List<SoldProduct> soldProducts) {
+    int sum = soldProducts.fold(
+      0,
+      (total, soldProduct) => total + soldProduct.qty,
+    );
+    return sum;
+  }
+
+  double getOneBillIncentiveAmt(List<SoldProduct> soldProducts) {
+    double sum = soldProducts.fold(
+      0,
+      (total, soldProduct) =>
+          total + (soldProduct.incentiveAmt * soldProduct.qty),
+    );
+    return sum;
+  }
+
+  MapEntry getTopSeller(List<Bill> bills) {
+    if (bills.isEmpty) {
+      return MapEntry('No Sales', 0);
+    }
+    Map sales = {};
+    for (Bill bill in bills) {
+      for (SoldProduct soldProduct in bill.soldProducts) {
+        String productName = soldProduct.productName;
+        if (sales.containsKey(productName)) {
+          sales[productName] += soldProduct.qty;
+        } else {
+          sales[productName] = soldProduct.qty;
+        }
+      }
+    }
+    MapEntry topSeller = sales.entries.reduce(
+      (current, next) => current.value > next.value ? current : next,
+    );
+    return topSeller;
+  }
+
+  ({double paid, double unPaid, double total, int totalQty}) getPaymentStats(
+    List<Bill> bills,
+  ) {
+    double paid = 0;
+    double unPaid = 0;
+    int totalQty = 0;
+
+    for (Bill bill in bills) {
+      totalQty += getTotalQty(bill.soldProducts);
+      if (bill.isPaid) {
+        paid += getOneBillIncentiveAmt(bill.soldProducts);
+      } else {
+        unPaid += getOneBillIncentiveAmt(bill.soldProducts);
+      }
+    }
+    return (
+      paid: paid,
+      unPaid: unPaid,
+      total: paid + unPaid,
+      totalQty: totalQty,
+    );
   }
 }

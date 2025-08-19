@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:isd_application/models/incentive.dart';
 import 'package:isd_application/models/product.dart';
-import 'package:isd_application/models/product_category.dart';
+import 'package:isd_application/models/category_and_products.dart';
 import 'package:isd_application/viewModel/category_and_product_view_model.dart';
 import 'package:isd_application/widgets/product_controller_widget.dart';
 
@@ -56,6 +56,8 @@ class _AddCategoryAndProductState extends State<AddCategoryAndProduct> {
                   ),
                   SizedBox(height: 24),
                   TextFormField(
+                    textCapitalization: TextCapitalization.words,
+
                     validator: (value) {
                       if (value!.trim().isEmpty) {
                         return 'This field is required';
@@ -113,19 +115,22 @@ class _AddCategoryAndProductState extends State<AddCategoryAndProduct> {
                               if (_formKey.currentState!.validate()) {
                                 _categoryAndProductViewModel.saveCategory(
                                   widget.incentive.incentiveTitle,
-                                  ProductCategory(
-                                    category: categoryController.text.trim(),
-                                    products: productControllers.map(
-                                      (key, value) => MapEntry(
-                                        key.text.trim(),
-                                        ProductDetails(
-                                          incentiveAmt: double.parse(
-                                            value['incentiveAmt']!.text.trim(),
+                                  [
+                                    CategoryAndProducts(
+                                      category: categoryController.text.trim(),
+                                      products: productControllers.map(
+                                        (key, value) => MapEntry(
+                                          key.text.trim(),
+                                          ProductDetails(
+                                            incentiveAmt: double.parse(
+                                              value['incentiveAmt']!.text
+                                                  .trim(),
+                                            ),
                                           ),
                                         ),
                                       ),
                                     ),
-                                  ),
+                                  ],
                                   false,
                                 );
                               }

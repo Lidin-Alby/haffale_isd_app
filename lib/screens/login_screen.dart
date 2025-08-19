@@ -61,46 +61,46 @@ class _LoginScreenState extends State<LoginScreen> {
       builder: (context, value, child) {
         return Scaffold(
           backgroundColor: Theme.of(context).colorScheme.primary,
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AnimatedContainer(
-                height: isLogin.value ? height / 3 : height / 4,
-                duration: Duration(milliseconds: 300),
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 16,
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(height: 12),
-                        Text(
-                          'Hey!',
-                          style: TextStyle(
-                            fontSize: 30,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
+          body: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AnimatedContainer(
+                  height: isLogin.value ? height * 0.32 : height * .25,
+                  duration: Duration(milliseconds: 200),
+                  child: SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 16,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(height: 12),
+                          Text(
+                            'Hey!',
+                            style: TextStyle(
+                              fontSize: 30,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
                           ),
-                        ),
-                        Text(
-                          isLogin.value ? 'Welcome Back' : 'Join Now',
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.white,
+                          Text(
+                            isLogin.value ? 'Welcome Back' : 'Join Now',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.white,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              Expanded(
-                child: Container(
+                Container(
                   padding: EdgeInsets.only(top: 50, left: 20, right: 20),
                   decoration: BoxDecoration(
                     color: Colors.white,
@@ -138,6 +138,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 label: 'Email',
                               ),
                               MyTextField(
+                                obscureText: true,
                                 controller: _passwordController,
                                 label: 'Password',
                               ),
@@ -178,14 +179,15 @@ class _LoginScreenState extends State<LoginScreen> {
                                     textAlign: TextAlign.center,
                                   ),
                                 ),
+                              SizedBox(height: height * .3),
                             ],
                           )
-                          : Expanded(child: SignupScreen()),
+                          : SignupScreen(),
                     ],
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
