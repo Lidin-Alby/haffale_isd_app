@@ -5,6 +5,7 @@ import 'package:isd_application/models/bill.dart';
 import 'package:isd_application/models/user.dart';
 import 'package:isd_application/screens/bill_details_screen.dart';
 import 'package:isd_application/screens/incentive_assign_dialog.dart';
+import 'package:isd_application/screens/view_invoice.dart';
 import 'package:isd_application/viewModel/category_and_product_view_model.dart';
 import 'package:isd_application/viewModel/user_view_model.dart';
 import 'package:isd_application/widgets/my_snack_bar.dart';
@@ -645,6 +646,100 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                                           });
                                         },
                                       ),
+                                      PopupMenuItem(
+                                        child: Text('View Invoice'),
+                                        onTap:
+                                            () => Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder:
+                                                    (context) => ViewInvoice(
+                                                      invoiceUrl:
+                                                          bill.invoiceUrl,
+                                                    ),
+                                              ),
+                                            ),
+                                      ),
+                                      // PopupMenuItem(
+                                      //   child: Text('Download'),
+                                      //   onTap: () {
+                                      //     final FlutterLocalNotificationsPlugin
+                                      //     flutterLocalNotificationsPlugin =
+                                      //         FlutterLocalNotificationsPlugin();
+                                      //     const int id =
+                                      //         0; // Unique ID for this notification
+                                      //     const String channelId =
+                                      //         'download_channel';
+                                      //     const String channelName =
+                                      //         'Download Notifications';
+                                      //     const String channelDescription =
+                                      //         'Shows download progress';
+                                      //     String savePath =
+                                      //         '/storage/emulated/0/Download/${bill.fileName}';
+                                      //     final dio = Dio();
+                                      //     dio.download(
+                                      //       bill.invoiceUrl!,
+                                      //       savePath,
+                                      //       onReceiveProgress: (
+                                      //         count,
+                                      //         total,
+                                      //       ) async {
+                                      //         int progress =
+                                      //             ((count / total) * 100)
+                                      //                 .round();
+                                      //         final AndroidNotificationDetails
+                                      //         androidPlatformChannelSpecifics =
+                                      //             AndroidNotificationDetails(
+                                      //               channelId,
+                                      //               channelName,
+                                      //               channelDescription:
+                                      //                   channelDescription,
+                                      //               importance: Importance.low,
+                                      //               priority: Priority.low,
+                                      //               onlyAlertOnce: true,
+                                      //               showProgress: true,
+                                      //               maxProgress: 100,
+                                      //               progress: progress,
+                                      //             );
+
+                                      //         final NotificationDetails
+                                      //         platformChannelSpecifics =
+                                      //             NotificationDetails(
+                                      //               android:
+                                      //                   androidPlatformChannelSpecifics,
+                                      //             );
+
+                                      //         if (progress < 100) {
+                                      //           // Update the notification with current progress
+                                      //           await flutterLocalNotificationsPlugin
+                                      //               .show(
+                                      //                 id,
+                                      //                 'Downloading File',
+                                      //                 '$progress% complete',
+                                      //                 platformChannelSpecifics,
+                                      //               );
+                                      //         } else {
+                                      //           // Show a completion notification when done
+                                      //           await flutterLocalNotificationsPlugin.show(
+                                      //             id,
+                                      //             'Download Complete',
+                                      //             'The file has been downloaded successfully.',
+                                      //             const NotificationDetails(
+                                      //               android:
+                                      //                   AndroidNotificationDetails(
+                                      //                     channelId,
+                                      //                     channelName,
+                                      //                     channelDescription:
+                                      //                         channelDescription,
+                                      //                     showProgress: false,
+                                      //                   ),
+                                      //             ),
+                                      //           );
+                                      //         }
+                                      //       },
+                                      //     );
+                                      //   },
+                                      // ),
                                     ],
                               ),
                             ),
