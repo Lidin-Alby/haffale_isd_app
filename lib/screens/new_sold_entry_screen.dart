@@ -95,10 +95,16 @@ class _NewSoldEntryScreenState extends State<NewSoldEntryScreen> {
                               _itemKeys.remove(key);
                             });
                           },
-                          onSelect: (productName, incentiveAmt, qty) {
+                          onSelect: (
+                            categoryName,
+                            productName,
+                            incentiveAmt,
+                            qty,
+                          ) {
                             if (qty > 0) {
                               soldProducts.add(
                                 SoldProduct(
+                                  categoryName: categoryName,
                                   productName: productName,
                                   incentiveAmt: incentiveAmt,
                                   qty: qty,

@@ -5,7 +5,10 @@ class MyUser {
   final String email;
   final String fullName;
   final String phoneNo;
-  final String address;
+  final String city;
+  final String district;
+  final String state;
+
   final String shopName;
   final String? employeeId;
   final String bankName;
@@ -21,7 +24,9 @@ class MyUser {
     required this.email,
     required this.fullName,
     required this.phoneNo,
-    required this.address,
+    required this.city,
+    required this.district,
+    required this.state,
     required this.shopName,
     this.incentiveName,
     this.employeeId,
@@ -39,7 +44,9 @@ class MyUser {
       email: json['email'],
       fullName: json['fullName'] ?? '',
       phoneNo: json['phoneNo'] ?? '',
-      address: json['address'] ?? '',
+      city: json['city'] ?? '',
+      district: json['district'] ?? '',
+      state: json['state'] ?? '',
       shopName: json['shopName'] ?? '',
       bankName: json['bankName'] ?? '',
       accountNo: json['accountNo'] ?? '',
@@ -56,7 +63,9 @@ class MyUser {
       'email': email,
       'fullName': fullName,
       'phoneNo': phoneNo,
-      'address': address,
+      'city': city,
+      'district': district,
+      'state': state,
       'shopName': shopName,
       'employeeId': employeeId,
       'incentiveName': incentiveName,

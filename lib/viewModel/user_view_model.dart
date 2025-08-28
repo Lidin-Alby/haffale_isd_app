@@ -74,12 +74,29 @@ class UserViewModel {
     return [];
   }
 
-  Future getSingleUser(String uid) async {
+  Future<MyUser> getSingleUser(
+    String uid, {
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async {
     var userSnapshot = await _firestore.collection('users').doc(uid).get();
-    MyUser user = MyUser.fromJson(userSnapshot);
+    MyUser user = MyUser.fromJson(userSnapshot.data());
+    Query<Map<String, dynamic>> soldProductsQuery = _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('sales');
+    if (startDate != null && endDate != null) {
+      var s = Timestamp.fromDate(startDate);
+      var e = Timestamp.fromDate(endDate);
 
-    var soldProductsSnap =
-        await _firestore.collection('users').doc(uid).collection('sales').get();
+      soldProductsQuery = soldProductsQuery.where(
+        'soldDate',
+        isGreaterThanOrEqualTo: s,
+        isLessThanOrEqualTo: e,
+      );
+    }
+
+    var soldProductsSnap = await soldProductsQuery.get();
 
     user.bills =
         soldProductsSnap.docs.map((e) => Bill.fromJson(e, e.id)).toList();
@@ -173,6 +190,27 @@ class UserViewModel {
         uploadProgress(-1, message: e.toString());
       }
     }
+  }
+
+  Future<List<MyUser>> getDataForCSV(
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
+    var users =
+        await _firestore
+            .collection('users')
+            .where('role', isEqualTo: 'user')
+            .get();
+    List<MyUser> myUsers = [];
+    for (var user in users.docs) {
+      var details = await getSingleUser(
+        user['uid'],
+        startDate: startDate,
+        endDate: endDate,
+      );
+      myUsers.add(details);
+    }
+    return myUsers;
   }
 
   deleteEntry(String uid, Bill bill) async {

@@ -130,4 +130,17 @@ class CategoryAndProductViewModel {
       totalQty: totalQty,
     );
   }
+
+  deleteCategory(String incentiveTitle, String category) async {
+    try {
+      await _firestore
+          .collection('incentives')
+          .doc(incentiveTitle)
+          .collection('categories')
+          .doc(category)
+          .delete();
+    } catch (e) {
+      rethrow;
+    }
+  }
 }

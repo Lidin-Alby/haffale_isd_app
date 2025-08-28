@@ -280,7 +280,7 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                                 ),
                               ),
                               Text(
-                                widget.user.address,
+                                widget.user.city,
                                 style: TextStyle(
                                   fontSize: 12,
                                   color:

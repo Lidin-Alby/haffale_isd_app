@@ -15,7 +15,10 @@ class _SignupScreenState extends State<SignupScreen> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _fullNameController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
-  final TextEditingController _addressController = TextEditingController();
+  final TextEditingController _cityController = TextEditingController();
+  final TextEditingController _districtController = TextEditingController();
+  final TextEditingController _stateController = TextEditingController();
+
   final TextEditingController _shopNameController = TextEditingController();
   final TextEditingController _employeeIdController = TextEditingController();
   final TextEditingController _bankNameController = TextEditingController();
@@ -69,16 +72,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   return null;
                 },
               ),
-              MyTextField(
-                controller: _addressController,
-                label: 'Address',
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'This field is required';
-                  }
-                  return null;
-                },
-              ),
+
               MyTextField(
                 controller: _emailController,
                 label: 'Email',
@@ -111,12 +105,24 @@ class _SignupScreenState extends State<SignupScreen> {
                             visualDensity: VisualDensity(horizontal: -4),
                             materialTapTargetSize:
                                 MaterialTapTargetSize.shrinkWrap,
+                            value: !value,
+                            onChanged: (value) {
+                              _isEmployee.value = !value!;
+                            },
+                          ),
+                          Text('Not Haffale ISD'),
+
+                          SizedBox(width: 16),
+                          Checkbox(
+                            visualDensity: VisualDensity(horizontal: -4),
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
                             value: value,
                             onChanged: (value) {
                               _isEmployee.value = value!;
                             },
                           ),
-                          Text('I\'m an employee at Haffale'),
+                          Text('Haffale ISD'),
                         ],
                       ),
                       AnimatedSize(
@@ -125,7 +131,7 @@ class _SignupScreenState extends State<SignupScreen> {
                             value
                                 ? MyTextField(
                                   controller: _employeeIdController,
-                                  label: 'Employee is',
+                                  label: 'Employee ID',
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
                                       return 'This field is required';
@@ -142,6 +148,36 @@ class _SignupScreenState extends State<SignupScreen> {
               MyTextField(
                 controller: _shopNameController,
                 label: 'Shop Name',
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'This field is required';
+                  }
+                  return null;
+                },
+              ),
+              MyTextField(
+                controller: _cityController,
+                label: 'City',
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'This field is required';
+                  }
+                  return null;
+                },
+              ),
+              MyTextField(
+                controller: _districtController,
+                label: 'District',
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'This field is required';
+                  }
+                  return null;
+                },
+              ),
+              MyTextField(
+                controller: _stateController,
+                label: 'State',
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'This field is required';
@@ -181,6 +217,16 @@ class _SignupScreenState extends State<SignupScreen> {
                   return null;
                 },
               ),
+              MyTextField(
+                controller: upiController,
+                label: 'UPI',
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'This field is required';
+                  }
+                  return null;
+                },
+              ),
 
               SizedBox(height: 8),
 
@@ -200,7 +246,9 @@ class _SignupScreenState extends State<SignupScreen> {
                                     email: _emailController.text.trim(),
                                     fullName: _fullNameController.text.trim(),
                                     phoneNo: _phoneController.text.trim(),
-                                    address: _addressController.text.trim(),
+                                    city: _cityController.text.trim(),
+                                    district: _districtController.text.trim(),
+                                    state: _stateController.text.trim(),
                                     shopName: _shopNameController.text.trim(),
                                     bankName: _bankNameController.text.trim(),
                                     accountNo: _accountNoController.text.trim(),

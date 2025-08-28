@@ -10,7 +10,13 @@ class ItemWidget extends StatefulWidget {
   });
   final List<CategoryAndProducts> categoriesAndProducts;
   final Function(Key key) onDelete;
-  final Function(String productName, double incentiveAmt, int qty) onSelect;
+  final Function(
+    String categoryName,
+    String productName,
+    double incentiveAmt,
+    int qty,
+  )
+  onSelect;
 
   @override
   State<ItemWidget> createState() => _ItemWidgetState();
@@ -102,6 +108,7 @@ class _ItemWidgetState extends State<ItemWidget> {
                       : 0;
               if (categoryAndproducts != null) {
                 widget.onSelect(
+                  selectedCategory!,
                   productController.text.trim(),
                   categoryAndproducts.products[value]!.incentiveAmt,
                   qty,
@@ -118,6 +125,7 @@ class _ItemWidgetState extends State<ItemWidget> {
               String product = productController.text.trim();
               if (categoryAndproducts != null && product.isNotEmpty) {
                 widget.onSelect(
+                  selectedCategory!,
                   product,
                   categoryAndproducts.products[product]!.incentiveAmt,
                   int.parse(qtyController.text.trim()),

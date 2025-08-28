@@ -23,7 +23,7 @@ class Bill {
     List soldProducts = json['soldProducts'] ?? [];
     return Bill(
       invoiceId: invoiceId,
-      soldDate: DateTime.parse(json['soldDate']),
+      soldDate: (json['soldDate'] as Timestamp).toDate(),
       soldProducts: soldProducts.map((e) => SoldProduct.fromJson(e)).toList(),
       invoiceUrl: json['invoiceUrl'],
       isPaid: json['isPaid'] ?? false,
@@ -36,7 +36,7 @@ class Bill {
     return {
       'invoiceId': invoiceId,
       'soldProducts': soldProducts.map((e) => e.toMap()),
-      'soldDate': soldDate.toString(),
+      'soldDate': soldDate,
       'invoiceUrl': invoiceUrl,
       'fileName': fileName,
       'isPaid': isPaid,

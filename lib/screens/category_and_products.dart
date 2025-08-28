@@ -4,6 +4,7 @@ import 'package:isd_application/models/product.dart';
 import 'package:isd_application/models/category_and_products.dart';
 import 'package:isd_application/screens/add_category_and_product.dart';
 import 'package:isd_application/viewModel/category_and_product_view_model.dart';
+import 'package:isd_application/widgets/my_snack_bar.dart';
 import 'package:isd_application/widgets/product_controller_widget.dart';
 
 class CategoryAndProductsScreen extends StatefulWidget {
@@ -26,6 +27,7 @@ class _CategoryAndProductsScreenState extends State<CategoryAndProductsScreen> {
   final CategoryAndProductViewModel _categoryAndProductViewModel =
       CategoryAndProductViewModel();
   ValueNotifier<int?> edit = ValueNotifier(null);
+  String? category;
   bool saving = false;
 
   saveCategory(GlobalKey<FormState>? formKey, String category) async {
@@ -70,6 +72,69 @@ class _CategoryAndProductsScreenState extends State<CategoryAndProductsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Categories and Products'),
+        actions: [
+          ValueListenableBuilder(
+            valueListenable: edit,
+            builder: (context, value, child) {
+              return edit.value != null
+                  ? IconButton(
+                    onPressed:
+                        () => showDialog(
+                          context: context,
+                          builder:
+                              (context) => AlertDialog(
+                                title: Text('Delete Permanently'),
+                                content: Text(
+                                  'The selected category and products will be deleted.',
+                                ),
+                                actions: [
+                                  OutlinedButton(
+                                    onPressed: () => Navigator.pop(context),
+                                    child: Text('Cancel'),
+                                  ),
+                                  FilledButton(
+                                    onPressed: () async {
+                                      try {
+                                        await _categoryAndProductViewModel
+                                            .deleteCategory(
+                                              widget.incentive.incentiveTitle,
+                                              category!,
+                                            );
+
+                                        setState(() {
+                                          _categoriesAndProducts =
+                                              _categoryAndProductViewModel
+                                                  .getCategoriesAndProducts(
+                                                    widget
+                                                        .incentive
+                                                        .incentiveTitle,
+                                                  );
+                                        });
+                                        edit.value = null;
+                                        Navigator.pop(context);
+                                      } catch (e) {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          mySnackBar(
+                                            context,
+                                            message: e.toString(),
+                                            isError: true,
+                                          ),
+                                        );
+                                      }
+                                    },
+                                    child: Text('Delete'),
+                                  ),
+                                ],
+                              ),
+                        ),
+                    icon: Icon(Icons.delete),
+                  )
+                  : SizedBox();
+            },
+          ),
+        ],
         forceMaterialTransparency: true,
       ),
       body: Padding(
@@ -192,6 +257,9 @@ class _CategoryAndProductsScreenState extends State<CategoryAndProductsScreen> {
                                                   child: IconButton.outlined(
                                                     onPressed: () {
                                                       edit.value = index;
+                                                      category =
+                                                          categories[index]
+                                                              .category;
                                                     },
                                                     icon: Icon(
                                                       Icons.edit_outlined,
