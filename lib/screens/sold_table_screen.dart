@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:isd_application/models/bill.dart';
+import 'package:isd_application/models/sold_product.dart';
 import 'package:isd_application/screens/bill_details_screen.dart';
 import 'package:isd_application/viewModel/category_and_product_view_model.dart';
 import 'package:isd_application/viewModel/user_view_model.dart';
@@ -26,6 +27,19 @@ class _SoldTableScreenState extends State<SoldTableScreen> {
   final CategoryAndProductViewModel _categoryAndProductViewModel =
       CategoryAndProductViewModel();
   TextStyle tableHeadingStyle = TextStyle(fontWeight: FontWeight.bold);
+
+  int getTotalSalesValue(List<Bill> bills) {
+    int total = 0;
+    for (Bill bill in bills) {
+      // print(total);
+      for (SoldProduct soldProduct in bill.soldProducts) {
+        print(soldProduct.value);
+        // print(total);
+        total += soldProduct.value;
+      }
+    }
+    return total;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -183,6 +197,24 @@ class _SoldTableScreenState extends State<SoldTableScreen> {
                       ),
                     );
                   },
+                ),
+                Align(
+                  alignment: Alignment.bottomRight,
+                  child: SizedBox(
+                    width: 150,
+                    child: Divider(height: 0, thickness: 2),
+                  ),
+                ),
+                SizedBox(height: 14),
+                Padding(
+                  padding: const EdgeInsets.only(right: 48),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Text('Sales: '),
+                      Text(getTotalSalesValue(widget.bills).toString()),
+                    ],
+                  ),
                 ),
               ],
             ),

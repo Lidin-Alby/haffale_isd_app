@@ -15,6 +15,7 @@ class ItemWidget extends StatefulWidget {
     String productName,
     double incentiveAmt,
     int qty,
+    int value,
   )
   onSelect;
 
@@ -25,6 +26,7 @@ class ItemWidget extends StatefulWidget {
 class _ItemWidgetState extends State<ItemWidget> {
   TextEditingController productController = TextEditingController();
   TextEditingController qtyController = TextEditingController();
+  TextEditingController valueController = TextEditingController();
   String? selectedCategory;
   String? selectedProduct;
   @override
@@ -35,116 +37,175 @@ class _ItemWidgetState extends State<ItemWidget> {
         (element) => element.category == selectedCategory,
       );
     }
-    return Row(
-      spacing: 12,
-      children: [
-        Expanded(
-          flex: 2,
-          child: DropdownMenu(
-            // controller: productController,
-            enableSearch: true,
-            requestFocusOnTap: true,
-            textStyle: TextStyle(fontSize: 14),
+    return Container(
+      margin: EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade300,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              children: [
+                Row(
+                  spacing: 18,
+                  children: [
+                    Expanded(
+                      child: DropdownMenu(
+                        width: double.infinity,
+                        enableSearch: true,
+                        requestFocusOnTap: true,
 
-            // errorText: productError ? 'select a product' : null,
-            label: Text('Category', style: TextStyle(fontSize: 12)),
-            enableFilter: true,
-            inputDecorationTheme: InputDecorationTheme(
-              // isDense: true,
-              isCollapsed: true,
-            ),
-            dropdownMenuEntries:
-                widget.categoriesAndProducts
-                    .map(
-                      (e) => DropdownMenuEntry(
-                        value: e.category,
-                        label: e.category,
+                        // textStyle: TextStyle(fontSize: 14),
+                        label: Text('Category', style: TextStyle(fontSize: 12)),
+                        enableFilter: true,
+                        inputDecorationTheme: InputDecorationTheme(
+                          isCollapsed: true,
+                        ),
+                        dropdownMenuEntries:
+                            widget.categoriesAndProducts
+                                .map(
+                                  (e) => DropdownMenuEntry(
+                                    value: e.category,
+                                    label: e.category,
+                                  ),
+                                )
+                                .toList(),
+                        onSelected: (value) {
+                          setState(() {
+                            selectedCategory = value;
+                            productController.text = '';
+                          });
+                        },
                       ),
-                    )
-                    .toList(),
-            onSelected: (value) {
-              setState(() {
-                selectedCategory = value;
-                productController.text = '';
+                    ),
+                    Expanded(
+                      child: DropdownMenu(
+                        width: double.infinity,
+                        controller: productController,
+                        enableSearch: true,
+                        requestFocusOnTap: true,
 
-                // if (categoryAndproducts != null) {
-                //   String product = productController.text.trim();
-                //   print(product);
-                //   widget.onSelect(
-                //     product,
-                //     categoryAndproducts.products[product]!.incentiveAmt,
-                //     0,
-                //   );
-                // }
-              });
-            },
-          ),
-        ),
-        Expanded(
-          flex: 2,
-          child: DropdownMenu(
-            controller: productController,
-            enableSearch: true,
-            requestFocusOnTap: true,
-            textStyle: TextStyle(fontSize: 14),
+                        // textStyle: TextStyle(fontSize: 30),
+                        label: Text('Product', style: TextStyle(fontSize: 12)),
+                        enableFilter: true,
+                        inputDecorationTheme: InputDecorationTheme(
+                          isDense: true,
+                          isCollapsed: true,
+                        ),
+                        dropdownMenuEntries:
+                            categoryAndproducts == null
+                                ? []
+                                : categoryAndproducts.products.keys
+                                    .map(
+                                      (e) =>
+                                          DropdownMenuEntry(value: e, label: e),
+                                    )
+                                    .toList(),
+                        onSelected: (value) {
+                          int qty =
+                              qtyController.text.trim().isNotEmpty
+                                  ? int.parse(qtyController.text.trim())
+                                  : 0;
+                          int val =
+                              qtyController.text.trim().isNotEmpty
+                                  ? int.parse(qtyController.text.trim())
+                                  : 0;
+                          if (categoryAndproducts != null) {
+                            widget.onSelect(
+                              selectedCategory!,
+                              productController.text.trim(),
+                              categoryAndproducts.products[value]!.incentiveAmt,
+                              qty,
+                              val,
+                            );
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                ),
 
-            // errorText: productError ? 'select a product' : null,
-            label: Text('Product', style: TextStyle(fontSize: 12)),
-            enableFilter: true,
-            inputDecorationTheme: InputDecorationTheme(
-              isDense: true,
-              isCollapsed: true,
+                Row(
+                  spacing: 18,
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        keyboardType: TextInputType.number,
+
+                        onChanged: (value) {
+                          String product = productController.text.trim();
+                          int val =
+                              valueController.text.trim().isNotEmpty
+                                  ? int.parse(qtyController.text.trim())
+                                  : 0;
+                          if (categoryAndproducts != null &&
+                              product.isNotEmpty) {
+                            widget.onSelect(
+                              selectedCategory!,
+                              product,
+                              categoryAndproducts
+                                  .products[product]!
+                                  .incentiveAmt,
+                              int.parse(qtyController.text.trim()),
+                              val,
+                            );
+                          }
+                        },
+                        controller: qtyController,
+                        decoration: InputDecoration(
+                          labelStyle: TextStyle(fontSize: 12),
+                          labelText: 'Qty',
+                          isDense: true,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: TextFormField(
+                        keyboardType: TextInputType.number,
+                        onChanged: (value) {
+                          String product = productController.text.trim();
+                          int qty =
+                              qtyController.text.trim().isNotEmpty
+                                  ? int.parse(qtyController.text.trim())
+                                  : 0;
+
+                          if (categoryAndproducts != null &&
+                              product.isNotEmpty) {
+                            widget.onSelect(
+                              selectedCategory!,
+                              product,
+                              categoryAndproducts
+                                  .products[product]!
+                                  .incentiveAmt,
+                              qty,
+                              int.parse(valueController.text.trim()),
+                            );
+                          }
+                        },
+                        controller: valueController,
+                        decoration: InputDecoration(
+                          labelStyle: TextStyle(fontSize: 12),
+                          labelText: 'Value',
+                          isDense: true,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            dropdownMenuEntries:
-                categoryAndproducts == null
-                    ? []
-                    : categoryAndproducts.products.keys
-                        .map((e) => DropdownMenuEntry(value: e, label: e))
-                        .toList(),
-            onSelected: (value) {
-              int qty =
-                  qtyController.text.trim().isNotEmpty
-                      ? int.parse(qtyController.text.trim())
-                      : 0;
-              if (categoryAndproducts != null) {
-                widget.onSelect(
-                  selectedCategory!,
-                  productController.text.trim(),
-                  categoryAndproducts.products[value]!.incentiveAmt,
-                  qty,
-                );
-              }
-            },
           ),
-        ),
-        Expanded(
-          flex: 1,
-          child: TextFormField(
-            keyboardType: TextInputType.number,
-            onChanged: (value) {
-              String product = productController.text.trim();
-              if (categoryAndproducts != null && product.isNotEmpty) {
-                widget.onSelect(
-                  selectedCategory!,
-                  product,
-                  categoryAndproducts.products[product]!.incentiveAmt,
-                  int.parse(qtyController.text.trim()),
-                );
-              }
-            },
-            controller: qtyController,
-            decoration: InputDecoration(
-              labelStyle: TextStyle(fontSize: 12),
-              labelText: 'Qty',
-              isDense: true,
-            ),
+          SizedBox(width: 18),
+          InkWell(
+            onTap: () => widget.onDelete(widget.key!),
+            child: Icon(Icons.delete_outline),
           ),
-        ),
-        InkWell(
-          onTap: () => widget.onDelete(widget.key!),
-          child: Icon(Icons.delete_outline),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

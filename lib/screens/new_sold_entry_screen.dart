@@ -69,8 +69,6 @@ class _NewSoldEntryScreenState extends State<NewSoldEntryScreen> {
               List<CategoryAndProducts> categoriesAndProducts =
                   snapshot.data ?? [];
 
-              // print(categoriesAndProducts);
-
               return Form(
                 key: _formKey,
                 child: Padding(
@@ -100,16 +98,28 @@ class _NewSoldEntryScreenState extends State<NewSoldEntryScreen> {
                             productName,
                             incentiveAmt,
                             qty,
+                            val,
                           ) {
-                            if (qty > 0) {
-                              soldProducts.add(
-                                SoldProduct(
+                            if (qty > 0 && val > 0) {
+                              if (i >= soldProducts.length) {
+                                soldProducts.add(
+                                  SoldProduct(
+                                    categoryName: categoryName,
+                                    productName: productName,
+                                    incentiveAmt: incentiveAmt,
+                                    qty: qty,
+                                    value: val,
+                                  ),
+                                );
+                              } else {
+                                soldProducts[i] = SoldProduct(
                                   categoryName: categoryName,
                                   productName: productName,
                                   incentiveAmt: incentiveAmt,
                                   qty: qty,
-                                ),
-                              );
+                                  value: val,
+                                );
+                              }
                             }
                           },
                         ),

@@ -4,12 +4,14 @@ class SoldProduct {
   final String categoryName;
 
   final int qty;
+  final int value;
 
   SoldProduct({
     required this.productName,
     required this.incentiveAmt,
     required this.categoryName,
     required this.qty,
+    required this.value,
   });
   factory SoldProduct.fromJson(json) {
     return SoldProduct(
@@ -17,6 +19,7 @@ class SoldProduct {
       productName: json['productName'],
       incentiveAmt: json['incentiveAmt'].toDouble(),
       qty: json['qty'],
+      value: json['value'] ?? 0,
     );
   }
   Map toMap() {
@@ -25,6 +28,7 @@ class SoldProduct {
       'productName': productName,
       'qty': qty,
       'incentiveAmt': incentiveAmt,
+      'value': value,
     };
   }
 }
