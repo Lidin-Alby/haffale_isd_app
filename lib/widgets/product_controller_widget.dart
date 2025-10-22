@@ -16,24 +16,75 @@ class ProductControllerWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      spacing: 16,
       children: [
         Expanded(
-          child: TextFormField(
-            textCapitalization: TextCapitalization.words,
-            validator: (value) => validator(value),
-            controller: productName,
-            decoration: InputDecoration(isDense: true, label: Text('Product')),
-          ),
-        ),
-        Expanded(
-          child: TextFormField(
-            keyboardType: TextInputType.number,
-            validator: (value) => validator(value),
-            controller: productDetails['incentiveAmt'],
-            decoration: InputDecoration(
-              isDense: true,
-              label: Text('Incentive'),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.grey[350],
+              borderRadius: BorderRadius.circular(6),
+            ),
+            padding: EdgeInsets.all(12),
+            margin: EdgeInsets.all(6),
+
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        textCapitalization: TextCapitalization.words,
+                        validator: (value) => validator(value),
+                        controller: productName,
+                        decoration: InputDecoration(
+                          isDense: true,
+                          label: Text('Product'),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: TextFormField(
+                        keyboardType: TextInputType.number,
+                        validator: (value) => validator(value),
+                        controller: productDetails['incentiveAmt'],
+                        decoration: InputDecoration(
+                          isDense: true,
+                          label: Text('Individual'),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        keyboardType: TextInputType.number,
+                        validator: (value) => validator(value),
+                        controller: productDetails['comboAmt'],
+                        decoration: InputDecoration(
+                          isDense: true,
+                          label: Text('Combo Amount'),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 12),
+
+                    Expanded(
+                      child: TextFormField(
+                        keyboardType: TextInputType.number,
+                        validator: (value) => validator(value),
+                        controller: productDetails['agingAmt'],
+                        decoration: InputDecoration(
+                          isDense: true,
+                          label: Text('Aging Amount'),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),

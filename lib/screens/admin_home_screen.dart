@@ -1,3 +1,5 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:isd_application/models/user.dart';
 import 'package:isd_application/screens/download_csv_dialog.dart';
@@ -6,6 +8,7 @@ import 'package:isd_application/screens/signup_screen.dart';
 import 'package:isd_application/screens/user_details_screen.dart';
 import 'package:isd_application/viewModel/category_and_product_view_model.dart';
 import 'package:isd_application/viewModel/user_view_model.dart';
+import 'package:isd_application/widgets/user_details_web.dart';
 
 enum Filter { employee, promotor, paid, unpaid }
 
@@ -28,6 +31,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
   final CategoryAndProductViewModel _categoryAndProductViewModel =
       CategoryAndProductViewModel();
   late Future<List<MyUser>> _getAllUsers;
+  MyUser? selectedUser;
 
   @override
   void initState() {
@@ -54,6 +58,10 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
     super.initState();
   }
 
+  Future<void> signOut() async {
+    await FirebaseAuth.instance.signOut();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -69,6 +77,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
                 ),
             icon: Icon(Icons.file_download_outlined),
           ),
+          IconButton(onPressed: signOut, icon: Icon(Icons.logout_rounded)),
         ],
       ),
       body: Padding(
@@ -107,203 +116,254 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
             ),
             SizedBox(height: 12),
             Expanded(
-              child: FutureBuilder(
-                future: _getAllUsers,
-                builder: (context, snapshot) {
-                  if (snapshot.hasData) {
-                    List<MyUser> users = snapshot.data!;
-                    List<bool Function(MyUser)> conditions = [];
+              flex: 1,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: FutureBuilder(
+                      future: _getAllUsers,
+                      builder: (context, snapshot) {
+                        if (snapshot.hasData) {
+                          List<MyUser> users = snapshot.data!;
+                          List<bool Function(MyUser)> conditions = [];
 
-                    if (filter.contains(Filter.employee)) {
-                      conditions.add((user) => user.employeeId != null);
-                    }
-                    if (filter.contains(Filter.promotor)) {
-                      conditions.add((user) => user.employeeId == null);
-                    }
+                          if (filter.contains(Filter.employee)) {
+                            conditions.add((user) => user.isEmployee);
+                          }
+                          if (filter.contains(Filter.promotor)) {
+                            conditions.add((user) => !user.isEmployee);
+                          }
 
-                    if (conditions.isNotEmpty) {
-                      users =
-                          users.where((user) {
-                            return conditions.any(
-                              (condition) => condition(user),
-                            );
-                          }).toList();
-                    }
+                          if (conditions.isNotEmpty) {
+                            users =
+                                users.where((user) {
+                                  return conditions.any(
+                                    (condition) => condition(user),
+                                  );
+                                }).toList();
+                          }
 
-                    if (filter.contains(Filter.unpaid)) {
-                      users =
-                          users
-                              .where(
-                                (element) => element.bills!.any(
-                                  (element) => element.isPaid == false,
-                                ),
-                              )
-                              .toList();
-                    }
-                    if (filter.contains(Filter.paid)) {
-                      users =
-                          users
-                              .where(
-                                (element) => element.bills!.every(
-                                  (element) => element.isPaid == true,
-                                ),
-                              )
-                              .toList();
-                    }
+                          if (filter.contains(Filter.unpaid)) {
+                            users =
+                                users
+                                    .where(
+                                      (element) => element.bills!.any(
+                                        (element) => element.isPaid == false,
+                                      ),
+                                    )
+                                    .toList();
+                          }
+                          if (filter.contains(Filter.paid)) {
+                            users =
+                                users
+                                    .where(
+                                      (element) => element.bills!.every(
+                                        (element) => element.isPaid == true,
+                                      ),
+                                    )
+                                    .toList();
+                          }
 
-                    if (users.isEmpty) {
-                      return Center(child: Text('No users added'));
-                    }
-                    return ListView.builder(
-                      itemCount: users.length,
-                      itemBuilder: (context, index) {
-                        MyUser user = users[index];
+                          if (users.isEmpty) {
+                            return Center(child: Text('No users added'));
+                          }
+                          return ListView.builder(
+                            itemCount: users.length,
+                            itemBuilder: (context, index) {
+                              MyUser user = users[index];
 
-                        return ValueListenableBuilder(
-                          valueListenable: _userViewModel.statsNotifier,
-                          builder: (context, value, child) {
-                            var stats = _categoryAndProductViewModel
-                                .getPaymentStats(user.bills!);
-                            return InkWell(
-                              onTap:
-                                  () => Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder:
-                                          (context) => UserDetailsScreen(
-                                            user: user,
-                                            bills: user.bills ?? [],
-                                            stats: stats,
-                                            refresh: () {
-                                              setState(() {
-                                                _getAllUsers =
-                                                    _userViewModel
-                                                        .getAllUsers();
-                                              });
-                                            },
-                                          ),
-                                    ),
-                                  ),
-                              borderRadius: BorderRadius.circular(12),
-                              child: Ink(
-                                padding: EdgeInsets.fromLTRB(12, 16, 16, 10),
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color:
-                                      Theme.of(context).colorScheme.secondary,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.person_outline_rounded,
-                                      size: 50,
-                                    ),
-                                    SizedBox(width: 8),
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          user.fullName,
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 16,
-                                          ),
-                                        ),
-
-                                        Text(
-                                          user.employeeId ?? user.shopName,
-                                          style: TextStyle(fontSize: 12),
-                                        ),
-                                        Text(
-                                          user.email,
-                                          style: TextStyle(fontSize: 12),
-                                        ),
-                                        Text(
-                                          user.phoneNo,
-                                          style: TextStyle(fontSize: 12),
-                                        ),
-                                      ],
-                                    ),
-                                    Spacer(),
-
-                                    Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Stack(
-                                          alignment: Alignment.center,
-                                          children: [
-                                            SizedBox(
-                                              height: 65,
-                                              width: 65,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 8,
-                                                value:
-                                                    stats.total == 0
-                                                        ? 0
-                                                        : stats.paid /
-                                                            stats.total,
-                                                strokeCap: StrokeCap.round,
-                                                backgroundColor: Colors.white,
-                                              ),
-                                            ),
-
-                                            Column(
-                                              children: [
-                                                Text(
-                                                  'Units',
-                                                  style: TextStyle(
-                                                    fontSize: 10,
-                                                    fontWeight: FontWeight.bold,
+                              return ValueListenableBuilder(
+                                valueListenable: _userViewModel.statsNotifier,
+                                builder: (context, value, child) {
+                                  var stats = _categoryAndProductViewModel
+                                      .getPaymentStats(user.bills!);
+                                  return InkWell(
+                                    onTap:
+                                        () =>
+                                            kIsWeb
+                                                ? setState(() {
+                                                  selectedUser = user;
+                                                })
+                                                : Navigator.push(
+                                                  context,
+                                                  MaterialPageRoute(
+                                                    builder:
+                                                        (
+                                                          context,
+                                                        ) => UserDetailsScreen(
+                                                          user: user,
+                                                          bills:
+                                                              user.bills ?? [],
+                                                          stats: stats,
+                                                          refresh: () {
+                                                            setState(() {
+                                                              _getAllUsers =
+                                                                  _userViewModel
+                                                                      .getAllUsers();
+                                                            });
+                                                          },
+                                                        ),
                                                   ),
                                                 ),
-                                                Text(
-                                                  stats.totalQty.toString(),
-                                                  style: TextStyle(
-                                                    fontSize: 14,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: Ink(
+                                      padding: EdgeInsets.fromLTRB(
+                                        12,
+                                        16,
+                                        16,
+                                        10,
+                                      ),
+                                      width: double.infinity,
+                                      decoration: BoxDecoration(
+                                        color:
+                                            selectedUser == user
+                                                ? Colors.grey[400]
+                                                : Theme.of(
+                                                  context,
+                                                ).colorScheme.secondary,
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            Icons.person_outline_rounded,
+                                            size: 50,
+                                          ),
+                                          SizedBox(width: 8),
+                                          Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                user.fullName,
+                                                style: TextStyle(
+                                                  fontWeight: FontWeight.w600,
+                                                  fontSize: 16,
                                                 ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                        SizedBox(height: 8),
-                                        Row(
-                                          children: [
-                                            Text(
-                                              '₹ ${stats.total}  |  ',
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.bold,
                                               ),
-                                            ),
-                                            Text(
-                                              '₹ ${stats.total - stats.paid}',
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.bold,
-                                                color: Colors.red[700],
+
+                                              Text(
+                                                user.employeeId,
+                                                style: TextStyle(fontSize: 12),
                                               ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
+                                              Text(
+                                                user.email,
+                                                style: TextStyle(fontSize: 12),
+                                              ),
+                                              Text(
+                                                user.phoneNo,
+                                                style: TextStyle(fontSize: 12),
+                                              ),
+                                            ],
+                                          ),
+                                          Spacer(),
+
+                                          Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Stack(
+                                                alignment: Alignment.center,
+                                                children: [
+                                                  SizedBox(
+                                                    height: 65,
+                                                    width: 65,
+                                                    child:
+                                                        CircularProgressIndicator(
+                                                          strokeWidth: 8,
+                                                          value:
+                                                              stats.total == 0
+                                                                  ? 0
+                                                                  : stats.paid /
+                                                                      stats
+                                                                          .total,
+                                                          strokeCap:
+                                                              StrokeCap.round,
+                                                          backgroundColor:
+                                                              Colors.white,
+                                                        ),
+                                                  ),
+
+                                                  Column(
+                                                    children: [
+                                                      Text(
+                                                        'Units',
+                                                        style: TextStyle(
+                                                          fontSize: 10,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                        ),
+                                                      ),
+                                                      Text(
+                                                        stats.totalQty
+                                                            .toString(),
+                                                        style: TextStyle(
+                                                          fontSize: 14,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ],
+                                              ),
+                                              SizedBox(height: 8),
+                                              Row(
+                                                children: [
+                                                  Text(
+                                                    '₹ ${stats.total}  |  ',
+                                                    style: TextStyle(
+                                                      fontSize: 14,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    '₹ ${stats.total - stats.paid}',
+                                                    style: TextStyle(
+                                                      fontSize: 14,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      color: Colors.red[700],
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        );
+                                  );
+                                },
+                              );
+                            },
+                          );
+                        } else {
+                          return Center(child: CircularProgressIndicator());
+                        }
                       },
-                    );
-                  } else {
-                    return Center(child: CircularProgressIndicator());
-                  }
-                },
+                    ),
+                  ),
+
+                  Expanded(
+                    flex: 2,
+                    child:
+                        selectedUser != null
+                            ? UserDetailsWeb(
+                              user: selectedUser!,
+                              bills: selectedUser!.bills ?? [],
+                              stats: _categoryAndProductViewModel
+                                  .getPaymentStats(selectedUser!.bills!),
+                              refresh: () {
+                                setState(() {
+                                  _getAllUsers = _userViewModel.getAllUsers();
+                                });
+                              },
+                            )
+                            : Center(child: Text('No user Selected')),
+                  ),
+                ],
               ),
             ),
           ],
@@ -383,30 +443,3 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
     );
   }
 }
-
-// class ArcPaint extends CustomPainter {
-//   @override
-//   void paint(Canvas canvas, Size size) {
-//     final paint =
-//         Paint()
-//           ..color = Colors.red
-//           ..style =
-//               PaintingStyle
-//                   .stroke // Use stroke for an arc
-//           ..strokeWidth = 5.0;
-//     final rect = Rect.fromCenter(
-//       center: Offset(size.width / 2, size.height / 2),
-//       width: size.width,
-//       height: size.height,
-//     );
-
-//     final startAngle = -math.pi / 2; // -90 degrees (top)
-//     final sweepAngle = math.pi;
-//     canvas.drawArc(rect, startAngle, sweepAngle, false, paint);
-//   }
-
-//   @override
-//   bool shouldRepaint(covariant CustomPainter oldDelegate) {
-//     return false;
-//   }
-// }

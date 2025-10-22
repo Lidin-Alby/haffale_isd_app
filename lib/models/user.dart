@@ -10,14 +10,14 @@ class MyUser {
   final String state;
 
   final String shopName;
-  final String? employeeId;
+  final String employeeId;
   final String bankName;
   final String accountNo;
   String? incentiveName;
   final String ifsc;
   final String upi;
   List<Bill>? bills;
-  // final bool isEmployee;
+  final bool isEmployee;
 
   MyUser({
     required this.uid,
@@ -29,13 +29,13 @@ class MyUser {
     required this.state,
     required this.shopName,
     this.incentiveName,
-    this.employeeId,
+    required this.employeeId,
     required this.bankName,
     required this.accountNo,
     required this.ifsc,
     required this.upi,
     this.bills,
-    // required this.isEmployee,
+    required this.isEmployee,
   });
 
   factory MyUser.fromJson(json) {
@@ -54,6 +54,7 @@ class MyUser {
       ifsc: json['ifsc'] ?? '',
       upi: json['upi'] ?? '',
       employeeId: json['employeeId'],
+      isEmployee: json['isEmployee'] ?? false,
     );
   }
 
@@ -74,6 +75,7 @@ class MyUser {
       'ifsc': ifsc,
       'role': 'user',
       'upi': upi,
+      'isEmployee': isEmployee,
     };
   }
 }

@@ -147,15 +147,13 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                                 color: Theme.of(context).colorScheme.onPrimary,
                               ),
                             ),
-                            if (widget.user.employeeId != null)
-                              Text(
-                                widget.user.employeeId!,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color:
-                                      Theme.of(context).colorScheme.onPrimary,
-                                ),
+                            Text(
+                              widget.user.employeeId,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Theme.of(context).colorScheme.onPrimary,
                               ),
+                            ),
                             Text(
                               widget.user.email,
                               style: TextStyle(
@@ -566,184 +564,190 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                                     (context) => BillDetailsScreen(bill: bill),
                               ),
                             ),
-                        child: Row(
-                          children: [
-                            if (bill.isPaid)
-                              Icon(Icons.circle, color: Colors.green, size: 10),
-                            SizedBox(width: 6),
-                            Expanded(
-                              flex: 2,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 10,
-                                ),
-                                child: Tooltip(
-                                  message: bill.invoiceId,
-                                  child: SizedBox(
-                                    width: 40,
-                                    child: Text(
-                                      bill.invoiceId,
-                                      overflow: TextOverflow.ellipsis,
+                        child: Container(
+                          color: bill.isPaid ? Colors.green[100] : null,
+                          child: Row(
+                            children: [
+                              SizedBox(width: 6),
+                              Expanded(
+                                flex: 2,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 10,
+                                  ),
+                                  child: Tooltip(
+                                    message: bill.invoiceId,
+                                    child: SizedBox(
+                                      width: 40,
+                                      child: Text(
+                                        bill.invoiceId,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                            Expanded(
-                              flex: 1,
-                              child: Padding(
-                                padding: const EdgeInsets.only(left: 8.0),
-                                child: Text(
-                                  _categoryAndProductViewModel
-                                      .getTotalQty(bill.soldProducts)
-                                      .toString(),
+                              Expanded(
+                                flex: 1,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(left: 8.0),
+                                  child: Text(
+                                    _categoryAndProductViewModel
+                                        .getTotalQty(bill.soldProducts)
+                                        .toString(),
+                                  ),
                                 ),
                               ),
-                            ),
-                            Expanded(
-                              flex: 2,
-                              child: Padding(
-                                padding: const EdgeInsets.only(left: 8.0),
-                                child: Text(
-                                  _categoryAndProductViewModel
-                                      .getOneBillIncentiveAmt(bill.soldProducts)
-                                      .toString(),
+                              Expanded(
+                                flex: 2,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(left: 8.0),
+                                  child: Text(
+                                    _categoryAndProductViewModel
+                                        .getOneBillIncentiveAmt(
+                                          bill.soldProducts,
+                                        )
+                                        .toString(),
+                                  ),
                                 ),
                               ),
-                            ),
-                            Expanded(
-                              flex: 2,
-                              child: Text(
-                                DateFormat(
-                                  'MMM dd, yyyy',
-                                ).format(bill.soldDate),
+                              Expanded(
+                                flex: 2,
+                                child: Text(
+                                  DateFormat(
+                                    'MMM dd, yyyy',
+                                  ).format(bill.soldDate),
+                                ),
                               ),
-                            ),
-                            Expanded(
-                              flex: 1,
-                              child: PopupMenuButton(
-                                itemBuilder:
-                                    (context) => [
-                                      PopupMenuItem(
-                                        child: Text(
-                                          bill.isPaid
-                                              ? 'Mark Unpaid'
-                                              : 'Mark Paid',
+                              Expanded(
+                                flex: 1,
+                                child: PopupMenuButton(
+                                  itemBuilder:
+                                      (context) => [
+                                        PopupMenuItem(
+                                          child: Text(
+                                            bill.isPaid
+                                                ? 'Mark Unpaid'
+                                                : 'Mark Paid',
+                                          ),
+                                          onTap: () async {
+                                            await _userViewModel
+                                                .updateSoldProduct(
+                                                  widget.user.uid,
+                                                  bill.invoiceId,
+                                                  !bill.isPaid,
+                                                );
+                                            _userViewModel.markPaid(
+                                              bills,
+                                              index,
+                                            );
+                                            setState(() {
+                                              // soldProducts[i].isPaid =
+                                              //     soldProducts[i].isPaid;
+
+                                              widget.refresh();
+                                            });
+                                          },
                                         ),
-                                        onTap: () async {
-                                          await _userViewModel
-                                              .updateSoldProduct(
-                                                widget.user.uid,
-                                                bill.invoiceId,
-                                                !bill.isPaid,
-                                              );
-                                          _userViewModel.markPaid(bills, index);
-                                          setState(() {
-                                            // soldProducts[i].isPaid =
-                                            //     soldProducts[i].isPaid;
-
-                                            widget.refresh();
-                                          });
-                                        },
-                                      ),
-                                      PopupMenuItem(
-                                        child: Text('View Invoice'),
-                                        onTap:
-                                            () => Navigator.push(
-                                              context,
-                                              MaterialPageRoute(
-                                                builder:
-                                                    (context) => ViewInvoice(
-                                                      invoiceUrl:
-                                                          bill.invoiceUrl,
-                                                    ),
+                                        PopupMenuItem(
+                                          child: Text('View Invoice'),
+                                          onTap:
+                                              () => Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                  builder:
+                                                      (context) => ViewInvoice(
+                                                        invoiceUrl:
+                                                            bill.invoiceUrl,
+                                                      ),
+                                                ),
                                               ),
-                                            ),
-                                      ),
-                                      // PopupMenuItem(
-                                      //   child: Text('Download'),
-                                      //   onTap: () {
-                                      //     final FlutterLocalNotificationsPlugin
-                                      //     flutterLocalNotificationsPlugin =
-                                      //         FlutterLocalNotificationsPlugin();
-                                      //     const int id =
-                                      //         0; // Unique ID for this notification
-                                      //     const String channelId =
-                                      //         'download_channel';
-                                      //     const String channelName =
-                                      //         'Download Notifications';
-                                      //     const String channelDescription =
-                                      //         'Shows download progress';
-                                      //     String savePath =
-                                      //         '/storage/emulated/0/Download/${bill.fileName}';
-                                      //     final dio = Dio();
-                                      //     dio.download(
-                                      //       bill.invoiceUrl!,
-                                      //       savePath,
-                                      //       onReceiveProgress: (
-                                      //         count,
-                                      //         total,
-                                      //       ) async {
-                                      //         int progress =
-                                      //             ((count / total) * 100)
-                                      //                 .round();
-                                      //         final AndroidNotificationDetails
-                                      //         androidPlatformChannelSpecifics =
-                                      //             AndroidNotificationDetails(
-                                      //               channelId,
-                                      //               channelName,
-                                      //               channelDescription:
-                                      //                   channelDescription,
-                                      //               importance: Importance.low,
-                                      //               priority: Priority.low,
-                                      //               onlyAlertOnce: true,
-                                      //               showProgress: true,
-                                      //               maxProgress: 100,
-                                      //               progress: progress,
-                                      //             );
+                                        ),
+                                        // PopupMenuItem(
+                                        //   child: Text('Download'),
+                                        //   onTap: () {
+                                        //     final FlutterLocalNotificationsPlugin
+                                        //     flutterLocalNotificationsPlugin =
+                                        //         FlutterLocalNotificationsPlugin();
+                                        //     const int id =
+                                        //         0; // Unique ID for this notification
+                                        //     const String channelId =
+                                        //         'download_channel';
+                                        //     const String channelName =
+                                        //         'Download Notifications';
+                                        //     const String channelDescription =
+                                        //         'Shows download progress';
+                                        //     String savePath =
+                                        //         '/storage/emulated/0/Download/${bill.fileName}';
+                                        //     final dio = Dio();
+                                        //     dio.download(
+                                        //       bill.invoiceUrl!,
+                                        //       savePath,
+                                        //       onReceiveProgress: (
+                                        //         count,
+                                        //         total,
+                                        //       ) async {
+                                        //         int progress =
+                                        //             ((count / total) * 100)
+                                        //                 .round();
+                                        //         final AndroidNotificationDetails
+                                        //         androidPlatformChannelSpecifics =
+                                        //             AndroidNotificationDetails(
+                                        //               channelId,
+                                        //               channelName,
+                                        //               channelDescription:
+                                        //                   channelDescription,
+                                        //               importance: Importance.low,
+                                        //               priority: Priority.low,
+                                        //               onlyAlertOnce: true,
+                                        //               showProgress: true,
+                                        //               maxProgress: 100,
+                                        //               progress: progress,
+                                        //             );
 
-                                      //         final NotificationDetails
-                                      //         platformChannelSpecifics =
-                                      //             NotificationDetails(
-                                      //               android:
-                                      //                   androidPlatformChannelSpecifics,
-                                      //             );
+                                        //         final NotificationDetails
+                                        //         platformChannelSpecifics =
+                                        //             NotificationDetails(
+                                        //               android:
+                                        //                   androidPlatformChannelSpecifics,
+                                        //             );
 
-                                      //         if (progress < 100) {
-                                      //           // Update the notification with current progress
-                                      //           await flutterLocalNotificationsPlugin
-                                      //               .show(
-                                      //                 id,
-                                      //                 'Downloading File',
-                                      //                 '$progress% complete',
-                                      //                 platformChannelSpecifics,
-                                      //               );
-                                      //         } else {
-                                      //           // Show a completion notification when done
-                                      //           await flutterLocalNotificationsPlugin.show(
-                                      //             id,
-                                      //             'Download Complete',
-                                      //             'The file has been downloaded successfully.',
-                                      //             const NotificationDetails(
-                                      //               android:
-                                      //                   AndroidNotificationDetails(
-                                      //                     channelId,
-                                      //                     channelName,
-                                      //                     channelDescription:
-                                      //                         channelDescription,
-                                      //                     showProgress: false,
-                                      //                   ),
-                                      //             ),
-                                      //           );
-                                      //         }
-                                      //       },
-                                      //     );
-                                      //   },
-                                      // ),
-                                    ],
+                                        //         if (progress < 100) {
+                                        //           // Update the notification with current progress
+                                        //           await flutterLocalNotificationsPlugin
+                                        //               .show(
+                                        //                 id,
+                                        //                 'Downloading File',
+                                        //                 '$progress% complete',
+                                        //                 platformChannelSpecifics,
+                                        //               );
+                                        //         } else {
+                                        //           // Show a completion notification when done
+                                        //           await flutterLocalNotificationsPlugin.show(
+                                        //             id,
+                                        //             'Download Complete',
+                                        //             'The file has been downloaded successfully.',
+                                        //             const NotificationDetails(
+                                        //               android:
+                                        //                   AndroidNotificationDetails(
+                                        //                     channelId,
+                                        //                     channelName,
+                                        //                     channelDescription:
+                                        //                         channelDescription,
+                                        //                     showProgress: false,
+                                        //                   ),
+                                        //             ),
+                                        //           );
+                                        //         }
+                                        //       },
+                                        //     );
+                                        //   },
+                                        // ),
+                                      ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       );
                     },

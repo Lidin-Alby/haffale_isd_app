@@ -110,7 +110,7 @@ class _SignupScreenState extends State<SignupScreen> {
                               _isEmployee.value = !value!;
                             },
                           ),
-                          Text('Not Haffale ISD'),
+                          Text('Not Hafele ISD'),
 
                           SizedBox(width: 16),
                           Checkbox(
@@ -122,24 +122,21 @@ class _SignupScreenState extends State<SignupScreen> {
                               _isEmployee.value = value!;
                             },
                           ),
-                          Text('Haffale ISD'),
+                          Text('Hafele ISD'),
                         ],
                       ),
                       AnimatedSize(
                         duration: Duration(milliseconds: 200),
-                        child:
-                            value
-                                ? MyTextField(
-                                  controller: _employeeIdController,
-                                  label: 'Employee ID',
-                                  validator: (value) {
-                                    if (value == null || value.isEmpty) {
-                                      return 'This field is required';
-                                    }
-                                    return null;
-                                  },
-                                )
-                                : SizedBox.shrink(),
+                        child: MyTextField(
+                          controller: _employeeIdController,
+                          label: value ? 'Employee ID' : 'Trizone ID',
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'This field is required';
+                            }
+                            return null;
+                          },
+                        ),
                       ),
                     ],
                   );
@@ -254,6 +251,9 @@ class _SignupScreenState extends State<SignupScreen> {
                                     accountNo: _accountNoController.text.trim(),
                                     ifsc: _ifscController.text.trim(),
                                     upi: upiController.text.trim(),
+                                    employeeId:
+                                        _employeeIdController.text.trim(),
+                                    isEmployee: _isEmployee.value,
                                   ),
                                   _passwordController.text.trim(),
                                 );

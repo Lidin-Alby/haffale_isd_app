@@ -96,17 +96,31 @@ class _NewSoldEntryScreenState extends State<NewSoldEntryScreen> {
                           onSelect: (
                             categoryName,
                             productName,
-                            incentiveAmt,
+                            product,
+                            incentiveType,
                             qty,
                             val,
                           ) {
                             if (qty > 0 && val > 0) {
+                              double individual = 0, combo = 0, aging = 0;
+
+                              if (incentiveType == IncentiveType.aging) {
+                                aging = product.agingAmt;
+                              }
+                              if (incentiveType == IncentiveType.combo) {
+                                combo = product.comboAmt;
+                              } else {
+                                individual = product.incentiveAmt;
+                              }
                               if (i >= soldProducts.length) {
                                 soldProducts.add(
                                   SoldProduct(
                                     categoryName: categoryName,
                                     productName: productName,
-                                    incentiveAmt: incentiveAmt,
+                                    incentiveAmt: individual,
+                                    agingAmt: aging,
+                                    comboAmt: combo,
+
                                     qty: qty,
                                     value: val,
                                   ),
@@ -115,7 +129,9 @@ class _NewSoldEntryScreenState extends State<NewSoldEntryScreen> {
                                 soldProducts[i] = SoldProduct(
                                   categoryName: categoryName,
                                   productName: productName,
-                                  incentiveAmt: incentiveAmt,
+                                  incentiveAmt: individual,
+                                  agingAmt: aging,
+                                  comboAmt: combo,
                                   qty: qty,
                                   value: val,
                                 );
@@ -185,8 +201,13 @@ class _NewSoldEntryScreenState extends State<NewSoldEntryScreen> {
                             onPressed: () async {
                               final result = await FilePicker.platform
                                   .pickFiles(
-                                    // type: FileType.custom,
-                                    // allowedExtensions: ['pdf'],
+                                    type: FileType.custom,
+                                    allowedExtensions: [
+                                      'pdf',
+                                      'jpg',
+                                      'webp',
+                                      'jpeg',
+                                    ],
                                   );
                               invoice = result!.files.first.xFile;
                             },

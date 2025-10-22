@@ -71,6 +71,7 @@ class _DownloadCsvDialogState extends State<DownloadCsvDialog> {
             DateFormat('dd-MM-yyyy').format(bill.soldDate),
             bill.invoiceId,
             user.employeeId,
+            user.isEmployee,
             soldProduct.categoryName,
             soldProduct.productName,
             soldProduct.qty,

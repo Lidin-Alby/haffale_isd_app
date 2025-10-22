@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:isd_application/models/category_and_products.dart';
+import 'package:isd_application/models/product.dart';
+
+enum IncentiveType { individual, combo, aging }
 
 class ItemWidget extends StatefulWidget {
   const ItemWidget({
@@ -13,7 +16,8 @@ class ItemWidget extends StatefulWidget {
   final Function(
     String categoryName,
     String productName,
-    double incentiveAmt,
+    ProductDetails incentiveAmt,
+    IncentiveType incentiveType,
     int qty,
     int value,
   )
@@ -29,6 +33,7 @@ class _ItemWidgetState extends State<ItemWidget> {
   TextEditingController valueController = TextEditingController();
   String? selectedCategory;
   String? selectedProduct;
+  IncentiveType incentiveType = IncentiveType.individual;
   @override
   Widget build(BuildContext context) {
     CategoryAndProducts? categoryAndproducts;
@@ -118,7 +123,8 @@ class _ItemWidgetState extends State<ItemWidget> {
                             widget.onSelect(
                               selectedCategory!,
                               productController.text.trim(),
-                              categoryAndproducts.products[value]!.incentiveAmt,
+                              categoryAndproducts.products[value]!,
+                              incentiveType,
                               qty,
                               val,
                             );
@@ -147,9 +153,8 @@ class _ItemWidgetState extends State<ItemWidget> {
                             widget.onSelect(
                               selectedCategory!,
                               product,
-                              categoryAndproducts
-                                  .products[product]!
-                                  .incentiveAmt,
+                              categoryAndproducts.products[product]!,
+                              incentiveType,
                               int.parse(qtyController.text.trim()),
                               val,
                             );
@@ -178,9 +183,8 @@ class _ItemWidgetState extends State<ItemWidget> {
                             widget.onSelect(
                               selectedCategory!,
                               product,
-                              categoryAndproducts
-                                  .products[product]!
-                                  .incentiveAmt,
+                              categoryAndproducts.products[product]!,
+                              incentiveType,
                               qty,
                               int.parse(valueController.text.trim()),
                             );
@@ -194,6 +198,76 @@ class _ItemWidgetState extends State<ItemWidget> {
                         ),
                       ),
                     ),
+                  ],
+                ),
+                SizedBox(height: 12),
+                Row(
+                  spacing: 4,
+                  children: [
+                    Checkbox(
+                      visualDensity: VisualDensity(horizontal: -4),
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      value: incentiveType == IncentiveType.aging,
+                      onChanged: (value) {
+                        setState(() {
+                          if (value!) {
+                            incentiveType = IncentiveType.aging;
+                          } else {
+                            incentiveType = IncentiveType.individual;
+                          }
+                        });
+                        String product = productController.text.trim();
+                        int qty =
+                            qtyController.text.trim().isNotEmpty
+                                ? int.parse(qtyController.text.trim())
+                                : 0;
+
+                        if (categoryAndproducts != null && product.isNotEmpty) {
+                          widget.onSelect(
+                            selectedCategory!,
+                            product,
+                            categoryAndproducts.products[product]!,
+                            incentiveType,
+                            qty,
+                            int.parse(valueController.text.trim()),
+                          );
+                        }
+                      },
+                    ),
+                    Text('Aging'),
+
+                    SizedBox(width: 16),
+                    Checkbox(
+                      visualDensity: VisualDensity(horizontal: -4),
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      value: incentiveType == IncentiveType.combo,
+                      onChanged: (value) {
+                        setState(() {
+                          if (value!) {
+                            incentiveType = IncentiveType.combo;
+                          } else {
+                            incentiveType = IncentiveType.individual;
+                          }
+                        });
+                        String product = productController.text.trim();
+                        int qty =
+                            qtyController.text.trim().isNotEmpty
+                                ? int.parse(qtyController.text.trim())
+                                : 0;
+
+                        if (categoryAndproducts != null && product.isNotEmpty) {
+                          widget.onSelect(
+                            selectedCategory!,
+                            product,
+                            categoryAndproducts.products[product]!,
+                            incentiveType,
+                            qty,
+                            int.parse(valueController.text.trim()),
+                          );
+                        }
+                      },
+                    ),
+                    Text('Combo'),
                   ],
                 ),
               ],

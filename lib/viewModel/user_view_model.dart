@@ -1,11 +1,8 @@
-import 'dart:io';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:isd_application/models/bill.dart';
 import 'package:isd_application/models/user.dart';
 import 'package:isd_application/viewModel/category_and_product_view_model.dart';
@@ -134,12 +131,22 @@ class UserViewModel {
     XFile invoice, {
     Function(double, {String? message})? uploadProgress,
   }) async {
+    final targetSize = 100 * 1024;
+    Uint8List? fileBytes = await invoice.readAsBytes();
+    while (fileBytes!.lengthInBytes > targetSize) {
+      Uint8List? compressed = await FlutterImageCompress.compressWithList(
+        fileBytes,
+        quality: 80,
+      );
+      fileBytes = compressed;
+    }
+
     try {
       final storageRef = FirebaseStorage.instance.ref();
       String fileName =
           '${DateTime.now().millisecondsSinceEpoch}_${invoice.name}';
       String file = 'invoices/$fileName';
-      final uploadTask = storageRef.child(file).putFile(File(invoice.path));
+      final uploadTask = storageRef.child(file).putData(fileBytes);
       uploadTask.snapshotEvents.listen((event) {
         switch (event.state) {
           case TaskState.running:

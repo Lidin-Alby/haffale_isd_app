@@ -32,9 +32,10 @@ class _AddCategoryAndProductState extends State<AddCategoryAndProduct> {
     final rawBytes = await file.readAsBytes();
     final rawData = String.fromCharCodes(rawBytes);
     List categories = CsvToListConverter().convert(rawData);
+    List subList = categories.sublist(1);
 
     Map<String, Map> json = {};
-    for (List categoryRow in categories) {
+    for (List categoryRow in subList) {
       final category = categoryRow[0];
 
       if (!json.containsKey(category)) {
@@ -44,6 +45,8 @@ class _AddCategoryAndProductState extends State<AddCategoryAndProduct> {
       json[category]!.addAll({
         categoryRow[1]: {
           'incentiveAmt': double.parse(categoryRow[2].toString()),
+          'comboAmt': double.parse(categoryRow[3].toString()),
+          'agingAmt': double.parse(categoryRow[4].toString()),
         },
       });
     }
@@ -164,6 +167,7 @@ class _AddCategoryAndProductState extends State<AddCategoryAndProduct> {
                                 labelText: 'Category',
                               ),
                             ),
+                            SizedBox(height: 12),
                             for (var productName in productControllers.keys)
                               ProductControllerWidget(
                                 validator: (value) {
@@ -188,6 +192,8 @@ class _AddCategoryAndProductState extends State<AddCategoryAndProduct> {
                                   productControllers.addAll({
                                     TextEditingController(): {
                                       'incentiveAmt': TextEditingController(),
+                                      'comboAmt': TextEditingController(),
+                                      'agingAmt': TextEditingController(),
                                     },
                                   });
                                 });
@@ -223,6 +229,14 @@ class _AddCategoryAndProductState extends State<AddCategoryAndProduct> {
                                                       incentiveAmt: double.parse(
                                                         value['incentiveAmt']!
                                                             .text
+                                                            .trim(),
+                                                      ),
+                                                      comboAmt: double.parse(
+                                                        value['comboAmt']!.text
+                                                            .trim(),
+                                                      ),
+                                                      agingAmt: double.parse(
+                                                        value['agingAmt']!.text
                                                             .trim(),
                                                       ),
                                                     ),

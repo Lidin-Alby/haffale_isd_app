@@ -46,6 +46,8 @@ class _CategoryAndProductsScreenState extends State<CategoryAndProductsScreen> {
                     incentiveAmt: double.parse(
                       value['incentiveAmt']!.text.trim(),
                     ),
+                    comboAmt: double.parse(value['comboAmt']!.text.trim()),
+                    agingAmt: double.parse(value['agingAmt']!.text.trim()),
                   ),
                 ),
               ),
@@ -180,6 +182,12 @@ class _CategoryAndProductsScreenState extends State<CategoryAndProductsScreen> {
                                         {
                                           'incentiveAmt': TextEditingController(
                                             text: value.incentiveAmt.toString(),
+                                          ),
+                                          'comboAmt': TextEditingController(
+                                            text: value.comboAmt.toString(),
+                                          ),
+                                          'agingAmt': TextEditingController(
+                                            text: value.agingAmt.toString(),
                                           ),
                                         },
                                       ),
@@ -333,6 +341,10 @@ class _CategoryAndProductsScreenState extends State<CategoryAndProductsScreen> {
                                                         productControllers.addAll({
                                                           TextEditingController(): {
                                                             'incentiveAmt':
+                                                                TextEditingController(),
+                                                            'comboAmt':
+                                                                TextEditingController(),
+                                                            'agingAmt':
                                                                 TextEditingController(),
                                                           },
                                                         });
