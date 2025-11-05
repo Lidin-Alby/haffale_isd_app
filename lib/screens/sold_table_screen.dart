@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:isd_application/models/bill.dart';
 import 'package:isd_application/models/sold_product.dart';
+import 'package:isd_application/models/user.dart';
 import 'package:isd_application/screens/bill_details_screen.dart';
 import 'package:isd_application/viewModel/category_and_product_view_model.dart';
 import 'package:isd_application/viewModel/user_view_model.dart';
@@ -11,11 +12,11 @@ class SoldTableScreen extends StatefulWidget {
   const SoldTableScreen({
     super.key,
     required this.bills,
-    required this.uid,
+    required this.dealer,
     required this.refresh,
   });
   final List<Bill> bills;
-  final String uid;
+  final MyUser dealer;
   final VoidCallback refresh;
 
   @override
@@ -96,7 +97,10 @@ class _SoldTableScreenState extends State<SoldTableScreen> {
                             context,
                             MaterialPageRoute(
                               builder:
-                                  (context) => BillDetailsScreen(bill: bill),
+                                  (context) => BillDetailsScreen(
+                                    bill: bill,
+                                    dealer: widget.dealer,
+                                  ),
                             ),
                           ),
                       child: Row(
@@ -159,7 +163,7 @@ class _SoldTableScreenState extends State<SoldTableScreen> {
                                       onTap: () async {
                                         try {
                                           await _userViewModel.deleteEntry(
-                                            widget.uid,
+                                            widget.dealer.uid,
                                             bill,
                                           );
                                           setState(() {

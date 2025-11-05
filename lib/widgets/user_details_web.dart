@@ -134,7 +134,8 @@ class _UserDetailsWebState extends State<UserDetailsWeb> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          SelectableText(
+                            selectionColor: Colors.grey[600],
                             widget.user.fullName,
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
@@ -142,21 +143,27 @@ class _UserDetailsWebState extends State<UserDetailsWeb> {
                               color: Theme.of(context).colorScheme.onPrimary,
                             ),
                           ),
-                          Text(
+                          SelectableText(
+                            selectionColor: Colors.grey[600],
+
                             widget.user.employeeId,
                             style: TextStyle(
                               fontSize: 12,
                               color: Theme.of(context).colorScheme.onPrimary,
                             ),
                           ),
-                          Text(
+                          SelectableText(
+                            selectionColor: Colors.grey[600],
+
                             widget.user.email,
                             style: TextStyle(
                               fontSize: 12,
                               color: Theme.of(context).colorScheme.onPrimary,
                             ),
                           ),
-                          Text(
+                          SelectableText(
+                            selectionColor: Colors.grey[600],
+
                             widget.user.phoneNo,
                             style: TextStyle(
                               fontSize: 12,
@@ -323,7 +330,7 @@ class _UserDetailsWebState extends State<UserDetailsWeb> {
                     spacing: 2,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text.rich(
+                      SelectableText.rich(
                         TextSpan(
                           children: [
                             TextSpan(
@@ -343,7 +350,7 @@ class _UserDetailsWebState extends State<UserDetailsWeb> {
                           ],
                         ),
                       ),
-                      Text.rich(
+                      SelectableText.rich(
                         TextSpan(
                           children: [
                             TextSpan(
@@ -369,7 +376,7 @@ class _UserDetailsWebState extends State<UserDetailsWeb> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text.rich(
+                      SelectableText.rich(
                         TextSpan(
                           children: [
                             TextSpan(
@@ -530,11 +537,21 @@ class _UserDetailsWebState extends State<UserDetailsWeb> {
                             context,
                             MaterialPageRoute(
                               builder:
-                                  (context) => BillDetailsScreen(bill: bill),
+                                  (context) => BillDetailsScreen(
+                                    bill: bill,
+                                    dealer: widget.user,
+                                  ),
                             ),
                           ),
                       child: Container(
-                        color: bill.isPaid ? Colors.green[100] : null,
+                        color:
+                            bill.isPaid
+                                ? Colors.green[100]
+                                : bill.billStatus == 0
+                                ? Colors.red[100]
+                                : bill.billStatus == 1
+                                ? Colors.amber[200]
+                                : null,
                         child: Row(
                           children: [
                             SizedBox(width: 6),
@@ -612,6 +629,7 @@ class _UserDetailsWebState extends State<UserDetailsWeb> {
                                               .updateSoldProduct(
                                                 widget.user.uid,
                                                 bill.invoiceId,
+                                                'isPaid',
                                                 !bill.isPaid,
                                               );
                                           _userViewModel.markPaid(bills, index);

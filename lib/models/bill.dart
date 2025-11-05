@@ -9,6 +9,9 @@ class Bill {
   final DateTime? uploadDate;
   String? invoiceUrl;
   String? fileName;
+  int? billStatus;
+  final String? remarks;
+  final String? approvedBy;
 
   Bill({
     this.fileName,
@@ -17,9 +20,13 @@ class Bill {
     required this.soldDate,
     this.invoiceUrl,
     required this.isPaid,
+    this.billStatus,
+    this.remarks,
     this.uploadDate,
+    this.approvedBy,
   });
-  factory Bill.fromJson(json, String invoiceId) {
+  factory Bill.fromJson(DocumentSnapshot docsnap, String invoiceId) {
+    Map json = docsnap.data() as Map<String, dynamic>;
     List soldProducts = json['soldProducts'] ?? [];
     return Bill(
       invoiceId: invoiceId,
@@ -29,6 +36,9 @@ class Bill {
       isPaid: json['isPaid'] ?? false,
       uploadDate: (json['uploadDate'] as Timestamp).toDate(),
       fileName: json['fileName'],
+      billStatus: -1,
+      remarks: json['remarks'] ?? '',
+      approvedBy: json['approvedBy'],
     );
   }
 
@@ -41,6 +51,8 @@ class Bill {
       'fileName': fileName,
       'isPaid': isPaid,
       'uploadDate': FieldValue.serverTimestamp(),
+      'billStatus': billStatus ?? -1,
+      'remarks': remarks ?? '',
     };
   }
 }

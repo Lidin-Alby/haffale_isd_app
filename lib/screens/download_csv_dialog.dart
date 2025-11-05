@@ -1,7 +1,10 @@
 import 'dart:io';
 
 import 'package:csv/csv.dart';
+import 'package:file_saver/file_saver.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:isd_application/models/bill.dart';
 import 'package:isd_application/models/sold_product.dart';
@@ -50,7 +53,7 @@ class _DownloadCsvDialogState extends State<DownloadCsvDialog> {
   }
 
   downloadCSV() async {
-    if (Platform.isAndroid) {
+    if (!kIsWeb && Platform.isAndroid) {
       var status = await Permission.manageExternalStorage.request();
 
       if (!status.isGranted) {
@@ -71,7 +74,6 @@ class _DownloadCsvDialogState extends State<DownloadCsvDialog> {
             DateFormat('dd-MM-yyyy').format(bill.soldDate),
             bill.invoiceId,
             user.employeeId,
-            user.isEmployee,
             soldProduct.categoryName,
             soldProduct.productName,
             soldProduct.qty,
@@ -96,15 +98,28 @@ class _DownloadCsvDialogState extends State<DownloadCsvDialog> {
 
     final String filename =
         'users_data_${DateTime.now().millisecondsSinceEpoch}.csv'; // Unique filename
-    final String path = '/storage/emulated/0/Download/$filename';
+    if (kIsWeb) {
+      await FileSaver.instance.saveFile(
+        name: filename,
+        bytes: Uint8List.fromList(csv.codeUnits),
+        fileExtension: 'csv',
+        mimeType: MimeType.csv,
+      );
+    } else {
+      final String path = '/storage/emulated/0/Download/$filename';
 
-    final File file = File(path);
-    await file.writeAsString(csv);
+      final File file = File(path);
+      await file.writeAsString(csv);
+      setState(() {
+        downloading = false;
+      });
+      return path;
+    }
     setState(() {
       downloading = false;
     });
 
-    return path;
+    return null;
   }
 
   @override

@@ -248,7 +248,7 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                                       MaterialPageRoute(
                                         builder:
                                             (context) => SoldTableScreen(
-                                              uid: user.uid,
+                                              dealer: user,
                                               bills: bills,
                                               refresh: () {
                                                 setState(() {
@@ -322,8 +322,10 @@ class _UserHomeScreenState extends State<UserHomeScreen> {
                                         context,
                                         MaterialPageRoute(
                                           builder:
-                                              (context) =>
-                                                  BillDetailsScreen(bill: bill),
+                                              (context) => BillDetailsScreen(
+                                                bill: bill,
+                                                dealer: user,
+                                              ),
                                         ),
                                       ),
                                   child: Row(

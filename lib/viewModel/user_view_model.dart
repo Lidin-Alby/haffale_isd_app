@@ -31,6 +31,13 @@ class UserViewModel {
     SignupState.initial(),
   );
 
+  getCurrentUserMail() {
+    final FirebaseAuth auth = FirebaseAuth.instance;
+    final User? user = auth.currentUser;
+
+    return user?.email;
+  }
+
   Future updateUser(String uid, MyUser myUser) async {
     await FirebaseFirestore.instance
         .collection('users')
@@ -133,12 +140,16 @@ class UserViewModel {
   }) async {
     final targetSize = 100 * 1024;
     Uint8List? fileBytes = await invoice.readAsBytes();
-    while (fileBytes!.lengthInBytes > targetSize) {
-      Uint8List? compressed = await FlutterImageCompress.compressWithList(
+    Uint8List? compressed = await invoice.readAsBytes();
+    int quality = 80;
+    while (quality >= 15 && compressed!.lengthInBytes > targetSize) {
+      // loop++;
+      compressed = await FlutterImageCompress.compressWithList(
         fileBytes,
-        quality: 80,
+        quality: quality,
       );
-      fileBytes = compressed;
+
+      quality -= 5;
     }
 
     try {
@@ -156,11 +167,12 @@ class UserViewModel {
             }
             break;
           case TaskState.paused:
-            throw UnimplementedError();
+            uploadProgress!(-1, message: 'pause error');
           case TaskState.success:
             break;
           case TaskState.canceled:
-            throw UnimplementedError();
+            uploadProgress!(-1, message: 'cancel error');
+
           case TaskState.error:
             if (uploadProgress != null) {
               uploadProgress(-1);
@@ -247,12 +259,43 @@ class UserViewModel {
     statsNotifier.value = newStats;
   }
 
-  Future updateSoldProduct(String uid, String id, bool isPaid) async {
+  Future updateSoldProduct(
+    String uid,
+    String docId,
+    String field,
+    newValue,
+  ) async {
     await _firestore
         .collection('users')
         .doc(uid)
         .collection('sales')
-        .doc(id)
-        .update({'isPaid': isPaid});
+        .doc(docId)
+        .update({field: newValue});
+  }
+
+  Future<String?> changeBillStatus(
+    String uid,
+    String docId,
+    int value,
+    String remarks,
+  ) async {
+    try {
+      final mail = getCurrentUserMail();
+      await _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('sales')
+          .doc(docId)
+          .update({
+            'billStatus': value,
+            'approvedBy': mail,
+            'remarks': remarks,
+          });
+      return null;
+    } on FirebaseException catch (e) {
+      return e.message;
+    } catch (e) {
+      return e.toString();
+    }
   }
 }

@@ -41,7 +41,7 @@ class _NewSoldEntryScreenState extends State<NewSoldEntryScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   bool fileError = false;
   // bool productError = false;
-  double progress = -1;
+  double? progress = -1;
 
   @override
   void initState() {
@@ -78,6 +78,12 @@ class _NewSoldEntryScreenState extends State<NewSoldEntryScreen> {
 
                     children: [
                       TextFormField(
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'This field is required';
+                          }
+                          return null;
+                        },
                         controller: invoiceId,
                         decoration: InputDecoration(labelText: 'Invoice ID'),
                       ),
@@ -209,7 +215,9 @@ class _NewSoldEntryScreenState extends State<NewSoldEntryScreen> {
                                       'jpeg',
                                     ],
                                   );
-                              invoice = result!.files.first.xFile;
+                              setState(() {
+                                invoice = result!.files.first.xFile;
+                              });
                             },
                             icon: Icon(Icons.attach_file_rounded),
                           ),
@@ -251,6 +259,9 @@ class _NewSoldEntryScreenState extends State<NewSoldEntryScreen> {
 
                                     if (_formKey.currentState!.validate() &&
                                         !fileError) {
+                                      setState(() {
+                                        progress = null;
+                                      });
                                       await _userViewModel.addNewEntry(
                                         user.uid,
                                         Bill(
@@ -301,9 +312,7 @@ class _NewSoldEntryScreenState extends State<NewSoldEntryScreen> {
                                   },
                                   child: Text('Upload'),
                                 )
-                                : CircularProgressIndicator(
-                                  value: progress > 0 ? progress : null,
-                                ),
+                                : CircularProgressIndicator(value: progress),
                       ),
                     ],
                   ),

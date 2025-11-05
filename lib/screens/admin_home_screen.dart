@@ -10,7 +10,7 @@ import 'package:isd_application/viewModel/category_and_product_view_model.dart';
 import 'package:isd_application/viewModel/user_view_model.dart';
 import 'package:isd_application/widgets/user_details_web.dart';
 
-enum Filter { employee, promotor, paid, unpaid }
+enum Filter { employee, promotor, pending, approved, rejected, paid, unpaid }
 
 class AdminHomeScreen extends StatefulWidget {
   const AdminHomeScreen({super.key});
@@ -83,91 +83,124 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
 
-        child: Column(
+        child: Row(
           children: [
-            SingleChildScrollView(
-              child: Row(
-                spacing: 6,
-                children:
-                    Filter.values
-                        .map(
-                          (e) => FilterChip(
-                            visualDensity: VisualDensity.compact,
-                            showCheckmark: false,
-                            label: Text(
-                              e.name[0].toUpperCase() + e.name.substring(1),
-                              style: TextStyle(fontSize: 12),
-                            ),
-                            onSelected: (value) {
-                              setState(() {
-                                if (!value && filter.length > 1) {
-                                  filter.remove(e);
-                                } else {
-                                  filter.add(e);
-                                }
-                              });
-                            },
-                            selected: filter.contains(e),
-                            shape: StadiumBorder(),
-                          ),
-                        )
-                        .toList(),
-              ),
-            ),
-            SizedBox(height: 12),
             Expanded(
-              flex: 1,
-              child: Row(
+              child: Column(
                 children: [
-                  Expanded(
-                    child: FutureBuilder(
-                      future: _getAllUsers,
-                      builder: (context, snapshot) {
-                        if (snapshot.hasData) {
-                          List<MyUser> users = snapshot.data!;
-                          List<bool Function(MyUser)> conditions = [];
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      spacing: 6,
+                      children:
+                          Filter.values
+                              .map(
+                                (e) => FilterChip(
+                                  visualDensity: VisualDensity.compact,
+                                  showCheckmark: false,
+                                  label: Text(
+                                    e.name[0].toUpperCase() +
+                                        e.name.substring(1),
+                                    style: TextStyle(fontSize: 12),
+                                  ),
+                                  onSelected: (value) {
+                                    setState(() {
+                                      if (!value && filter.length > 1) {
+                                        filter.remove(e);
+                                      } else {
+                                        filter.add(e);
+                                      }
+                                    });
+                                  },
+                                  selected: filter.contains(e),
+                                  shape: StadiumBorder(),
+                                ),
+                              )
+                              .toList(),
+                    ),
+                  ),
+                  SizedBox(height: 12),
+                  FutureBuilder(
+                    future: _getAllUsers,
+                    builder: (context, snapshot) {
+                      if (snapshot.hasData) {
+                        List<MyUser> users = snapshot.data!;
+                        List<bool Function(MyUser)> conditions = [];
 
-                          if (filter.contains(Filter.employee)) {
-                            conditions.add((user) => user.isEmployee);
-                          }
-                          if (filter.contains(Filter.promotor)) {
-                            conditions.add((user) => !user.isEmployee);
-                          }
+                        if (filter.contains(Filter.employee)) {
+                          conditions.add((user) => user.isEmployee);
+                        }
+                        if (filter.contains(Filter.promotor)) {
+                          conditions.add((user) => !user.isEmployee);
+                        }
 
-                          if (conditions.isNotEmpty) {
-                            users =
-                                users.where((user) {
-                                  return conditions.any(
-                                    (condition) => condition(user),
-                                  );
-                                }).toList();
-                          }
+                        if (conditions.isNotEmpty) {
+                          users =
+                              users.where((user) {
+                                return conditions.any(
+                                  (condition) => condition(user),
+                                );
+                              }).toList();
+                        }
 
-                          if (filter.contains(Filter.unpaid)) {
-                            users =
-                                users
-                                    .where(
-                                      (element) => element.bills!.any(
-                                        (element) => element.isPaid == false,
-                                      ),
-                                    )
-                                    .toList();
-                          }
-                          if (filter.contains(Filter.paid)) {
-                            users =
-                                users
-                                    .where(
-                                      (element) => element.bills!.every(
-                                        (element) => element.isPaid == true,
-                                      ),
-                                    )
-                                    .toList();
-                          }
+                        if (filter.contains(Filter.unpaid)) {
+                          users =
+                              users
+                                  .where(
+                                    (element) => element.bills!.any(
+                                      (element) => element.isPaid == false,
+                                    ),
+                                  )
+                                  .toList();
+                        }
+                        if (filter.contains(Filter.paid)) {
+                          users =
+                              users
+                                  .where(
+                                    (element) => element.bills!.every(
+                                      (element) => element.isPaid == true,
+                                    ),
+                                  )
+                                  .toList();
+                        }
+                        if (filter.contains(Filter.approved)) {
+                          users =
+                              users
+                                  .where(
+                                    (element) => element.bills!.any(
+                                      (element) => element.billStatus == 1,
+                                    ),
+                                  )
+                                  .toList();
+                        }
+                        if (filter.contains(Filter.rejected)) {
+                          users =
+                              users
+                                  .where(
+                                    (element) => element.bills!.any(
+                                      (element) => element.billStatus == 0,
+                                    ),
+                                  )
+                                  .toList();
+                        }
+                        if (filter.contains(Filter.pending)) {
+                          users =
+                              users
+                                  .where(
+                                    (element) => element.bills!.any(
+                                      (element) => element.billStatus == -1,
+                                    ),
+                                  )
+                                  .toList();
+                        }
 
-                          if (users.isEmpty) {
-                            return Center(child: Text('No users added'));
-                          }
-                          return ListView.builder(
+                        if (users.isEmpty) {
+                          return Expanded(
+                            child: Center(child: Text('No users added')),
+                          );
+                        }
+                        return Expanded(
+                          child: ListView.builder(
                             itemCount: users.length,
                             itemBuilder: (context, index) {
                               MyUser user = users[index];
@@ -338,34 +371,35 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
                                 },
                               );
                             },
-                          );
-                        } else {
-                          return Center(child: CircularProgressIndicator());
-                        }
-                      },
-                    ),
-                  ),
-
-                  Expanded(
-                    flex: 2,
-                    child:
-                        selectedUser != null
-                            ? UserDetailsWeb(
-                              user: selectedUser!,
-                              bills: selectedUser!.bills ?? [],
-                              stats: _categoryAndProductViewModel
-                                  .getPaymentStats(selectedUser!.bills!),
-                              refresh: () {
-                                setState(() {
-                                  _getAllUsers = _userViewModel.getAllUsers();
-                                });
-                              },
-                            )
-                            : Center(child: Text('No user Selected')),
+                          ),
+                        );
+                      } else {
+                        return Center(child: CircularProgressIndicator());
+                      }
+                    },
                   ),
                 ],
               ),
             ),
+            if (kIsWeb)
+              Expanded(
+                flex: 2,
+                child:
+                    selectedUser != null
+                        ? UserDetailsWeb(
+                          user: selectedUser!,
+                          bills: selectedUser!.bills ?? [],
+                          stats: _categoryAndProductViewModel.getPaymentStats(
+                            selectedUser!.bills!,
+                          ),
+                          refresh: () {
+                            setState(() {
+                              _getAllUsers = _userViewModel.getAllUsers();
+                            });
+                          },
+                        )
+                        : Center(child: Text('No user Selected')),
+              ),
           ],
         ),
       ),

@@ -5,6 +5,7 @@ import 'package:isd_application/screens/admin_home_screen.dart';
 import 'package:isd_application/screens/login_screen.dart';
 import 'package:isd_application/screens/update_download_dialog.dart';
 import 'package:isd_application/screens/user_home_screen.dart';
+import 'package:isd_application/user_info.dart';
 import './key.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
@@ -21,7 +22,8 @@ class AuthWrapper extends StatelessWidget {
         DocumentSnapshot userDoc =
             await FirebaseFirestore.instance.collection('users').doc(uid).get();
         if (userDoc.exists) {
-          return userDoc.get('role') as String?;
+          userRole = userDoc.get('role') as String?;
+          return userRole;
         }
       } catch (e) {
         print("Error fetching user role: $e");

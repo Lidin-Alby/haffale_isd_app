@@ -561,11 +561,21 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                               context,
                               MaterialPageRoute(
                                 builder:
-                                    (context) => BillDetailsScreen(bill: bill),
+                                    (context) => BillDetailsScreen(
+                                      bill: bill,
+                                      dealer: widget.user,
+                                    ),
                               ),
                             ),
                         child: Container(
-                          color: bill.isPaid ? Colors.green[100] : null,
+                          color:
+                              bill.isPaid
+                                  ? Colors.green[100]
+                                  : bill.billStatus == 0
+                                  ? Colors.red[100]
+                                  : bill.billStatus == 1
+                                  ? Colors.amber[200]
+                                  : null,
                           child: Row(
                             children: [
                               SizedBox(width: 6),
@@ -635,6 +645,7 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                                                 .updateSoldProduct(
                                                   widget.user.uid,
                                                   bill.invoiceId,
+                                                  'isPaid',
                                                   !bill.isPaid,
                                                 );
                                             _userViewModel.markPaid(
@@ -663,86 +674,6 @@ class _UserDetailsScreenState extends State<UserDetailsScreen> {
                                                 ),
                                               ),
                                         ),
-                                        // PopupMenuItem(
-                                        //   child: Text('Download'),
-                                        //   onTap: () {
-                                        //     final FlutterLocalNotificationsPlugin
-                                        //     flutterLocalNotificationsPlugin =
-                                        //         FlutterLocalNotificationsPlugin();
-                                        //     const int id =
-                                        //         0; // Unique ID for this notification
-                                        //     const String channelId =
-                                        //         'download_channel';
-                                        //     const String channelName =
-                                        //         'Download Notifications';
-                                        //     const String channelDescription =
-                                        //         'Shows download progress';
-                                        //     String savePath =
-                                        //         '/storage/emulated/0/Download/${bill.fileName}';
-                                        //     final dio = Dio();
-                                        //     dio.download(
-                                        //       bill.invoiceUrl!,
-                                        //       savePath,
-                                        //       onReceiveProgress: (
-                                        //         count,
-                                        //         total,
-                                        //       ) async {
-                                        //         int progress =
-                                        //             ((count / total) * 100)
-                                        //                 .round();
-                                        //         final AndroidNotificationDetails
-                                        //         androidPlatformChannelSpecifics =
-                                        //             AndroidNotificationDetails(
-                                        //               channelId,
-                                        //               channelName,
-                                        //               channelDescription:
-                                        //                   channelDescription,
-                                        //               importance: Importance.low,
-                                        //               priority: Priority.low,
-                                        //               onlyAlertOnce: true,
-                                        //               showProgress: true,
-                                        //               maxProgress: 100,
-                                        //               progress: progress,
-                                        //             );
-
-                                        //         final NotificationDetails
-                                        //         platformChannelSpecifics =
-                                        //             NotificationDetails(
-                                        //               android:
-                                        //                   androidPlatformChannelSpecifics,
-                                        //             );
-
-                                        //         if (progress < 100) {
-                                        //           // Update the notification with current progress
-                                        //           await flutterLocalNotificationsPlugin
-                                        //               .show(
-                                        //                 id,
-                                        //                 'Downloading File',
-                                        //                 '$progress% complete',
-                                        //                 platformChannelSpecifics,
-                                        //               );
-                                        //         } else {
-                                        //           // Show a completion notification when done
-                                        //           await flutterLocalNotificationsPlugin.show(
-                                        //             id,
-                                        //             'Download Complete',
-                                        //             'The file has been downloaded successfully.',
-                                        //             const NotificationDetails(
-                                        //               android:
-                                        //                   AndroidNotificationDetails(
-                                        //                     channelId,
-                                        //                     channelName,
-                                        //                     channelDescription:
-                                        //                         channelDescription,
-                                        //                     showProgress: false,
-                                        //                   ),
-                                        //             ),
-                                        //           );
-                                        //         }
-                                        //       },
-                                        //     );
-                                        //   },
-                                        // ),
                                       ],
                                 ),
                               ),
