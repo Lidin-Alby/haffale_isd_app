@@ -9,9 +9,10 @@ class Bill {
   final DateTime? uploadDate;
   String? invoiceUrl;
   String? fileName;
-  int? billStatus;
+  int? billStatus; // 1=approve, 0=rejected , -1=revokde/nothing
   final String? remarks;
-  final String? approvedBy;
+  String? approvedBy;
+  double totalBillIncentive = 0;
 
   Bill({
     this.fileName,
@@ -24,6 +25,7 @@ class Bill {
     this.remarks,
     this.uploadDate,
     this.approvedBy,
+    this.totalBillIncentive = 0,
   });
   factory Bill.fromJson(DocumentSnapshot docsnap, String invoiceId) {
     Map json = docsnap.data() as Map<String, dynamic>;
@@ -36,7 +38,7 @@ class Bill {
       isPaid: json['isPaid'] ?? false,
       uploadDate: (json['uploadDate'] as Timestamp).toDate(),
       fileName: json['fileName'],
-      billStatus: -1,
+      billStatus: json['billStatus'],
       remarks: json['remarks'] ?? '',
       approvedBy: json['approvedBy'],
     );

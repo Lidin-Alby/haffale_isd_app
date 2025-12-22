@@ -2,9 +2,10 @@ import 'dart:io';
 
 import 'package:csv/csv.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:isd_application/models/incentive.dart';
-import 'package:isd_application/models/product.dart';
+import 'package:isd_application/models/productDetails.dart';
 import 'package:isd_application/models/category_and_products.dart';
 import 'package:isd_application/viewModel/category_and_product_view_model.dart';
 import 'package:isd_application/widgets/product_controller_widget.dart';
@@ -28,9 +29,16 @@ class _AddCategoryAndProductState extends State<AddCategoryAndProduct> {
   int _selectedIndex = 0;
 
   addWithCSV() async {
-    final file = File(csvFile!.path!);
-    final rawBytes = await file.readAsBytes();
-    final rawData = String.fromCharCodes(rawBytes);
+    final String rawData;
+    if (!kIsWeb) {
+      final file = File(csvFile!.path!);
+      final rawBytes = await file.readAsBytes();
+      rawData = String.fromCharCodes(rawBytes);
+    } else {
+      final rawBytes = csvFile!.bytes;
+      rawData = String.fromCharCodes(rawBytes!);
+    }
+
     List categories = CsvToListConverter().convert(rawData);
     List subList = categories.sublist(1);
 

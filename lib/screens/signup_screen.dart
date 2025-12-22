@@ -240,6 +240,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                 _userViewModel.sigupUser(
                                   MyUser(
                                     uid: '',
+                                    role: 'user',
                                     email: _emailController.text.trim(),
                                     fullName: _fullNameController.text.trim(),
                                     phoneNo: _phoneController.text.trim(),

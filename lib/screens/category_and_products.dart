@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:isd_application/models/incentive.dart';
-import 'package:isd_application/models/product.dart';
+import 'package:isd_application/models/productDetails.dart';
 import 'package:isd_application/models/category_and_products.dart';
 import 'package:isd_application/screens/add_category_and_product.dart';
 import 'package:isd_application/viewModel/category_and_product_view_model.dart';

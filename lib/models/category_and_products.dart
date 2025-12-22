@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:isd_application/models/product.dart';
+import 'package:isd_application/models/productDetails.dart';
 
 class CategoryAndProducts {
   final String category;
@@ -10,9 +10,12 @@ class CategoryAndProducts {
   factory CategoryAndProducts.fromJson(json) {
     Map productsData = json['products'];
 
-    Map<String, ProductDetails> convertedProducts = productsData.map(
-      (key, value) => MapEntry(key, ProductDetails.fromJson(value)),
-    );
+    Map<String, ProductDetails> convertedProducts = productsData.map((
+      key,
+      value,
+    ) {
+      return MapEntry(key, ProductDetails.fromJson(value));
+    });
 
     return CategoryAndProducts(
       category: json['category'],

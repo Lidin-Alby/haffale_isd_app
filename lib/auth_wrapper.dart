@@ -88,7 +88,7 @@ class AuthWrapper extends StatelessWidget {
                 final userRole = roleSnapshot.data;
                 if (userRole == 'admin') {
                   return AdminHomeScreen();
-                } else if (userRole == 'user') {
+                } else if (userRole == 'user' || userRole == 'test-user') {
                   return UserHomeScreen();
                 } else {
                   return const Text('Unknown User Role');

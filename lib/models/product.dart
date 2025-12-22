@@ -1,51 +1,35 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
-class ProductDetails {
-  // final String productName;
+class Product {
+  String? uid;
+  final String productName;
   final double incentiveAmt;
   final double comboAmt;
   final double agingAmt;
 
-  ProductDetails({
+  Product({
+    this.uid,
+    required this.productName,
     required this.incentiveAmt,
     required this.comboAmt,
     required this.agingAmt,
-  });
-
-  factory ProductDetails.fromJson(json) {
-    return ProductDetails(
-      // productName: json['productName'],
-      incentiveAmt: json['incentiveAmt'] ?? 0,
-      comboAmt: json['comboAmt'] ?? 0,
-      agingAmt: json['agingAmt'] ?? 0,
+  }) {
+    uid = DateTime.now().microsecondsSinceEpoch.toString();
+  }
+  factory Product.fromJson(MapEntry mapEntry) {
+    var values = mapEntry.value;
+    return Product(
+      // uid: DateTime.now().microsecondsSinceEpoch.toString(),
+      productName: mapEntry.key,
+      incentiveAmt: (values['incentiveAmt'] as num).toDouble(),
+      comboAmt: (values['comboAmt'] as num).toDouble(),
+      agingAmt: (values['agingAmt'] as num).toDouble(),
     );
   }
-  Map<String, dynamic> toJson() {
+
+  Map toJson() {
     return {
-      // 'productName': productName,
+      'agingAmt': agingAmt,
       'incentiveAmt': incentiveAmt,
       'comboAmt': comboAmt,
-      'agingAmt': agingAmt,
-      'modified': FieldValue.serverTimestamp(),
     };
   }
-}
-
-enum ProductSaveStatus { initial, loading, success, error }
-
-class ProductDataState<T> {
-  final ProductSaveStatus status;
-  final T? data;
-  final String? error;
-
-  ProductDataState({required this.status, this.data, this.error});
-
-  factory ProductDataState.initial() =>
-      ProductDataState(status: ProductSaveStatus.initial);
-  factory ProductDataState.loading() =>
-      ProductDataState(status: ProductSaveStatus.loading);
-  factory ProductDataState.success(T data) =>
-      ProductDataState(status: ProductSaveStatus.success, data: data);
-  factory ProductDataState.error(String message) =>
-      ProductDataState(status: ProductSaveStatus.error, error: message);
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:isd_application/models/category_and_products.dart';
-import 'package:isd_application/models/product.dart';
+import 'package:isd_application/models/productDetails.dart';
 
 enum IncentiveType { individual, combo, aging }
 
@@ -43,7 +43,7 @@ class _ItemWidgetState extends State<ItemWidget> {
       );
     }
     return Container(
-      margin: EdgeInsets.only(bottom: 12),
+      // margin: EdgeInsets.only(bottom: 12),
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.grey.shade300,
@@ -119,6 +119,7 @@ class _ItemWidgetState extends State<ItemWidget> {
                               qtyController.text.trim().isNotEmpty
                                   ? int.parse(qtyController.text.trim())
                                   : 0;
+
                           if (categoryAndproducts != null) {
                             widget.onSelect(
                               selectedCategory!,

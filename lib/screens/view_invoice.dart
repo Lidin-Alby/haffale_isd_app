@@ -14,7 +14,10 @@ class ViewInvoice extends StatelessWidget {
       ),
       body:
           invoiceUrl == null
-              ? Text('No invoice available')
+              ? Text(
+                'No invoice available',
+                style: TextStyle(color: Colors.white),
+              )
               : Padding(
                 padding: EdgeInsets.only(bottom: AppBar().preferredSize.height),
                 child: Center(
@@ -28,8 +31,27 @@ class ViewInvoice extends StatelessWidget {
                           return Center(
                             child: CircularProgressIndicator(
                               color: Colors.white,
+                              value:
+                                  loadingProgress.cumulativeBytesLoaded /
+                                  loadingProgress.expectedTotalBytes!,
                             ),
                           );
+                        }
+                      },
+                      frameBuilder: (
+                        context,
+                        child,
+                        frame,
+                        wasSynchronouslyLoaded,
+                      ) {
+                        if (frame == null) {
+                          return Center(
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                            ),
+                          );
+                        } else {
+                          return child;
                         }
                       },
                     ),

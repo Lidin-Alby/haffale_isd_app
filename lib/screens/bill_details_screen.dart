@@ -31,35 +31,38 @@ class _BillDetailsScreenState extends State<BillDetailsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (userRole != null && userRole == 'user')
-              Align(
-                alignment: Alignment.centerRight,
-                child: SizedBox(
-                  height: 30,
-                  child: OutlinedButton(
-                    style: FilledButton.styleFrom(
-                      // visualDensity: VisualDensity(horizontal: -4),
-                      padding: EdgeInsets.symmetric(horizontal: 8),
-                      textStyle: TextStyle(fontSize: 12),
-                    ),
-                    onPressed:
-                        () => showDialog(
-                          context: context,
-                          builder:
-                              (context) => AlertDialog(
-                                content: Text(
-                                  widget.bill.remarks!.isEmpty
-                                      ? 'No remarks'
-                                      : widget.bill.remarks.toString(),
+            if (userRole != null && userRole == 'user' ||
+                userRole == 'test-user')
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8.0),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: SizedBox(
+                    height: 30,
+                    child: OutlinedButton(
+                      style: FilledButton.styleFrom(
+                        // visualDensity: VisualDensity(horizontal: -4),
+                        padding: EdgeInsets.symmetric(horizontal: 8),
+                        textStyle: TextStyle(fontSize: 12),
+                      ),
+                      onPressed:
+                          () => showDialog(
+                            context: context,
+                            builder:
+                                (context) => AlertDialog(
+                                  content: Text(
+                                    widget.bill.remarks!.isEmpty
+                                        ? 'No remarks'
+                                        : widget.bill.remarks.toString(),
+                                  ),
                                 ),
-                              ),
-                        ),
-                    child: Text('Remarks'),
+                          ),
+                      child: Text('Remarks'),
+                    ),
                   ),
                 ),
               ),
 
-            // if (userRole != null && userRole == 'admin')
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -184,113 +187,22 @@ class _BillDetailsScreenState extends State<BillDetailsScreen> {
               ],
             ),
             SizedBox(height: 12),
-            Row(
-              spacing: 6,
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Expanded(
-                  child: SizedBox(
-                    // width: 80,
-                    height: 30,
-                    child: FilledButton(
-                      onPressed:
-                          () => showDialog(
-                            context: context,
-                            builder:
-                                (context) => BillStatusChangeDialog(
-                                  status: 1,
-                                  bill: widget.bill,
-                                  dealer: widget.dealer,
-                                  onUpdate: (value) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      mySnackBar(
-                                        context,
-                                        message: 'Updated Successfully',
-                                        isError: false,
-                                      ),
-                                    );
-                                    setState(() {
-                                      widget.bill.billStatus = 1;
-                                    });
-                                  },
-                                ),
-                          ),
-                      style: FilledButton.styleFrom(
-                        // visualDensity: VisualDensity(horizontal: -4),
-                        padding: EdgeInsets.symmetric(horizontal: 8),
-                        textStyle: TextStyle(fontSize: 12),
-                        backgroundColor: Colors.green[600],
-                      ),
-                      child:
-                          widget.bill.billStatus == 1
-                              ? Row(
-                                spacing: 2,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text('Approved'),
-                                  Icon(Icons.check_rounded),
-                                ],
-                              )
-                              : Text('Approve'),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: SizedBox(
-                    height: 30,
-                    child: FilledButton(
-                      onPressed:
-                          () => showDialog(
-                            context: context,
-                            builder:
-                                (context) => BillStatusChangeDialog(
-                                  status: 0,
-                                  bill: widget.bill,
-                                  dealer: widget.dealer,
-                                  onUpdate: (value) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      mySnackBar(
-                                        context,
-                                        message: value.toString(),
-                                        isError: true,
-                                      ),
-                                    );
-                                    setState(() {
-                                      widget.bill.billStatus = 0;
-                                    });
-                                  },
-                                ),
-                          ),
-                      style: FilledButton.styleFrom(
-                        padding: EdgeInsets.symmetric(horizontal: 8),
-                        textStyle: TextStyle(fontSize: 12),
-
-                        backgroundColor: Theme.of(context).colorScheme.error,
-                      ),
-                      child:
-                          widget.bill.billStatus == 0
-                              ? Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text('Rejected'),
-                                  Icon(Icons.check_rounded),
-                                ],
-                              )
-                              : Text('Reject'),
-                    ),
-                  ),
-                ),
-                if (widget.bill.billStatus != -1)
+            if (userRole != null && userRole == 'admin')
+              Row(
+                spacing: 6,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
                   Expanded(
                     child: SizedBox(
+                      // width: 80,
                       height: 30,
-                      child: OutlinedButton(
+                      child: FilledButton(
                         onPressed:
                             () => showDialog(
                               context: context,
                               builder:
                                   (context) => BillStatusChangeDialog(
-                                    status: -1,
+                                    status: 1,
                                     bill: widget.bill,
                                     dealer: widget.dealer,
                                     onUpdate: (value) {
@@ -303,23 +215,119 @@ class _BillDetailsScreenState extends State<BillDetailsScreen> {
                                           isError: false,
                                         ),
                                       );
-
                                       setState(() {
-                                        widget.bill.billStatus = -1;
+                                        widget.bill.billStatus = 1;
                                       });
                                     },
                                   ),
                             ),
                         style: FilledButton.styleFrom(
-                          padding: EdgeInsets.zero,
+                          // visualDensity: VisualDensity(horizontal: -4),
+                          padding: EdgeInsets.symmetric(horizontal: 8),
                           textStyle: TextStyle(fontSize: 12),
+                          backgroundColor: Colors.green[600],
                         ),
-                        child: Text('Revoke'),
+                        child:
+                            widget.bill.billStatus == 1
+                                ? Row(
+                                  spacing: 2,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text('Approved'),
+                                    Icon(Icons.check_rounded),
+                                  ],
+                                )
+                                : Text('Approve'),
                       ),
                     ),
                   ),
-              ],
-            ),
+                  Expanded(
+                    child: SizedBox(
+                      height: 30,
+                      child: FilledButton(
+                        onPressed:
+                            () => showDialog(
+                              context: context,
+                              builder:
+                                  (context) => BillStatusChangeDialog(
+                                    status: 0,
+                                    bill: widget.bill,
+                                    dealer: widget.dealer,
+                                    onUpdate: (value) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        mySnackBar(
+                                          context,
+                                          message: value.toString(),
+                                          isError: true,
+                                        ),
+                                      );
+                                      setState(() {
+                                        widget.bill.billStatus = 0;
+                                      });
+                                    },
+                                  ),
+                            ),
+                        style: FilledButton.styleFrom(
+                          padding: EdgeInsets.symmetric(horizontal: 8),
+                          textStyle: TextStyle(fontSize: 12),
+
+                          backgroundColor: Theme.of(context).colorScheme.error,
+                        ),
+                        child:
+                            widget.bill.billStatus == 0
+                                ? Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text('Rejected'),
+                                    Icon(Icons.check_rounded),
+                                  ],
+                                )
+                                : Text('Reject'),
+                      ),
+                    ),
+                  ),
+                  if (widget.bill.billStatus != -1)
+                    Expanded(
+                      child: SizedBox(
+                        height: 30,
+                        child: OutlinedButton(
+                          onPressed:
+                              () => showDialog(
+                                context: context,
+                                builder:
+                                    (context) => BillStatusChangeDialog(
+                                      status: -1,
+                                      bill: widget.bill,
+                                      dealer: widget.dealer,
+                                      onUpdate: (value) {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          mySnackBar(
+                                            context,
+                                            message: 'Updated Successfully',
+                                            isError: false,
+                                          ),
+                                        );
+
+                                        setState(() {
+                                          widget.bill.billStatus = -1;
+                                        });
+                                      },
+                                    ),
+                              ),
+                          style: FilledButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            textStyle: TextStyle(fontSize: 12),
+                          ),
+                          child: Text('Revoke'),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             SizedBox(height: 6),
             if (widget.bill.billStatus == 1)
               Text(

@@ -11,7 +11,7 @@ class MyTextField extends StatelessWidget {
   final TextEditingController controller;
   final String label;
   final bool obscureText;
-  final Function(String? value)? validator;
+  final String? Function(String? value)? validator;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +27,7 @@ class MyTextField extends StatelessWidget {
         ),
         TextFormField(
           textCapitalization: TextCapitalization.sentences,
-          validator: (value) => validator!(value),
+          validator: validator,
           controller: controller,
           obscureText: obscureText,
           decoration: InputDecoration(

@@ -25,7 +25,17 @@ class UserViewModel {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final CategoryAndProductViewModel _categoryAndProductViewModel =
       CategoryAndProductViewModel();
-  ValueNotifier<({double paid, double unPaid, double total, int totalQty})?>
+  ValueNotifier<
+    ({
+      double paid,
+      double unPaid,
+      double total,
+      int totalQty,
+      int unpaidCount,
+      int paidCount,
+      int unapprovedCount,
+    })?
+  >
   statsNotifier = ValueNotifier(null);
   ValueNotifier<SignupState> signUpListenable = ValueNotifier(
     SignupState.initial(),
@@ -116,8 +126,7 @@ class UserViewModel {
             email: myUser.email,
             password: password,
           );
-      // Optionally, send email verification
-      // await _auth.currentUser?.sendEmailVerification();
+
       String uid = userCredential.user!.uid;
       myUser.uid = uid;
 
@@ -198,16 +207,18 @@ class UserViewModel {
           if (uploadProgress != null) {
             uploadProgress(100);
           }
-        } catch (e) {
+        } on FirebaseException catch (e) {
           if (uploadProgress != null) {
-            uploadProgress(-1, message: e.toString());
+            uploadProgress(-1, message: e.message);
           }
         }
       });
-    } catch (e) {
+    } on FirebaseException catch (e) {
       if (uploadProgress != null) {
-        uploadProgress(-1, message: e.toString());
+        uploadProgress(-1, message: e.message);
       }
+    } catch (e) {
+      print(e);
     }
   }
 

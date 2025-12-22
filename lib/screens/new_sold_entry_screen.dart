@@ -50,7 +50,10 @@ class _NewSoldEntryScreenState extends State<NewSoldEntryScreen> {
       _getIncentive = _categoryAndProductViewModel.getCategoriesAndProducts(
         user.incentiveName!,
       );
+    } else {
+      _getIncentive = Future.delayed(Duration(seconds: 1), () => []);
     }
+
     super.initState();
   }
 
@@ -91,59 +94,69 @@ class _NewSoldEntryScreenState extends State<NewSoldEntryScreen> {
                       Text('Products'),
                       SizedBox(height: 8),
                       for (int i = 0; i < _itemKeys.length; i++)
-                        ItemWidget(
-                          key: _itemKeys[i],
-                          categoriesAndProducts: categoriesAndProducts,
-                          onDelete: (key) {
-                            setState(() {
-                              _itemKeys.remove(key);
-                            });
-                          },
-                          onSelect: (
-                            categoryName,
-                            productName,
-                            product,
-                            incentiveType,
-                            qty,
-                            val,
-                          ) {
-                            if (qty > 0 && val > 0) {
-                              double individual = 0, combo = 0, aging = 0;
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ItemWidget(
+                              key: _itemKeys[i],
+                              categoriesAndProducts: categoriesAndProducts,
+                              onDelete: (key) {
+                                setState(() {
+                                  _itemKeys.remove(key);
+                                });
+                              },
+                              onSelect: (
+                                categoryName,
+                                productName,
+                                product,
+                                incentiveType,
+                                qty,
+                                val,
+                              ) {
+                                if (qty > 0 && val > 0) {
+                                  double amount = 0;
 
-                              if (incentiveType == IncentiveType.aging) {
-                                aging = product.agingAmt;
-                              }
-                              if (incentiveType == IncentiveType.combo) {
-                                combo = product.comboAmt;
-                              } else {
-                                individual = product.incentiveAmt;
-                              }
-                              if (i >= soldProducts.length) {
-                                soldProducts.add(
-                                  SoldProduct(
-                                    categoryName: categoryName,
-                                    productName: productName,
-                                    incentiveAmt: individual,
-                                    agingAmt: aging,
-                                    comboAmt: combo,
+                                  if (incentiveType == IncentiveType.aging) {
+                                    amount = product.agingAmt;
+                                  } else if (incentiveType ==
+                                      IncentiveType.combo) {
+                                    amount = product.comboAmt;
+                                  } else {
+                                    amount = product.incentiveAmt;
+                                  }
+                                  if (i >= soldProducts.length) {
+                                    soldProducts.add(
+                                      SoldProduct(
+                                        categoryName: categoryName,
+                                        productName: productName,
+                                        incentiveAmt: amount,
 
-                                    qty: qty,
-                                    value: val,
-                                  ),
-                                );
-                              } else {
-                                soldProducts[i] = SoldProduct(
-                                  categoryName: categoryName,
-                                  productName: productName,
-                                  incentiveAmt: individual,
-                                  agingAmt: aging,
-                                  comboAmt: combo,
-                                  qty: qty,
-                                  value: val,
-                                );
-                              }
-                            }
-                          },
+                                        qty: qty,
+                                        value: val,
+                                      ),
+                                    );
+                                  } else {
+                                    setState(() {
+                                      soldProducts[i] = SoldProduct(
+                                        categoryName: categoryName,
+                                        productName: productName,
+                                        incentiveAmt: amount,
+
+                                        qty: qty,
+                                        value: val,
+                                      );
+                                    });
+                                  }
+                                }
+                              },
+                            ),
+                            Text(
+                              i < soldProducts.length
+                                  ? 'Incentive: ${soldProducts[i].incentiveAmt}'
+                                  : 'Incentive: N/A',
+                            ),
+                            SizedBox(height: 12),
+                          ],
                         ),
                       IconButton(
                         onPressed: () {
@@ -312,7 +325,7 @@ class _NewSoldEntryScreenState extends State<NewSoldEntryScreen> {
                                   },
                                   child: Text('Upload'),
                                 )
-                                : CircularProgressIndicator(value: progress),
+                                : CircularProgressIndicator(),
                       ),
                     ],
                   ),

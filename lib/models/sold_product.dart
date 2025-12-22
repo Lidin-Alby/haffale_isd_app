@@ -1,18 +1,17 @@
-class SoldProduct {
-  final String productName;
-  final double incentiveAmt;
-  final double comboAmt;
-  final double agingAmt;
-  final String categoryName;
+import 'package:isd_application/widgets/item_widget.dart';
 
-  final int qty;
-  final int value;
+class SoldProduct {
+  String productName;
+  double incentiveAmt;
+  String categoryName;
+  int qty;
+  int value;
+  IncentiveType incentiveType;
 
   SoldProduct({
+    this.incentiveType = IncentiveType.individual,
     required this.productName,
     required this.incentiveAmt,
-    required this.comboAmt,
-    required this.agingAmt,
     required this.categoryName,
     required this.qty,
     required this.value,
@@ -22,8 +21,7 @@ class SoldProduct {
       categoryName: json['categoryName'],
       productName: json['productName'],
       incentiveAmt: json['incentiveAmt'].toDouble(),
-      comboAmt: json['comboAmt'] ?? 0,
-      agingAmt: json['agingAmt'] ?? 0,
+
       qty: json['qty'],
       value: json['value'] ?? 0,
     );
@@ -34,8 +32,7 @@ class SoldProduct {
       'productName': productName,
       'qty': qty,
       'incentiveAmt': incentiveAmt,
-      'comboAmt': comboAmt,
-      'agingAmt': agingAmt,
+
       'value': value,
     };
   }

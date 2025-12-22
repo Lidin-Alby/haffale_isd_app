@@ -34,8 +34,6 @@ class _SoldTableScreenState extends State<SoldTableScreen> {
     for (Bill bill in bills) {
       // print(total);
       for (SoldProduct soldProduct in bill.soldProducts) {
-        print(soldProduct.value);
-        // print(total);
         total += soldProduct.value;
       }
     }

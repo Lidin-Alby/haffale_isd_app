@@ -6,6 +6,7 @@ import 'package:isd_application/screens/download_csv_dialog.dart';
 import 'package:isd_application/screens/incentives_screen.dart';
 import 'package:isd_application/screens/signup_screen.dart';
 import 'package:isd_application/screens/user_details_screen.dart';
+import 'package:isd_application/user_info.dart';
 import 'package:isd_application/viewModel/category_and_product_view_model.dart';
 import 'package:isd_application/viewModel/user_view_model.dart';
 import 'package:isd_application/widgets/user_details_web.dart';
@@ -65,21 +66,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('DashBoard'),
-        forceMaterialTransparency: true,
-        actions: [
-          IconButton(
-            onPressed:
-                () => showDialog(
-                  context: context,
-                  builder: (context) => DownloadCsvDialog(),
-                ),
-            icon: Icon(Icons.file_download_outlined),
-          ),
-          IconButton(onPressed: signOut, icon: Icon(Icons.logout_rounded)),
-        ],
-      ),
+      appBar: AppBar(title: Text('DashBoard'), forceMaterialTransparency: true),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
 
@@ -119,7 +106,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
                               .toList(),
                     ),
                   ),
-                  SizedBox(height: 12),
+                  SizedBox(height: 8),
                   FutureBuilder(
                     future: _getAllUsers,
                     builder: (context, snapshot) {
@@ -210,161 +197,142 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
                                 builder: (context, value, child) {
                                   var stats = _categoryAndProductViewModel
                                       .getPaymentStats(user.bills!);
-                                  return InkWell(
-                                    onTap:
-                                        () =>
-                                            kIsWeb
-                                                ? setState(() {
-                                                  selectedUser = user;
-                                                })
-                                                : Navigator.push(
-                                                  context,
-                                                  MaterialPageRoute(
-                                                    builder:
-                                                        (
-                                                          context,
-                                                        ) => UserDetailsScreen(
-                                                          user: user,
-                                                          bills:
-                                                              user.bills ?? [],
-                                                          stats: stats,
-                                                          refresh: () {
-                                                            setState(() {
-                                                              _getAllUsers =
-                                                                  _userViewModel
-                                                                      .getAllUsers();
-                                                            });
-                                                          },
-                                                        ),
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 4,
+                                    ),
+                                    child: InkWell(
+                                      onTap:
+                                          () =>
+                                              kIsWeb
+                                                  ? setState(() {
+                                                    selectedUser = user;
+                                                  })
+                                                  : Navigator.push(
+                                                    context,
+                                                    MaterialPageRoute(
+                                                      builder:
+                                                          (
+                                                            context,
+                                                          ) => UserDetailsScreen(
+                                                            user: user,
+                                                            bills:
+                                                                user.bills ??
+                                                                [],
+                                                            stats: stats,
+                                                            refresh: () {
+                                                              setState(() {
+                                                                _getAllUsers =
+                                                                    _userViewModel
+                                                                        .getAllUsers();
+                                                              });
+                                                            },
+                                                          ),
+                                                    ),
+                                                  ),
+                                      borderRadius: BorderRadius.circular(12),
+                                      child: Ink(
+                                        padding: EdgeInsets.fromLTRB(
+                                          12,
+                                          16,
+                                          16,
+                                          10,
+                                        ),
+                                        width: double.infinity,
+                                        decoration: BoxDecoration(
+                                          color:
+                                              selectedUser == user
+                                                  ? Colors.grey[400]
+                                                  : Theme.of(
+                                                    context,
+                                                  ).colorScheme.secondary,
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              Icons.person_outline_rounded,
+                                              size: 50,
+                                            ),
+                                            SizedBox(width: 8),
+                                            Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  user.fullName,
+                                                  style: TextStyle(
+                                                    fontWeight: FontWeight.w600,
+                                                    fontSize: 16,
                                                   ),
                                                 ),
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: Ink(
-                                      padding: EdgeInsets.fromLTRB(
-                                        12,
-                                        16,
-                                        16,
-                                        10,
-                                      ),
-                                      width: double.infinity,
-                                      decoration: BoxDecoration(
-                                        color:
-                                            selectedUser == user
-                                                ? Colors.grey[400]
-                                                : Theme.of(
-                                                  context,
-                                                ).colorScheme.secondary,
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Icon(
-                                            Icons.person_outline_rounded,
-                                            size: 50,
-                                          ),
-                                          SizedBox(width: 8),
-                                          Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                user.fullName,
-                                                style: TextStyle(
-                                                  fontWeight: FontWeight.w600,
-                                                  fontSize: 16,
+
+                                                Text(
+                                                  user.employeeId,
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                  ),
                                                 ),
-                                              ),
-
-                                              Text(
-                                                user.employeeId,
-                                                style: TextStyle(fontSize: 12),
-                                              ),
-                                              Text(
-                                                user.email,
-                                                style: TextStyle(fontSize: 12),
-                                              ),
-                                              Text(
-                                                user.phoneNo,
-                                                style: TextStyle(fontSize: 12),
-                                              ),
-                                            ],
-                                          ),
-                                          Spacer(),
-
-                                          Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Stack(
-                                                alignment: Alignment.center,
-                                                children: [
-                                                  SizedBox(
-                                                    height: 65,
-                                                    width: 65,
-                                                    child:
-                                                        CircularProgressIndicator(
-                                                          strokeWidth: 8,
-                                                          value:
-                                                              stats.total == 0
-                                                                  ? 0
-                                                                  : stats.paid /
-                                                                      stats
-                                                                          .total,
-                                                          strokeCap:
-                                                              StrokeCap.round,
-                                                          backgroundColor:
-                                                              Colors.white,
-                                                        ),
+                                                Text(
+                                                  user.email,
+                                                  style: TextStyle(
+                                                    fontSize: 12,
                                                   ),
-
-                                                  Column(
-                                                    children: [
-                                                      Text(
-                                                        'Units',
-                                                        style: TextStyle(
-                                                          fontSize: 10,
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                        ),
-                                                      ),
-                                                      Text(
-                                                        stats.totalQty
-                                                            .toString(),
-                                                        style: TextStyle(
-                                                          fontSize: 14,
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                        ),
-                                                      ),
-                                                    ],
+                                                ),
+                                                Text(
+                                                  user.phoneNo,
+                                                  style: TextStyle(
+                                                    fontSize: 12,
                                                   ),
-                                                ],
+                                                ),
+                                              ],
+                                            ),
+                                            Spacer(),
+
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                right: 8.0,
                                               ),
-                                              SizedBox(height: 8),
-                                              Row(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                // mainAxisAlignment:
+                                                //     MainAxisAlignment
+                                                //         .spaceBetween,
                                                 children: [
                                                   Text(
-                                                    '₹ ${stats.total}  |  ',
+                                                    'Total - ${stats.totalQty}',
                                                     style: TextStyle(
-                                                      fontSize: 14,
+                                                      fontSize: 10,
                                                       fontWeight:
-                                                          FontWeight.bold,
+                                                          FontWeight.w600,
                                                     ),
                                                   ),
                                                   Text(
-                                                    '₹ ${stats.total - stats.paid}',
+                                                    'Unpaid - ${stats.unpaidCount}',
                                                     style: TextStyle(
-                                                      fontSize: 14,
+                                                      fontSize: 10,
                                                       fontWeight:
-                                                          FontWeight.bold,
+                                                          FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    'Pending - ${stats.unapprovedCount}',
+                                                    style: TextStyle(
+                                                      fontSize: 10,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+
                                                       color: Colors.red[700],
                                                     ),
                                                   ),
                                                 ],
                                               ),
-                                            ],
-                                          ),
-                                        ],
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   );
@@ -400,6 +368,61 @@ class _AdminHomeScreenState extends State<AdminHomeScreen>
                         )
                         : Center(child: Text('No user Selected')),
               ),
+          ],
+        ),
+      ),
+      drawer: Drawer(
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            DrawerHeader(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: 'Trizone ISD\n',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    TextSpan(
+                      text: appVersion,
+                      style: TextStyle(color: Colors.white, fontSize: 10),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Expanded(
+              child: Container(
+                color: Colors.white,
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: Icon(Icons.file_download_outlined),
+                      title: Text('CSV Report'),
+                      onTap:
+                          () => showDialog(
+                            context: context,
+                            builder: (context) => DownloadCsvDialog(),
+                          ),
+                    ),
+
+                    ListTile(
+                      leading: Icon(Icons.logout_rounded),
+                      title: Text('Logout'),
+                      onTap: signOut,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),

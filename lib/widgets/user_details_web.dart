@@ -20,7 +20,16 @@ class UserDetailsWeb extends StatefulWidget {
   });
   final MyUser user;
   final List<Bill> bills;
-  final ({double paid, double unPaid, double total, int totalQty}) stats;
+  final ({
+    double paid,
+    double unPaid,
+    double total,
+    int totalQty,
+    int unpaidCount,
+    int paidCount,
+    int unapprovedCount,
+  })
+  stats;
   final VoidCallback refresh;
 
   @override
@@ -32,7 +41,16 @@ class _UserDetailsWebState extends State<UserDetailsWeb> {
       CategoryAndProductViewModel();
 
   final UserViewModel _userViewModel = UserViewModel();
-  late ({double paid, double unPaid, double total, int totalQty}) stats;
+  late ({
+    double paid,
+    double unPaid,
+    double total,
+    int totalQty,
+    int unpaidCount,
+    int paidCount,
+    int unapprovedCount,
+  })
+  stats;
   late List<Bill> bills;
   @override
   void initState() {
@@ -193,7 +211,7 @@ class _UserDetailsWebState extends State<UserDetailsWeb> {
                                       value:
                                           stats.total == 0
                                               ? 0
-                                              : value!.paid / value.total,
+                                              : stats.paidCount / bills.length,
                                       strokeCap: StrokeCap.round,
                                       color:
                                           Theme.of(
@@ -203,31 +221,16 @@ class _UserDetailsWebState extends State<UserDetailsWeb> {
                                     ),
                                   ),
 
-                                  Column(
-                                    children: [
-                                      Text(
-                                        'Units',
-                                        style: TextStyle(
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.bold,
-                                          color:
-                                              Theme.of(
-                                                context,
-                                              ).colorScheme.onPrimary,
-                                        ),
-                                      ),
-                                      Text(
-                                        stats.totalQty.toString(),
-                                        style: TextStyle(
-                                          color:
-                                              Theme.of(
-                                                context,
-                                              ).colorScheme.onPrimary,
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ],
+                                  Text(
+                                    '${(stats.paidCount / bills.length).floor()}%',
+                                    style: TextStyle(
+                                      color:
+                                          Theme.of(
+                                            context,
+                                          ).colorScheme.onPrimary,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                 ],
                               ),

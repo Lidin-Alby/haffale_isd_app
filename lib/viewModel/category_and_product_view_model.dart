@@ -42,9 +42,9 @@ class CategoryAndProductViewModel {
             .collection('categories')
             .get();
 
-    return data.docs
-        .map((e) => CategoryAndProducts.fromJson(e.data()))
-        .toList();
+    final lis =
+        data.docs.map((e) => CategoryAndProducts.fromJson(e.data())).toList();
+    return lis;
   }
 
   Future saveCategory(
@@ -108,18 +108,34 @@ class CategoryAndProductViewModel {
     return topSeller;
   }
 
-  ({double paid, double unPaid, double total, int totalQty}) getPaymentStats(
-    List<Bill> bills,
-  ) {
+  ({
+    double paid,
+    double unPaid,
+    double total,
+    int totalQty,
+    int unpaidCount,
+    int paidCount,
+    int unapprovedCount,
+  })
+  
+  getPaymentStats(List<Bill> bills) {
     double paid = 0;
     double unPaid = 0;
     int totalQty = 0;
+    int unpaidCount = 0;
+    int paidCount = 0;
+    int unapprovedCount = 0;
 
     for (Bill bill in bills) {
       totalQty += getTotalQty(bill.soldProducts);
+      if (bill.billStatus == -1) {
+        unapprovedCount++;
+      }
       if (bill.isPaid) {
+        paidCount++;
         paid += getOneBillIncentiveAmt(bill.soldProducts);
       } else {
+        unpaidCount++;
         unPaid += getOneBillIncentiveAmt(bill.soldProducts);
       }
     }
@@ -128,6 +144,66 @@ class CategoryAndProductViewModel {
       unPaid: unPaid,
       total: paid + unPaid,
       totalQty: totalQty,
+      paidCount: paidCount,
+      unpaidCount: unpaidCount,
+      unapprovedCount: unapprovedCount,
+    );
+  }
+
+  ({
+    double paid,
+    double unPaid,
+    double totalAmt,
+    int paidCount,
+    int unPaidCount,
+    int approvedCount,
+    int rejectedCount,
+    int billCount,
+    double saleValue,
+  })
+  getMonthPaymentStats(List<Bill> bills, DateTime date) {
+    int currentYear = date.year;
+    int currentMonth = date.month;
+    double paid = 0;
+    double unPaid = 0;
+    int paidCount = 0;
+    int unPaidCount = 0;
+    int approvedCount = 0;
+    int rejectedCount = 0;
+    int billCount = 0;
+    double saleValue = 0;
+
+    for (Bill bill in bills) {
+      if (bill.soldDate.year == currentYear &&
+          bill.soldDate.month == currentMonth) {
+        billCount++;
+        saleValue += getSaleValue(bill.soldProducts);
+        if (bill.isPaid) {
+          paid += getOneBillIncentiveAmt(bill.soldProducts);
+
+          paidCount++;
+        } else {
+          unPaid += getOneBillIncentiveAmt(bill.soldProducts);
+          unPaidCount++;
+        }
+        if (bill.billStatus == 0) {
+          rejectedCount++;
+        }
+        if (bill.billStatus == 1) {
+          approvedCount++;
+        }
+      }
+    }
+    return (
+      paid: paid,
+      unPaid: unPaid,
+      totalAmt: paid + unPaid,
+      approvedCount: approvedCount,
+      billCount: billCount,
+      paidCount: paidCount,
+      rejectedCount: rejectedCount,
+      unPaidCount: unPaidCount,
+      saleValue: saleValue,
     );
   }
 
@@ -142,5 +218,14 @@ class CategoryAndProductViewModel {
     } catch (e) {
       rethrow;
     }
+  }
+
+  double getSaleValue(List<SoldProduct> soldProducts) {
+    double total = 0;
+    for (SoldProduct product in soldProducts) {
+      total += product.value;
+    }
+
+    return total;
   }
 }
