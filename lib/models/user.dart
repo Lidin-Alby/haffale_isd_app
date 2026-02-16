@@ -14,7 +14,7 @@ class MyUser {
   final String bankName;
   final String accountNo;
   String? incentiveName;
-  final String role;
+  String role;
   final String ifsc;
   final String upi;
   List<Bill>? bills;

@@ -45,6 +45,27 @@ class UserService {
     }
   }
 
+  Future<List<MyUser>> getActiveDeactiveUsers() async {
+    try {
+      var users =
+          await _firestore
+              .collection('users')
+              .where('role', whereIn: ['out', 'user'])
+              .get();
+
+      var myUsers =
+          users.docs.map((user) {
+            var u = MyUser.fromJson(user.data());
+
+            return u;
+          }).toList();
+
+      return myUsers;
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   Future<MyUser> getSingleUser(
     String uid, {
     DateTime? startDate,
@@ -75,6 +96,10 @@ class UserService {
         .collection('users')
         .doc(uid)
         .update(myUser.toJson());
+  }
+
+  Future<void> toggleActiveUser(String uid, bool active) async {
+    await partialUpdateUser(uid, 'role', active ? 'out' : 'user');
   }
 
   Future partialUpdateUser(String uid, String field, dynamic update) async {
@@ -160,7 +185,11 @@ class UserService {
       'Category',
       'Product',
       'Qty',
+      'Incentive',
       'value',
+      'status',
+      'payment'
+          'updated by',
       'Name',
       'Phone',
       'Shop',
@@ -189,6 +218,17 @@ class UserService {
     for (MyUser user in myUsers) {
       for (Bill bill in user.bills ?? []) {
         for (SoldProduct soldProduct in bill.soldProducts) {
+          String status;
+          switch (bill.billStatus) {
+            case 0:
+              status = 'rejected';
+              break;
+            case 1:
+              status = 'approved';
+              break;
+            default:
+              status = 'pending';
+          }
           rows.add([
             DateFormat('dd-MM-yyyy').format(bill.soldDate),
             bill.invoiceId,
@@ -196,7 +236,11 @@ class UserService {
             soldProduct.categoryName,
             soldProduct.productName,
             soldProduct.qty,
+            soldProduct.incentiveAmt,
             soldProduct.value,
+            status,
+            bill.isPaid ? 'paid' : 'unpaid',
+            bill.approvedBy ?? '',
             user.fullName,
             user.phoneNo,
             user.shopName,

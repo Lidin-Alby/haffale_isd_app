@@ -42,7 +42,7 @@ class BillService {
           .collection('users')
           .doc(uid)
           .collection('sales')
-          .doc(bill.invoiceId)
+          .doc(Uri.encodeComponent(bill.invoiceId))
           .set(entry);
     } catch (e) {
       rethrow;
@@ -70,8 +70,11 @@ class BillService {
         );
       }
 
-      QuerySnapshot querySnapshot = await query.get();
-      return querySnapshot.docs.map((e) => Bill.fromJson(e, e.id)).toList();
+      QuerySnapshot querySnapshot = await query.orderBy('soldDate').get();
+      List<Bill> bills =
+          querySnapshot.docs.map((e) => Bill.fromJson(e, e.id)).toList();
+      bills.sort((a, b) => a.uploadDate!.compareTo(b.uploadDate!));
+      return bills;
     } catch (e) {
       rethrow;
     }

@@ -44,5 +44,14 @@ class AllBillBloc extends Bloc<AllBillEvent, AllBillState> {
         state.copyWith(error: e.toString(), deleting: false);
       }
     });
+    on<UpdateNewBill>((event, emit) {
+      emit(
+        state.copyWith(
+          allBills: [...state.allBills, event.bill],
+          deleted: true,
+          deleting: false,
+        ),
+      );
+    });
   }
 }

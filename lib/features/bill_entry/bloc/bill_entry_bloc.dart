@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:isd_application/features/bill_all/bloc/all_bill_bloc.dart';
 import 'package:isd_application/features/dashboard/bloc/user_dashboard_bloc.dart';
 import 'package:isd_application/models/bill.dart';
 import 'package:isd_application/models/category.dart';
@@ -16,8 +17,10 @@ class BillEntryBloc extends Bloc<BillEntryEvent, BillEntryState> {
   final _categoryAndProductService = CategoryAndProductService();
   final _billService = BillService();
   final UserDashboardBloc _userDashboardBloc;
+  final AllBillBloc _allBillBloc;
 
-  BillEntryBloc(this._userDashboardBloc) : super(BillEntryState()) {
+  BillEntryBloc(this._userDashboardBloc, this._allBillBloc)
+    : super(BillEntryState()) {
     on<FetchProductsFromIncentive>((event, emit) async {
       try {
         emit(BillEntryState(loading: true));
@@ -75,9 +78,6 @@ class BillEntryBloc extends Bloc<BillEntryEvent, BillEntryState> {
       );
     });
     on<UploadBillEvent>((event, emit) async {
-      print('object');
-
-      print(state.soldProducts.map((e) => e.toMap()));
       var newState = state;
       bool hasError = false;
       if (event.invoiceId.isEmpty) {
@@ -142,6 +142,8 @@ class BillEntryBloc extends Bloc<BillEntryEvent, BillEntryState> {
           );
 
           await _billService.addNewEntry(bill);
+          _allBillBloc.add(UpdateNewBill(bill));
+
           _userDashboardBloc.add(AddNewBillEvent(bill));
           emit(state.copyWith(uploaded: true, uploading: false, loaded: true));
         } on FirebaseException catch (e) {

@@ -9,3 +9,9 @@ class DeleteBillEvent extends AllBillEvent {
 
   DeleteBillEvent(this.bill);
 }
+
+class UpdateNewBill extends AllBillEvent {
+  final Bill bill;
+
+  UpdateNewBill(this.bill);
+}

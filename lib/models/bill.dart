@@ -31,16 +31,16 @@ class Bill {
     Map json = docsnap.data() as Map<String, dynamic>;
     List soldProducts = json['soldProducts'] ?? [];
     return Bill(
-      invoiceId: invoiceId,
+      invoiceId: Uri.decodeComponent(invoiceId),
       soldDate: (json['soldDate'] as Timestamp).toDate(),
       soldProducts: soldProducts.map((e) => SoldProduct.fromJson(e)).toList(),
       invoiceUrl: json['invoiceUrl'],
       isPaid: json['isPaid'] ?? false,
       uploadDate: (json['uploadDate'] as Timestamp).toDate(),
       fileName: json['fileName'],
-      billStatus: json['billStatus'],
+      billStatus: json['billStatus'] ?? -1,
       remarks: json['remarks'] ?? '',
-      approvedBy: json['approvedBy'],
+      approvedBy: json['approvedBy'] ?? '',
     );
   }
 

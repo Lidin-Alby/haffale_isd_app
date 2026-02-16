@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:isd_application/features/auth/bloc/auth_bloc.dart';
@@ -7,6 +9,7 @@ import 'package:isd_application/features/dashboard/bloc/admin_dashboard_bloc.dar
 import 'package:isd_application/features/dashboard/model/filter.dart';
 import 'package:isd_application/features/dashboard/presentation/widgets/admin_dashboard_user_card.dart';
 import 'package:isd_application/features/dashboard/presentation/widgets/download_csv_dialog.dart';
+import 'package:isd_application/features/deactivates/presentation/deactives.dart';
 import 'package:isd_application/features/details/bloc/user_details_bloc.dart';
 import 'package:isd_application/features/details/presentation/bill_details.dart';
 import 'package:isd_application/features/details/presentation/user_details.dart';
@@ -70,15 +73,23 @@ class _AdminDashboardState extends State<AdminDashboard>
     double width = MediaQuery.of(context).size.width;
     bool isLarge = width > 900;
     bool isVeryLarge = width > 1200;
+    Completer<void>? refreshCompleter;
 
     return Row(
       children: [
         Expanded(
           child: Scaffold(
-            appBar: AppBar(title: Text('Dashboard')),
+            appBar: AppBar(
+              title: Text('Dashboard'),
+              forceMaterialTransparency: true,
+            ),
             body: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: BlocBuilder<AdminDashboardBloc, AdminDashboradState>(
+              child: BlocConsumer<AdminDashboardBloc, AdminDashboradState>(
+                listener: (context, state) {
+                  refreshCompleter?.complete();
+                  refreshCompleter = null;
+                },
                 builder: (context, state) {
                   return Row(
                     children: [
@@ -231,51 +242,87 @@ class _AdminDashboardState extends State<AdminDashboard>
                             if (state is AdminDashboardLoaded)
                               state.myUsers.isEmpty
                                   ? Expanded(
-                                    child: Center(child: Text('No Users')),
-                                  )
-                                  : Expanded(
-                                    child: ListView.builder(
-                                      itemCount: state.myUsers.length,
-                                      itemBuilder: (context, index) {
-                                        MyUser user = state.myUsers[index];
+                                    child: LayoutBuilder(
+                                      builder: (context, constraints) {
+                                        return RefreshIndicator(
+                                          onRefresh: () {
+                                            refreshCompleter =
+                                                Completer<void>();
+                                            context
+                                                .read<AdminDashboardBloc>()
+                                                .add(FetchAllUsersEvent());
+                                            return refreshCompleter!.future;
+                                          },
 
-                                        return Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 4,
-                                          ),
-                                          child: InkWell(
-                                            onTap:
-                                                () =>
-                                                    isLarge
-                                                        ? context
-                                                            .read<
-                                                              AdminDashboardBloc
-                                                            >()
-                                                            .add(
-                                                              OnSelectedUser(
-                                                                user,
-                                                              ),
-                                                            )
-                                                        : Navigator.push(
-                                                          context,
-                                                          MaterialPageRoute(
-                                                            builder:
-                                                                (
-                                                                  context,
-                                                                ) => UserDetails(
-                                                                  uid: user.uid,
-                                                                ),
-                                                          ),
-                                                        ),
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                            child: AdminDashboardUserCard(
-                                              user: user,
+                                          child: SingleChildScrollView(
+                                            physics:
+                                                AlwaysScrollableScrollPhysics(),
+                                            child: ConstrainedBox(
+                                              constraints: BoxConstraints(
+                                                minHeight:
+                                                    constraints.maxHeight,
+                                              ),
+                                              child: Center(
+                                                child: Text('No Users'),
+                                              ),
                                             ),
                                           ),
                                         );
                                       },
+                                    ),
+                                  )
+                                  : Expanded(
+                                    child: RefreshIndicator(
+                                      onRefresh: () {
+                                        refreshCompleter = Completer<void>();
+                                        context.read<AdminDashboardBloc>().add(
+                                          FetchAllUsersEvent(),
+                                        );
+                                        return refreshCompleter!.future;
+                                      },
+                                      child: ListView.builder(
+                                        itemCount: state.myUsers.length,
+                                        itemBuilder: (context, index) {
+                                          MyUser user = state.myUsers[index];
+
+                                          return Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 4,
+                                            ),
+                                            child: InkWell(
+                                              onTap:
+                                                  () =>
+                                                      isLarge
+                                                          ? context
+                                                              .read<
+                                                                AdminDashboardBloc
+                                                              >()
+                                                              .add(
+                                                                OnSelectedUser(
+                                                                  user,
+                                                                ),
+                                                              )
+                                                          : Navigator.push(
+                                                            context,
+                                                            MaterialPageRoute(
+                                                              builder:
+                                                                  (
+                                                                    context,
+                                                                  ) => UserDetails(
+                                                                    uid:
+                                                                        user.uid,
+                                                                  ),
+                                                            ),
+                                                          ),
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                              child: AdminDashboardUserCard(
+                                                user: user,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
                                     ),
                                   ),
                           ],
@@ -361,6 +408,18 @@ class _AdminDashboardState extends State<AdminDashboard>
                                 () => showDialog(
                                   context: context,
                                   builder: (context) => DownloadCsvDialog(),
+                                ),
+                          ),
+
+                          ListTile(
+                            leading: Icon(Icons.groups),
+                            title: Text('Manage Users'),
+                            onTap:
+                                () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => Deactives(),
+                                  ),
                                 ),
                           ),
                           ListTile(
@@ -452,23 +511,6 @@ class _AdminDashboardState extends State<AdminDashboard>
             ),
           ),
         ),
-
-        // if (isLarge)
-
-        // if (context.read<AdminDashboardBloc>().state is AdminDashboardLoaded)
-
-        // if (isLarge)
-        //   Expanded(
-        //     child: Scaffold(
-        //       body: BlocBuilder<UserDetailsBloc, UserDetailsState>(
-        //         builder: (contex, state) {
-        //           return state.selectedBill == null
-        //               ? Center(child: Text('No bill selected'))
-        //               : BillDetails(bi: state.selectedBill!,myUser: ,);
-        //         },
-        //       ),
-        //     ),
-        //   ),
       ],
     );
   }

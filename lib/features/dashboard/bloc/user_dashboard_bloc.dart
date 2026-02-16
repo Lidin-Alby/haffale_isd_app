@@ -32,13 +32,17 @@ class UserDashboardBloc extends Bloc<UserDashboardEvent, UserDashboardState> {
     });
     on<AddNewBillEvent>((event, emit) {
       MyUser myUser = (state as UserDetailsLoaded).myUser;
-      List<Bill> updatedBills = [...myUser.bills ?? [], event.bill];
+      List<Bill> updatedBills = [...myUser.bills ?? []];
+      Bill newBill = event.bill;
+      DateTime now = DateTime.now();
+      if (newBill.soldDate.month == now.month &&
+          newBill.soldDate.year == now.year) {
+        updatedBills.add(newBill);
+      }
       myUser.bills = updatedBills;
+      myUser.allBills = [...myUser.allBills ?? [], newBill];
 
-      myUser.stats = Stats.fromBills([
-        ...myUser.allBills ?? [],
-        event.bill,
-      ], DateTime.now());
+      myUser.stats = Stats.fromBills(myUser.allBills ?? [], DateTime.now());
       emit(UserDetailsLoaded(myUser));
     });
     on<UpdateDeleteBillEvent>((event, emit) {
@@ -46,7 +50,12 @@ class UserDashboardBloc extends Bloc<UserDashboardEvent, UserDashboardState> {
 
       List<Bill> bills = [...myUser.bills ?? []];
       bills.removeWhere((bill) => bill.invoiceId == event.bill.invoiceId);
+      myUser.allBills!.removeWhere(
+        (bill) => bill.invoiceId == event.bill.invoiceId,
+      );
+
       myUser.bills = bills;
+      myUser.stats = Stats.fromBills(myUser.allBills ?? [], DateTime.now());
       emit(UserDetailsLoaded(myUser));
     });
   }

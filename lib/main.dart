@@ -8,6 +8,7 @@ import 'package:isd_application/features/auth/presentation/auth_check.dart';
 import 'package:isd_application/features/category_and_products/bloc/category_and_products_bloc.dart';
 import 'package:isd_application/features/category_and_products/bloc/new_category_bloc.dart';
 import 'package:isd_application/features/dashboard/bloc/admin_dashboard_bloc.dart';
+import 'package:isd_application/features/deactivates/bloc/deactive_bloc.dart';
 import 'package:isd_application/features/details/bloc/user_details_bloc.dart';
 import 'package:isd_application/features/incentive/bloc/incentive_bloc.dart';
 
@@ -50,6 +51,7 @@ class MyApp extends StatelessWidget {
               (context) =>
                   NewCategoryBloc(context.read<CategoryAndProductsBloc>()),
         ),
+        BlocProvider(create: (context) => DeactiveBloc()),
       ],
 
       child: MaterialApp(
