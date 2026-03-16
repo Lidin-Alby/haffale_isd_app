@@ -1,2 +1,2 @@
 String? userRole;
-String appVersion = 'v3.2.1';
+String appVersion = 'v3.3.0';

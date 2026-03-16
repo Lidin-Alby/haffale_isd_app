@@ -2,16 +2,6 @@ part of 'auth_bloc.dart';
 
 sealed class AuthEvent {}
 
-class AuthStatusRequested extends AuthEvent {
-  User? user;
-}
-
-class _AuthUserChange extends AuthEvent {
-  final User? user;
-
-  _AuthUserChange(this.user);
-}
-
 class OnAuthToggleChange extends AuthEvent {
   final bool isLoginPage;
 

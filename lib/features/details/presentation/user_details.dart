@@ -72,37 +72,33 @@ class UserDetails extends StatelessWidget {
                   ),
                   BlocConsumer<IncentiveBloc, IncentiveState>(
                     builder: (context, state) {
-                      if (state is AssignIncentiveState) {
-                        if (state.assigning) {
-                          return SizedBox(
-                            height: 22,
-                            width: 22,
-                            child: CircularProgressIndicator(strokeWidth: 3),
-                          );
-                        }
+                      if (state.assigning) {
+                        return SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(strokeWidth: 3),
+                        );
                       }
                       return SizedBox();
                     },
                     listener: (context, state) {
-                      if (state is AssignIncentiveState) {
-                        if (state.assignError != null) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            mySnackBar(
-                              context,
-                              message: state.assignError.toString(),
-                              isError: true,
-                            ),
-                          );
-                        }
-                        if (state.assignSuccess) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            mySnackBar(
-                              context,
-                              message: 'Saved Successfully',
-                              isError: false,
-                            ),
-                          );
-                        }
+                      if (state.assignError != null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          mySnackBar(
+                            context,
+                            message: state.assignError.toString(),
+                            isError: true,
+                          ),
+                        );
+                      }
+                      if (state.assignSuccess) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          mySnackBar(
+                            context,
+                            message: 'Saved Successfully',
+                            isError: false,
+                          ),
+                        );
                       }
                     },
                   ),

@@ -86,16 +86,21 @@ class BillService {
 
   Future deleteBillEntry(String uid, Bill bill) async {
     try {
-      final storageRef = FirebaseStorage.instance.ref();
-      final fileRef = storageRef.child('invoices/${bill.fileName}');
-      await fileRef.delete();
-
       await _firestore
           .collection('users')
           .doc(uid)
           .collection('sales')
-          .doc(bill.invoiceId)
+          .doc(Uri.encodeComponent(bill.invoiceId))
           .delete();
+      final storageRef = FirebaseStorage.instance.ref();
+      final fileRef = storageRef.child('invoices/${bill.fileName}');
+      try {
+        await fileRef.delete();
+      } on FirebaseException catch (e) {
+        if (e.code == 'object-not-found') {
+          return;
+        }
+      }
     } catch (e) {
       rethrow;
     }
@@ -112,7 +117,7 @@ class BillService {
           .collection('users')
           .doc(uid)
           .collection('sales')
-          .doc(invoiceId)
+          .doc(Uri.encodeComponent(invoiceId))
           .update({field: value});
     } catch (e) {
       rethrow;
@@ -131,7 +136,7 @@ class BillService {
           .collection('users')
           .doc(uid)
           .collection('sales')
-          .doc(docId)
+          .doc(Uri.encodeComponent(docId))
           .update({
             'billStatus': status,
             'approvedBy': mail,

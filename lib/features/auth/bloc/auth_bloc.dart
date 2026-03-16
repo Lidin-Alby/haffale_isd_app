@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:isd_application/models/user.dart';
@@ -9,7 +7,6 @@ part 'auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final AuthService _authService = AuthService();
-  StreamSubscription? _authStatusSubscription;
   AuthBloc() : super(AuthState()) {
     on<OnAuthToggleChange>((event, emit) {
       if (state.isLoginPage != event.isLoginPage) {
@@ -24,27 +21,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         emit(state.copyWith(error: e.message, isLoading: false));
       } catch (e) {
         emit(state.copyWith(error: e.toString(), isLoading: false));
-      }
-    });
-
-    on<AuthStatusRequested>((event, emit) {
-      _authStatusSubscription?.cancel();
-      _authStatusSubscription = _authService.authStatusChange().listen((user) {
-        add(_AuthUserChange(user));
-      });
-    });
-    on<_AuthUserChange>((event, emit) async {
-      final user = event.user;
-      if (user == null) {
-        emit(AuthState());
-      } else {
-        try {
-          String? role = await _authService.fetchUserRole(user.uid);
-
-          emit(AuthState(userRole: role));
-        } catch (e) {
-          emit(AuthState(error: e.toString()));
-        }
       }
     });
 

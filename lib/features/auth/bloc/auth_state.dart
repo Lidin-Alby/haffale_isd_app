@@ -17,6 +17,7 @@ class AuthState {
     this.userRole,
     this.isEmployee = false,
     this.changePasswordError,
+
     this.changePasswordLoading = false,
     this.changePasswordSuccess = false,
   });

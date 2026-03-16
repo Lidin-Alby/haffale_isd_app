@@ -12,6 +12,9 @@ class IncentiveState {
   final bool deleting;
   final bool deleted;
   final String? deleteError;
+  final bool assigning;
+  final bool assignSuccess;
+  final String? assignError;
 
   IncentiveState({
     this.error,
@@ -25,6 +28,9 @@ class IncentiveState {
     this.deleting = false,
     this.deleted = false,
     this.deleteError,
+    this.assigning = false,
+    this.assignSuccess = false,
+    this.assignError,
   });
 
   IncentiveState copyWith({
@@ -39,6 +45,9 @@ class IncentiveState {
     bool? deleting,
     bool? deleted,
     String? deleteError,
+    bool? assigning,
+    bool? assignSuccess,
+    String? assignError,
   }) {
     return IncentiveState(
       incentives: incentives ?? this.incentives,
@@ -52,18 +61,9 @@ class IncentiveState {
       deleteError: deleteError,
       deleted: deleted ?? this.deleted,
       deleting: deleting ?? this.deleting,
+      assigning: this.assigning,
+      assignSuccess: this.assignSuccess,
+      assignError: this.assignError,
     );
   }
-}
-
-class AssignIncentiveState extends IncentiveState {
-  final bool assigning;
-  final bool assignSuccess;
-  final String? assignError;
-  AssignIncentiveState({
-    required super.incentives,
-    this.assigning = false,
-    this.assignSuccess = false,
-    this.assignError,
-  });
 }

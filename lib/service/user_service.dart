@@ -45,6 +45,23 @@ class UserService {
     }
   }
 
+  Future<List<MyUser>> getEveryUsers() async {
+    try {
+      var users = await _firestore.collection('users').get();
+
+      var everyUsers =
+          users.docs.map((user) {
+            var u = MyUser.fromJson(user.data());
+
+            return u;
+          }).toList();
+      print(everyUsers);
+      return everyUsers;
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   Future<List<MyUser>> getActiveDeactiveUsers() async {
     try {
       var users =
@@ -188,8 +205,8 @@ class UserService {
       'Incentive',
       'value',
       'status',
-      'payment'
-          'updated by',
+      'payment',
+      'updated by',
       'Name',
       'Phone',
       'Shop',

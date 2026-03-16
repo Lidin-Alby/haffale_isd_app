@@ -11,6 +11,7 @@ import 'package:isd_application/features/dashboard/bloc/admin_dashboard_bloc.dar
 import 'package:isd_application/features/deactivates/bloc/deactive_bloc.dart';
 import 'package:isd_application/features/details/bloc/user_details_bloc.dart';
 import 'package:isd_application/features/incentive/bloc/incentive_bloc.dart';
+import 'package:isd_application/features/user_manager/presentation/every_users.dart';
 
 import 'package:isd_application/firebase_options.dart';
 import 'package:isd_application/screens/admin_home_screen.dart';
@@ -30,9 +31,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(
-          create: (context) => AuthBloc()..add(AuthStatusRequested()),
-        ),
+        BlocProvider(create: (context) => AuthBloc()),
         BlocProvider(create: (context) => AdminDashboardBloc()),
 
         BlocProvider(

@@ -28,7 +28,6 @@ class IncentiveBloc extends Bloc<IncentiveEvent, IncentiveState> {
 
     on<SelectIncentiveEvent>((event, emit) {
       emit(state.copyWith(selectedIncentive: event.incentiveTitle));
-      print(state.selectedIncentive);
     });
 
     on<NewIncentiveEvent>((event, emit) async {
@@ -80,23 +79,16 @@ class IncentiveBloc extends Bloc<IncentiveEvent, IncentiveState> {
       final incentives = event.incentives;
       try {
         final myUser = event.myUser;
-        emit(AssignIncentiveState(incentives: incentives, assigning: true));
+        emit(state.copyWith(incentives: incentives, assigning: true));
 
         await _incentiveService.assignInentive(myUser.uid, event.incentiveName);
         final updatedUser = myUser.copyWith(incentiveName: event.incentiveName);
         _adminDashboardBloc.add(UpdateUserAndListEvent(updatedUser));
-        emit(AssignIncentiveState(incentives: incentives, assignSuccess: true));
+        emit(state.copyWith(incentives: incentives, assignSuccess: true));
       } on FirebaseException catch (e) {
-        emit(
-          AssignIncentiveState(incentives: incentives, assignError: e.message),
-        );
+        emit(state.copyWith(incentives: incentives, assignError: e.message));
       } catch (e) {
-        emit(
-          AssignIncentiveState(
-            incentives: incentives,
-            assignError: e.toString(),
-          ),
-        );
+        emit(state.copyWith(incentives: incentives, assignError: e.toString()));
       }
     });
   }

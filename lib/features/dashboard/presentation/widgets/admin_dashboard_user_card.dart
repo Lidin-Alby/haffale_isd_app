@@ -21,7 +21,7 @@ class AdminDashboardUserCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          if (state.selectedUser == user) Icon(Icons.check),
+          if (state.selectedUser?.uid == user.uid) Icon(Icons.check),
           Icon(Icons.person_outline_rounded, size: 50),
           SizedBox(width: 8),
           Column(

@@ -65,10 +65,10 @@ class MyUser {
       shopName: json['shopName'] ?? '',
       bankName: json['bankName'] ?? '',
       accountNo: json['accountNo'] ?? '',
-      incentiveName: json['incentiveName'],
+      incentiveName: json['incentiveName'] ?? '',
       ifsc: json['ifsc'] ?? '',
       upi: json['upi'] ?? '',
-      employeeId: json['employeeId'],
+      employeeId: json['employeeId'] ?? '',
       isEmployee: json['isEmployee'] ?? false,
     );
   }
