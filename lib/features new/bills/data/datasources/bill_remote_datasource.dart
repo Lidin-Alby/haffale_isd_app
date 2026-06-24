@@ -1,0 +1,90 @@
+import 'dart:io';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:isd_application/core/errors/exception.dart';
+import 'package:isd_application/features%20new/bills/data/models/bill_model.dart';
+
+abstract class BillRemoteDatasource {
+  Future<List<BillModel>> getBills(String uid);
+  Future<BillModel> getBillDetails(String uid, String invoiceId);
+  Future<void> addBill(
+    String uid,
+    File invoiceFile,
+    BillModel newBill,
+    Function(double progress) onProgress,
+  );
+}
+
+class BillRemoteDatasourceImpl implements BillRemoteDatasource {
+  final FirebaseFirestore firestore;
+  final FirebaseStorage firebaseStorage;
+
+  BillRemoteDatasourceImpl(this.firestore, this.firebaseStorage);
+  @override
+  Future<List<BillModel>> getBills(String uid) async {
+    try {
+      final snapshot =
+          await firestore
+              .collection('users')
+              .doc(uid)
+              .collection('sales')
+              .get();
+
+      final docs = snapshot.docs;
+      final bills = docs.map((doc) => BillModel.fromJson(doc.data())).toList();
+      return bills;
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<BillModel> getBillDetails(String uid, String invoiceId) async {
+    try {
+      final doc =
+          await firestore
+              .collection('users')
+              .doc(uid)
+              .collection('sales')
+              .doc(invoiceId)
+              .get();
+
+      return BillModel.fromJson(doc.data()!);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<void> addBill(
+    String uid,
+    File invoiceFile,
+    BillModel newBill,
+    Function(double progress) onProgress,
+  ) async {
+    try {
+      String file =
+          'invoices/${DateTime.now().millisecondsSinceEpoch}_${newBill.invoiceId}';
+      final storageRef = firebaseStorage.ref().child(file);
+      final uploadTask = storageRef.putFile(invoiceFile);
+      uploadTask.snapshotEvents.listen((event) {
+        if (event.totalBytes > 0) {
+          final progress = event.bytesTransferred / event.totalBytes;
+          onProgress(progress);
+        }
+      });
+      final completeTask = await uploadTask;
+      final url = await completeTask.ref.getDownloadURL();
+      final model = newBill.copyWith(invoiceUrl: url);
+      await firestore
+          .collection('users')
+          .doc(uid)
+          .collection('sales')
+          .doc(newBill.invoiceId)
+          .set(model.toJson());
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+}

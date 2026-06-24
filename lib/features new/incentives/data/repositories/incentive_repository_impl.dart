@@ -1,0 +1,104 @@
+import 'package:isd_application/core/errors/exception.dart';
+import 'package:isd_application/core/errors/failure.dart';
+import 'package:isd_application/core/utils/result.dart';
+import 'package:isd_application/features%20new/incentives/data/models/category_model.dart';
+import 'package:isd_application/features%20new/incentives/data/models/incentive_model.dart';
+import 'package:isd_application/features%20new/incentives/data/models/product_model.dart';
+import 'package:isd_application/features%20new/incentives/domain/entities/category.dart';
+import 'package:isd_application/features%20new/incentives/domain/entities/product.dart';
+import 'package:isd_application/features%20new/incentives/data/datasources/incentive_remote_datasource.dart';
+import 'package:isd_application/features%20new/incentives/domain/entities/incentive.dart';
+import 'package:isd_application/features%20new/incentives/domain/repositories/incentive_repository.dart';
+
+class IncentiveRepositoryImpl implements IncentiveRepository {
+  final IncentiveRemoteDatasource remoteDatasource;
+
+  IncentiveRepositoryImpl({required this.remoteDatasource});
+  @override
+  Future<Result<List<Incentive>>> getIncentives() async {
+    try {
+      final incentives = await remoteDatasource.getIncentives();
+      return Success(incentives);
+    } on ServerException catch (e) {
+      return Error(ServerFailure(message: e.message));
+    } catch (e) {
+      return Error(UnexpectedFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  Future<Result<List<Category>>> getCategories(String incentiveId) async {
+    try {
+      final categories = await remoteDatasource.getCategories(incentiveId);
+      return Success(categories);
+    } on ServerException catch (e) {
+      return Error(ServerFailure(message: e.message));
+    } catch (e) {
+      return Error(UnexpectedFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  Future<Result<List<Product>>> getProducts(
+    String incentiveId,
+    String categoryId,
+  ) async {
+    try {
+      final products = await remoteDatasource.getProducts(
+        incentiveId,
+        categoryId,
+      );
+      return Success(products);
+    } on ServerException catch (e) {
+      return Error(ServerFailure(message: e.message));
+    } catch (e) {
+      return Error(UnexpectedFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  Future<Result<void>> addIncentive(Incentive newIncentive) async {
+    try {
+      final incentiveModel = IncentiveModel.fromEntity(newIncentive);
+      await remoteDatasource.addIncentive(incentiveModel);
+      return Success(null);
+    } on ServerException catch (e) {
+      return Error(ServerFailure(message: e.message));
+    } catch (e) {
+      return Error(UnexpectedFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  Future<Result<void>> addCategory(
+    String incentiveId,
+    Category newCategory,
+  ) async {
+    try {
+      final categoryModel = CategoryModel.fromEntity(newCategory);
+      await remoteDatasource.addCategory(incentiveId, categoryModel);
+      return Success(null);
+    } on ServerException catch (e) {
+      return Error(ServerFailure(message: e.message));
+    } catch (e) {
+      return Error(UnexpectedFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  Future<Result<void>> addProduct(
+    String incentiveId,
+    String categoryId,
+    Product newProduct,
+  ) async {
+    try {
+      final productModel = ProductModel.fromEntity(newProduct);
+      await remoteDatasource.addProduct(incentiveId, categoryId, productModel);
+      return Success(null);
+    } on ServerException catch (e) {
+      return Error(ServerFailure(message: e.message));
+    } catch (e) {
+      return Error(UnexpectedFailure(message: e.toString()));
+    }
+  }
+}

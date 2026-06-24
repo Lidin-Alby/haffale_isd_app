@@ -1,0 +1,148 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:isd_application/core/errors/exception.dart';
+import 'package:isd_application/features%20new/incentives/data/models/category_model.dart';
+import 'package:isd_application/features%20new/incentives/data/models/incentive_model.dart';
+import 'package:isd_application/features%20new/incentives/data/models/product_model.dart';
+
+abstract class IncentiveRemoteDatasource {
+  Future<List<IncentiveModel>> getIncentives();
+  Future<List<CategoryModel>> getCategories(String incentiveId);
+  Future<List<ProductModel>> getProducts(String incentiveId, String categoryId);
+  Future<void> addIncentive(IncentiveModel newIncentive);
+  Future<void> addCategory(String incentiveId, CategoryModel newCategory);
+  Future<void> addProduct(
+    String incentiveId,
+    String categoryId,
+    ProductModel newProduct,
+  );
+}
+
+class IncentiveRemoteDatasourrceImpl implements IncentiveRemoteDatasource {
+  final FirebaseFirestore firestore;
+
+  IncentiveRemoteDatasourrceImpl({required this.firestore});
+
+  Future<List<T>> _fetchCollectionWithSubcollectionCounts<T>({
+    required CollectionReference<Map<String, dynamic>> collectionRef,
+    required String subcollectionName,
+    required T Function(Map data, int counts) fromSnapshotJson,
+  }) async {
+    try {
+      final parentSnapshot = await collectionRef.get();
+      final docs = parentSnapshot.docs;
+      if (docs.isEmpty) return [];
+
+      final countFutures =
+          docs
+              .map(
+                (doc) =>
+                    doc.reference.collection(subcollectionName).count().get(),
+              )
+              .toList();
+      final aggregateCounts = await Future.wait(countFutures);
+      final List<T> models = [];
+      for (int i = 0; i < docs.length; i++) {
+        final data = docs[i].data();
+        final subcollectionCount = aggregateCounts[i].count ?? 0;
+        models.add(fromSnapshotJson(data, subcollectionCount));
+      }
+      return models;
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<List<IncentiveModel>> getIncentives() async {
+    return _fetchCollectionWithSubcollectionCounts(
+      collectionRef: firestore.collection('incentives'),
+      subcollectionName: 'categories',
+      fromSnapshotJson: (data, counts) => IncentiveModel.fromJson(data, counts),
+    );
+  }
+
+  @override
+  Future<List<CategoryModel>> getCategories(String incentiveId) async {
+    return _fetchCollectionWithSubcollectionCounts(
+      collectionRef: firestore
+          .collection('incentives')
+          .doc(incentiveId)
+          .collection('categories'),
+      subcollectionName: 'products',
+      fromSnapshotJson: (data, counts) => CategoryModel.fromJson(data, counts),
+    );
+  }
+
+  @override
+  Future<List<ProductModel>> getProducts(
+    String incentiveId,
+    String categoryId,
+  ) async {
+    try {
+      final productSnapshot =
+          await firestore
+              .collection('incentives')
+              .doc(incentiveId)
+              .collection('categories')
+              .doc(categoryId)
+              .collection('products')
+              .get();
+      final docs = productSnapshot.docs;
+      return docs.map((doc) => ProductModel.fromJson(doc.data())).toList();
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<void> addCategory(
+    String incentiveId,
+    CategoryModel newCategory,
+  ) async {
+    try {
+      final docRef =
+          firestore
+              .collection('incentives')
+              .doc(incentiveId)
+              .collection('categories')
+              .doc();
+      final model = newCategory.copyWith(id: docRef.id);
+      await docRef.set(model.toJson());
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<void> addIncentive(IncentiveModel newIncentive) async {
+    try {
+      final docRef = firestore.collection('incentives').doc();
+      final model = newIncentive.copyWith(id: docRef.id);
+      await docRef.set(model.toJson());
+    } catch (e) {
+      ServerException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<void> addProduct(
+    String incentiveId,
+    String categoryId,
+    ProductModel newProduct,
+  ) async {
+    try {
+      final docRef =
+          firestore
+              .collection('incentives')
+              .doc(incentiveId)
+              .collection('categories')
+              .doc(categoryId)
+              .collection('products')
+              .doc();
+      final model = newProduct.copyWith(id: docRef.id);
+      await docRef.set(model.toJson());
+    } catch (e) {
+      ServerException(message: e.toString());
+    }
+  }
+}

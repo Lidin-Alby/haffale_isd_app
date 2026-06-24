@@ -1,0 +1,15 @@
+import 'dart:io';
+
+import 'package:isd_application/core/utils/result.dart';
+import 'package:isd_application/features%20new/bills/domain/entities/bill.dart';
+
+abstract class BillRepository {
+  Future<Result<List<Bill>>> getBills(String uid);
+  Future<Result<Bill>> getBillDetails(String uid, String invoiceId);
+  Future<Result<void>> addBill(
+    String uid,
+    File invoiceFile,
+    Bill newBill,
+    Function(double progress) onProgress,
+  );
+}

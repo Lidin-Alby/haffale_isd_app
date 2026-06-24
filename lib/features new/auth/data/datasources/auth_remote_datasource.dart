@@ -1,0 +1,91 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:isd_application/core/errors/exception.dart';
+import 'package:isd_application/features%20new/auth/data/models/my_user_model.dart';
+
+abstract class AuthRemoteDatasource {
+  Future<MyUserModel> signUp(MyUserModel newUser, String password);
+  Future<MyUserModel> login(String email, String password);
+  Future<void> signOut();
+  Future<MyUserModel?> getCurrentUserDetails();
+}
+
+class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
+  final FirebaseFirestore firestore;
+  final FirebaseAuth firebaseAuth;
+
+  AuthRemoteDatasourceImpl(this.firestore, this.firebaseAuth);
+  @override
+  Future<MyUserModel> signUp(MyUserModel newUser, String password) async {
+    try {
+      final credential = await firebaseAuth.createUserWithEmailAndPassword(
+        email: newUser.email,
+        password: password,
+      );
+      final userModel = MyUserModel(
+        role: newUser.role,
+        uid: credential.user!.uid,
+        email: newUser.email,
+        fullName: newUser.fullName,
+        phoneNo: newUser.phoneNo,
+        city: newUser.city,
+        district: newUser.district,
+        state: newUser.state,
+        shopName: newUser.shopName,
+        employeeId: newUser.employeeId,
+        bankName: newUser.bankName,
+        accountNo: newUser.accountNo,
+        ifsc: newUser.ifsc,
+        upi: newUser.upi,
+        isEmployee: newUser.isEmployee,
+        incentiveName: newUser.incentiveName,
+      );
+      await firestore
+          .collection('users1')
+          .doc(userModel.uid)
+          .set(userModel.toJson());
+      return userModel;
+    } on FirebaseAuthException catch (e) {
+      throw ServerException(message: e.message);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<MyUserModel> login(String email, String password) async {
+    try {
+      final credential = await firebaseAuth.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      final doc =
+          await firestore.collection('users1').doc(credential.user!.uid).get();
+      return MyUserModel.fromJson(doc.data());
+    } on FirebaseAuthException catch (e) {
+      throw ServerException(message: e.message);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<MyUserModel?> getCurrentUserDetails() async {
+    try {
+      final firebasreUser = firebaseAuth.currentUser;
+      if (firebasreUser == null) return null;
+      final doc =
+          await firestore.collection('users1').doc(firebasreUser.uid).get();
+      return MyUserModel.fromJson(doc.data());
+    } on FirebaseAuthException catch (e) {
+      throw ServerException(message: e.message);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<void> signOut() {
+    return firebaseAuth.signOut();
+  }
+}

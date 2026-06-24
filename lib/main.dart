@@ -2,6 +2,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:isd_application/auth_wrapper.dart';
+import 'package:isd_application/core/constants/my_font.dart';
+import 'package:isd_application/core/di/injection_container.dart';
 
 import 'package:isd_application/features/auth/bloc/auth_bloc.dart';
 import 'package:isd_application/features/auth/presentation/auth_check.dart';
@@ -14,13 +16,16 @@ import 'package:isd_application/features/incentive/bloc/incentive_bloc.dart';
 import 'package:isd_application/features/user_manager/presentation/every_users.dart';
 
 import 'package:isd_application/firebase_options.dart';
+import 'package:isd_application/features%20new/dashboard_admin/presentation/screens/admin_dashboard.dart';
+import 'package:isd_application/features%20new/dashboard_admin/presentation/screens/promoter%20dashboard/promoter_dashboard.dart';
 import 'package:isd_application/screens/admin_home_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await initDependencies();
 
-  runApp(MyApp());
+  runApp(MyRealApp());
 }
 
 class MyApp extends StatelessWidget {
@@ -100,6 +105,43 @@ class MyApp extends StatelessWidget {
         ),
         home: AuthCheck(),
       ),
+    );
+  }
+}
+
+class MyRealApp extends StatelessWidget {
+  const MyRealApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData(
+        appBarTheme: AppBarTheme(
+          titleTextStyle: myFont.copyWith(
+            color: Color(0xff003FB1),
+            fontWeight: FontWeight.w500,
+            fontSize: 20,
+            letterSpacing: .5,
+          ),
+          // TextStyle(fontFamily: GoogleFonts(),
+          //
+          // ),
+          shape: Border(bottom: BorderSide(color: Color(0xffC3C5D7))),
+        ),
+        colorScheme: ColorScheme(
+          brightness: Brightness.light,
+          primary: Color(0xff003FB1),
+          onPrimary: Color(0xffF8F9FA),
+          secondary: Color(0xffC3C5D7),
+          onSecondary: Color(0xff434654),
+          error: Color(0xffBA1A1A),
+          onError: Color(0xffFFDAD6),
+          surface: Color(0xffF8F9FA),
+          onSurface: Color(0xff434654),
+        ),
+        dividerTheme: DividerThemeData(color: Color(0xffC3C5D7), space: 0),
+      ),
+      home: AdminDashboard(),
     );
   }
 }

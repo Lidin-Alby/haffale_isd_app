@@ -1,0 +1,56 @@
+import 'dart:io';
+
+import 'package:isd_application/core/errors/exception.dart';
+import 'package:isd_application/core/errors/failure.dart';
+import 'package:isd_application/core/utils/result.dart';
+import 'package:isd_application/features%20new/bills/data/datasources/bill_remote_datasource.dart';
+import 'package:isd_application/features%20new/bills/data/models/bill_model.dart';
+import 'package:isd_application/features%20new/bills/domain/entities/bill.dart';
+import 'package:isd_application/features%20new/bills/domain/repositories/bill_repository.dart';
+
+class BillRepositoryImpl implements BillRepository {
+  final BillRemoteDatasource remoteDatasource;
+
+  BillRepositoryImpl(this.remoteDatasource);
+  @override
+  Future<Result<List<Bill>>> getBills(String uid) async {
+    try {
+      final bills = await remoteDatasource.getBills(uid);
+      return Success(bills);
+    } on ServerException catch (e) {
+      return Error(ServerFailure(message: e.message));
+    } catch (e) {
+      return Error(UnexpectedFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  Future<Result<Bill>> getBillDetails(String uid, String invoiceId) async {
+    try {
+      final bill = await remoteDatasource.getBillDetails(uid, invoiceId);
+      return Success(bill);
+    } on ServerException catch (e) {
+      return Error(ServerFailure(message: e.message));
+    } catch (e) {
+      return Error(UnexpectedFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  Future<Result<void>> addBill(
+    String uid,
+    File invoiceFile,
+    Bill newBill,
+    Function(double progress) onProgress,
+  ) async {
+    try {
+      final billModel = BillModel.fromEntity(newBill);
+      await remoteDatasource.addBill(uid, invoiceFile, billModel, onProgress);
+      return Success(null);
+    } on ServerException catch (e) {
+      return Error(ServerFailure(message: e.message));
+    } catch (e) {
+      return Error(UnexpectedFailure(message: e.toString()));
+    }
+  }
+}
