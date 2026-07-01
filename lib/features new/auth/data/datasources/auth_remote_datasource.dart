@@ -1,13 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:isd_application/core/errors/exception.dart';
-import 'package:isd_application/features%20new/auth/data/models/my_user_model.dart';
+import 'package:isd_application/shared/models/my_user_model.dart';
 
 abstract class AuthRemoteDatasource {
   Future<MyUserModel> signUp(MyUserModel newUser, String password);
   Future<MyUserModel> login(String email, String password);
   Future<void> signOut();
   Future<MyUserModel?> getCurrentUserDetails();
+  Stream<User?> get watchAuthState;
 }
 
 class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
@@ -41,7 +42,7 @@ class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
         incentiveName: newUser.incentiveName,
       );
       await firestore
-          .collection('users1')
+          .collection('users')
           .doc(userModel.uid)
           .set(userModel.toJson());
       return userModel;
@@ -60,7 +61,7 @@ class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
         password: password,
       );
       final doc =
-          await firestore.collection('users1').doc(credential.user!.uid).get();
+          await firestore.collection('users').doc(credential.user!.uid).get();
       return MyUserModel.fromJson(doc.data());
     } on FirebaseAuthException catch (e) {
       throw ServerException(message: e.message);
@@ -75,7 +76,7 @@ class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
       final firebasreUser = firebaseAuth.currentUser;
       if (firebasreUser == null) return null;
       final doc =
-          await firestore.collection('users1').doc(firebasreUser.uid).get();
+          await firestore.collection('users').doc(firebasreUser.uid).get();
       return MyUserModel.fromJson(doc.data());
     } on FirebaseAuthException catch (e) {
       throw ServerException(message: e.message);
@@ -88,4 +89,7 @@ class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
   Future<void> signOut() {
     return firebaseAuth.signOut();
   }
+
+  @override
+  Stream<User?> get watchAuthState => firebaseAuth.authStateChanges();
 }

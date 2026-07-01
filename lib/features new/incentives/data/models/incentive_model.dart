@@ -12,8 +12,12 @@ class IncentiveModel extends Incentive {
     );
   }
 
+  Incentive toEntity(IncentiveModel incetiveModel) {
+    return Incentive(name: incetiveModel.name, id: incetiveModel.id);
+  }
+
   Map<String, dynamic> toJson() {
-    return {'name': name, 'modified': FieldValue.serverTimestamp()};
+    return {'id': id, 'name': name, 'modified': FieldValue.serverTimestamp()};
   }
 
   factory IncentiveModel.fromEntity(Incentive incentive) {

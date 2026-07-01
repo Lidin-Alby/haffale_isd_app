@@ -1,0 +1,99 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:isd_application/core/constants/my_font.dart';
+import 'package:isd_application/core/di/injection_container.dart';
+import 'package:isd_application/features%20new/user_management/presentation/bloc/user_management_bloc.dart';
+import 'package:isd_application/shared/entities/my_user.dart';
+import 'package:isd_application/shared/widgets/my_container.dart';
+import 'package:isd_application/shared/widgets/my_text_field.dart';
+
+class AllUsersScreen extends StatefulWidget {
+  const AllUsersScreen({super.key});
+
+  @override
+  State<AllUsersScreen> createState() => _AllUsersScreenState();
+}
+
+class _AllUsersScreenState extends State<AllUsersScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('All Users')),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: BlocProvider(
+          create:
+              (context) => sl<UserManagementBloc>()..add(FetchAllUsersEvent()),
+          child: BlocBuilder<UserManagementBloc, UserManagementState>(
+            builder: (context, state) {
+              switch (state) {
+                case UserManagementInitial():
+                  return Center(child: CircularProgressIndicator());
+
+                case UserManagementLoading():
+                  return Center(child: CircularProgressIndicator());
+                case UserManagementSuccess(:var myUsers):
+                  return Column(
+                    children: [
+                      MyTextField(
+                        controller: _searchController,
+                        placeholder: 'Search',
+                      ),
+                      SizedBox(height: 24),
+                      Expanded(
+                        child: ListView.builder(
+                          itemCount: myUsers.length,
+                          itemBuilder: (context, index) {
+                            MyUser myUser = myUsers[index];
+                            return MyContainer(
+                              child: Row(
+                                children: [
+                                  Column(
+                                    spacing: 6,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        myUser.fullName,
+                                        style: myFont.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 16,
+                                        ),
+                                      ),
+                                      Text(myUser.email),
+                                    ],
+                                  ),
+                                  Spacer(),
+                                  DropdownButton(
+                                    value: myUser.role,
+                                    items:
+                                        Role.values
+                                            .map(
+                                              (e) => DropdownMenuItem(
+                                                value: e,
+                                                child: Text(e.name),
+                                              ),
+                                            )
+                                            .toList(),
+                                    onChanged: (value) {},
+                                  ),
+                                  // Checkbox(value: true, onChanged: (value) {}),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  );
+                case UserManagementError(:var error):
+                  return Center(child: Text(error));
+              }
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}

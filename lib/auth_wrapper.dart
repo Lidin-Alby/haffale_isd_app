@@ -53,11 +53,11 @@ class AuthWrapper extends StatelessWidget {
           }
 
           if (latestVersion.compareTo(currentVersion) > 0) {
-            showDialog(
-              context: context,
-              builder:
-                  (context) => UpdateDownloadDialog(releaseData: releaseData),
-            );
+            // showDialog(
+            //   context: context,
+            //   builder:
+            //       (context) => UpdateDownloadDialog(releaseData: releaseData),
+            // );
           } else {
             print('You are on the latest version.');
           }

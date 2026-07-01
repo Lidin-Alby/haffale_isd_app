@@ -4,5 +4,6 @@ class DashboardStatsModel extends DashboardStats {
   DashboardStatsModel({
     required super.totalPromoters,
     required super.totalManagers,
+    required super.allUsersCount,
   });
 }

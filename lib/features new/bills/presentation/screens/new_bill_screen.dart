@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:isd_application/core/constants/my_font.dart';
 import 'package:isd_application/features%20new/dashboard_admin/presentation/widgets/dashed_widget.dart';
-import 'package:isd_application/features%20new/dashboard_admin/presentation/widgets/my_container.dart';
+import 'package:isd_application/shared/widgets/my_container.dart';
 import 'package:isd_application/features%20new/dashboard_admin/presentation/widgets/my_dropdown_field.dart';
-import 'package:isd_application/features%20new/dashboard_admin/presentation/widgets/my_text_field.dart';
+import 'package:isd_application/shared/widgets/my_text_field.dart';
 
 class NewBillScreen extends StatelessWidget {
   const NewBillScreen({super.key});

@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:isd_application/core/constants/app_info.dart';
 import 'package:isd_application/core/constants/my_font.dart';
 import 'package:isd_application/core/di/injection_container.dart';
+import 'package:isd_application/features%20new/auth/presentation/bloc/auth_bloc.dart';
 import 'package:isd_application/features%20new/dashboard_admin/presentation/bloc/dashboard_admin_bloc.dart';
 import 'package:isd_application/features%20new/dashboard_admin/presentation/screens/widgets/dashboard_card.dart';
-import 'package:isd_application/features%20new/incentives/presentation/incentives_screen.dart';
-import 'package:isd_application/features%20new/incentive_assignment/presentation/screens/promoters_management.dart';
-import 'package:isd_application/features%20new/dashboard_admin/presentation/screens/team%20assignment/team_managers.dart';
+import 'package:isd_application/features%20new/incentives/presentation/screens/incentives_screen.dart';
+import 'package:isd_application/features%20new/incentive_assignment/presentation/screens/assign_incentive_screen.dart';
+import 'package:isd_application/features%20new/team_management/presentation/screens/team_list_screen.dart';
+import 'package:isd_application/features%20new/user_management/presentation/screens/all_users_screen.dart';
 
 class AdminDashboard extends StatelessWidget {
   const AdminDashboard({super.key});
@@ -14,7 +17,64 @@ class AdminDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Dashboard')),
+      drawer: Drawer(
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            DrawerHeader(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: 'Trizone ISD\n',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    TextSpan(
+                      text: appVersion,
+                      style: TextStyle(color: Colors.white, fontSize: 10),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Expanded(
+              child: Container(
+                color: Colors.white,
+                child: Column(
+                  children: [
+                    // ListTile(
+                    //   leading: Icon(Icons.file_download_outlined),
+                    //   title: Text('CSV Report'),
+                    //   onTap:
+                    //       () => showDialog(
+                    //         context: context,
+                    //         builder: (context) => DownloadCsvDialog(),
+                    //       ),
+                    // ),
+                    ListTile(
+                      leading: Icon(Icons.logout_rounded),
+                      title: Text('Logout'),
+                      onTap: () => context.read<AuthBloc>().add(Logout()),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      appBar: AppBar(
+        title: Text('Dashboard'),
+        // leading: IconButton(onPressed: () =, icon: Icon(Icons.menu)),
+      ),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -32,6 +92,27 @@ class AdminDashboard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 24,
                     children: [
+                      DashboardCard(
+                        onTap:
+                            () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => AllUsersScreen(),
+                              ),
+                            ),
+                        head: Text(
+                          'All Users',
+                          style: myFont.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                        tail: Text(
+                          dashboardStats.totalPromoters.toString(),
+                          style: myFont.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: Theme.of(context).colorScheme.primary,
+                            fontSize: 32,
+                          ),
+                        ),
+                      ),
                       DashboardCard(
                         onTap: () {},
                         head: Text(
@@ -108,7 +189,7 @@ class AdminDashboard extends StatelessWidget {
                             () => Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => TeamManagers(),
+                                builder: (context) => TeamListScreen(),
                               ),
                             ),
                         head: Container(
@@ -142,7 +223,7 @@ class AdminDashboard extends StatelessWidget {
                             () => Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => PromotersManagement(),
+                                builder: (context) => AssignIncentiveScreen(),
                               ),
                             ),
                         head: Container(

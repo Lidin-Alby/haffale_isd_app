@@ -10,10 +10,18 @@ abstract class IncentiveRepository {
     String incentiveId,
     String categoryId,
   );
-  Future<Result<void>> addIncentive(Incentive newIncentive);
-  Future<Result<void>> addCategory(String incentiveId, Category newCategory);
+  Future<Result<Incentive>> addIncentive(Incentive newIncentive);
+  Future<Result<Category>> addCategory(
+    String incentiveId,
+    Category newCategory,
+  );
 
-  Future<Result<void>> addProduct(
+  Future<Result<Product>> addProduct(
+    String incentiveId,
+    String categoryId,
+    Product newProduct,
+  );
+  Future<Result<Product>> editProduct(
     String incentiveId,
     String categoryId,
     Product newProduct,

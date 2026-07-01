@@ -13,6 +13,7 @@ class Bill {
   final String? remarks;
   final String? approvedBy;
   final double totalBillIncentive;
+  final double totalSaleValue;
   final bool forSpot;
   final String? spotName;
 
@@ -30,5 +31,6 @@ class Bill {
     this.totalBillIncentive = 0,
     this.forSpot = false,
     this.spotName,
+    this.totalSaleValue = 0,
   });
 }

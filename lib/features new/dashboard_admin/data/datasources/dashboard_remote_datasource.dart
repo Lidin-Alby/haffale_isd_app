@@ -15,19 +15,21 @@ class DashboardRemoteDatasourceImpl implements DashboardRemoteDatasource {
     try {
       final results = await Future.wait([
         firestore
-            .collection('user')
+            .collection('users')
             .where('role', isEqualTo: 'promoter')
             .count()
             .get(),
         firestore
-            .collection('user')
+            .collection('users')
             .where('role', isEqualTo: 'manager')
             .count()
             .get(),
+        firestore.collection('users').count().get(),
       ]);
       return DashboardStatsModel(
         totalPromoters: results[0].count ?? 0,
         totalManagers: results[1].count ?? 0,
+        allUsersCount: results[2].count ?? 0,
       );
     } catch (e) {
       throw ServerException(message: e.toString());

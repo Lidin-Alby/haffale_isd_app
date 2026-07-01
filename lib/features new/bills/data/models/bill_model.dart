@@ -16,11 +16,12 @@ class BillModel extends Bill {
     super.uploadDate,
     super.approvedBy,
     super.totalBillIncentive,
+    super.totalSaleValue,
     required super.forSpot,
     required super.spotName,
   });
 
-  factory BillModel.fromJson(Map<String, dynamic> json) {
+  factory BillModel.fromJson(json) {
     List soldProducts = json['soldProducts'] ?? [];
     return BillModel(
       invoiceId: Uri.decodeComponent(json['invoiceId'] ?? ''),
@@ -36,16 +37,23 @@ class BillModel extends Bill {
       approvedBy: json['approvedBy'],
       forSpot: json['forSpot'],
       spotName: json['spotName'],
+      totalBillIncentive: json['totalBillIncentive'],
+      totalSaleValue: json['totalSaleValue'],
     );
   }
 
   Map<String, dynamic> toJson() {
+    double incentive = 0;
+    double value = 0;
+    final products = [];
+    for (var i in soldProducts) {
+      incentive += i.incentiveAmt;
+      value += i.value;
+      products.add(SoldProductModel.fromEntity(i).toJson());
+    }
     return {
       'invoiceId': Uri.encodeComponent(invoiceId),
-      'soldProducts':
-          soldProducts
-              .map((e) => SoldProductModel.fromEntity(e).toJson())
-              .toList(),
+      'soldProducts': products,
       'soldDate': soldDate,
       'invoiceUrl': invoiceUrl,
       'fileName': fileName,
@@ -55,6 +63,8 @@ class BillModel extends Bill {
       'remarks': remarks,
       'spotName': spotName,
       'forSpot': forSpot,
+      'totalBillIncentive': incentive,
+      'totalSaleValue': value,
     };
   }
 
@@ -73,6 +83,26 @@ class BillModel extends Bill {
       uploadDate: bill.uploadDate,
       forSpot: bill.forSpot,
       spotName: bill.spotName,
+      totalSaleValue: bill.totalSaleValue,
+    );
+  }
+
+  Bill toEntity(BillModel bill) {
+    return Bill(
+      invoiceId: invoiceId,
+      soldProducts: soldProducts,
+      soldDate: soldDate,
+      approvedBy: bill.approvedBy,
+      billStatus: bill.billStatus,
+      fileName: bill.fileName,
+      forSpot: bill.forSpot,
+      invoiceUrl: bill.invoiceUrl,
+      isPaid: bill.isPaid,
+      remarks: bill.remarks,
+      spotName: bill.spotName,
+      totalBillIncentive: bill.totalBillIncentive,
+      totalSaleValue: bill.totalSaleValue,
+      uploadDate: bill.uploadDate,
     );
   }
 
@@ -90,6 +120,7 @@ class BillModel extends Bill {
     double? totalBillIncentive,
     bool? forSpot,
     String? spotName,
+    double? totalSaleValue,
   }) {
     return BillModel(
       invoiceId: invoiceId ?? this.invoiceId,
@@ -105,6 +136,7 @@ class BillModel extends Bill {
       uploadDate: uploadDate ?? this.uploadDate,
       forSpot: forSpot ?? this.forSpot,
       spotName: spotName ?? this.spotName,
+      totalSaleValue: totalSaleValue ?? this.totalSaleValue,
     );
   }
 }

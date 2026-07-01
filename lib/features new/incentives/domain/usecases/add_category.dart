@@ -7,7 +7,7 @@ class AddCategory {
 
   AddCategory(this.repository);
 
-  Future<Result<void>> call(String incentiveId, Category newCategory) {
+  Future<Result<Category>> call(String incentiveId, Category newCategory) {
     return repository.addCategory(incentiveId, newCategory);
   }
 }

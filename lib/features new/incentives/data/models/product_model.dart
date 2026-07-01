@@ -26,6 +26,7 @@ class ProductModel extends Product {
       'comboAmt': comboAmt,
       'agingAmt': agingAmt,
       'modified': FieldValue.serverTimestamp(),
+      'id': id,
     };
   }
 
@@ -39,6 +40,7 @@ class ProductModel extends Product {
     );
   }
 
+  @override
   ProductModel copyWith({
     String? id,
     String? name,

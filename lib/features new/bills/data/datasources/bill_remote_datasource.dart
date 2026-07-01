@@ -8,7 +8,7 @@ import 'package:isd_application/features%20new/bills/data/models/bill_model.dart
 abstract class BillRemoteDatasource {
   Future<List<BillModel>> getBills(String uid);
   Future<BillModel> getBillDetails(String uid, String invoiceId);
-  Future<void> addBill(
+  Future<BillModel> addBill(
     String uid,
     File invoiceFile,
     BillModel newBill,
@@ -57,7 +57,7 @@ class BillRemoteDatasourceImpl implements BillRemoteDatasource {
   }
 
   @override
-  Future<void> addBill(
+  Future<BillModel> addBill(
     String uid,
     File invoiceFile,
     BillModel newBill,
@@ -83,6 +83,7 @@ class BillRemoteDatasourceImpl implements BillRemoteDatasource {
           .collection('sales')
           .doc(newBill.invoiceId)
           .set(model.toJson());
+      return model;
     } catch (e) {
       throw ServerException(message: e.toString());
     }

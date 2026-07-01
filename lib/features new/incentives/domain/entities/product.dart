@@ -12,4 +12,19 @@ class Product {
     required this.agingAmt,
     required this.id,
   });
+  Product copyWith({
+    String? id,
+    String? name,
+    double? defaultAmt,
+    double? comboAmt,
+    double? agingAmt,
+  }) {
+    return Product(
+      name: name ?? this.name,
+      defaultAmt: defaultAmt ?? this.defaultAmt,
+      comboAmt: comboAmt ?? this.comboAmt,
+      agingAmt: agingAmt ?? this.agingAmt,
+      id: id ?? this.id,
+    );
+  }
 }

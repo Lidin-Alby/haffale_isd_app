@@ -1,0 +1,74 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:isd_application/features%20new/auth/presentation/cubits/login_cubit.dart';
+import 'package:isd_application/shared/widgets/my_container.dart';
+import 'package:isd_application/shared/widgets/my_text_field.dart';
+
+class LoginContainer extends StatefulWidget {
+  const LoginContainer({super.key});
+
+  @override
+  State<LoginContainer> createState() => _LoginContainerState();
+}
+
+class _LoginContainerState extends State<LoginContainer> {
+  TextEditingController emailController = TextEditingController();
+  TextEditingController passwordController = TextEditingController();
+  @override
+  Widget build(BuildContext context) {
+    return MyContainer(
+      padding: 32,
+      child: Column(
+        // spacing: 16,
+        children: [
+          MyTextField(
+            controller: emailController,
+            placeholder: '',
+            label: 'Email',
+          ),
+          SizedBox(height: 16),
+          MyTextField(
+            controller: passwordController,
+            placeholder: '',
+            label: 'Password',
+          ),
+
+          Align(
+            alignment: AlignmentGeometry.bottomLeft,
+            child: TextButton(
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                foregroundColor: Color(0xff434654),
+              ),
+              onPressed: () {},
+              child: Text('Forgot Password?'),
+            ),
+          ),
+          SizedBox(),
+          SizedBox(height: 16),
+
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              iconAlignment: IconAlignment.end,
+              style: FilledButton.styleFrom(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              ),
+              onPressed:
+                  () => context.read<LoginCubit>().onLoginSubmit(
+                    emailController.text.trim(),
+                    passwordController.text.trim(),
+                  ),
+              icon: Icon(Icons.arrow_forward),
+              label: Text('Login'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

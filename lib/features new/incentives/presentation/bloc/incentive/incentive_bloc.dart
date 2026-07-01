@@ -10,6 +10,8 @@ class IncentiveBloc extends Bloc<IncentiveEvent, IncentiveState> {
   final GetIncentives getincentive;
   IncentiveBloc(this.getincentive) : super(IncentiveInitial()) {
     on<FetchIncentivesEvent>(_onFetchIncentivesEvent);
+    on<AppendIncentive>(_onAppendIncentive);
+    on<UpdateCategoryCount>(_onUpdateCategoryCount);
   }
   Future<void> _onFetchIncentivesEvent(
     FetchIncentivesEvent event,
@@ -24,5 +26,29 @@ class IncentiveBloc extends Bloc<IncentiveEvent, IncentiveState> {
       case Error<List<Incentive>>(:final failure):
         emit(IncentiveError(error: failure.message));
     }
+  }
+
+  void _onAppendIncentive(AppendIncentive event, Emitter<IncentiveState> emit) {
+    final current = state;
+    if (current is IncentiveLoaded) {
+      emit(IncentiveLoaded([...current.incentives, event.incentive]));
+    }
+  }
+
+  void _onUpdateCategoryCount(
+    UpdateCategoryCount event,
+    Emitter<IncentiveState> emit,
+  ) {
+    final current = state;
+    if (current is! IncentiveLoaded) return;
+    final updated =
+        current.incentives.map((e) {
+          if (e.id == event.incentiveId) {
+            return e.copWith(categoryCount: e.categoryCount + 1);
+          }
+          return e;
+        }).toList();
+
+    emit(IncentiveLoaded([...updated]));
   }
 }

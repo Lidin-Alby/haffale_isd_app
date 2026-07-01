@@ -7,3 +7,16 @@ class FetchCategoryEvent extends CategoryEvent {
 
   FetchCategoryEvent({required this.incentiveId});
 }
+
+class AppendCategoryEvent extends CategoryEvent {
+  final String incentiveId;
+  final Category category;
+
+  AppendCategoryEvent({required this.category, required this.incentiveId});
+}
+
+class UpdateProductCountEvent extends CategoryEvent {
+  final String categoryId;
+
+  UpdateProductCountEvent(this.categoryId);
+}

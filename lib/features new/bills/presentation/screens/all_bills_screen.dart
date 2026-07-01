@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:isd_application/features%20new/bills/presentation/enums/bill_filter.dart';
-import 'package:isd_application/features%20new/dashboard_admin/presentation/widgets/my_text_field.dart';
+import 'package:isd_application/shared/widgets/my_text_field.dart';
 
 class AllBillsScreen extends StatelessWidget {
   const AllBillsScreen({super.key});

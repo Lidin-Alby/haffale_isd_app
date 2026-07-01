@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:isd_application/core/constants/my_font.dart';
-import 'package:isd_application/features%20new/dashboard_admin/presentation/widgets/my_text_field.dart';
-import 'package:isd_application/features%20new/dashboard_admin/presentation/widgets/promoter_with_checkbox.dart';
+import 'package:isd_application/shared/widgets/my_text_field.dart';
+import 'package:isd_application/features%20new/incentive_assignment/presentation/screens/widgets/promoter_with_checkbox.dart';
 
 class Promoters extends StatelessWidget {
   const Promoters({super.key});
@@ -53,7 +53,8 @@ class Promoters extends StatelessWidget {
                       placeholder: 'Search promoters',
                       icon: Icon(Icons.search),
                     ),
-                    for (int i = 0; i < 10; i++) PromoterWithCheckbox(),
+                    // for (int i = 0; i < 10; i++)
+                    //  PromoterWithCheckbox(),
                   ],
                 ),
                 // SizedBox(height: 100),

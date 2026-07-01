@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:isd_application/auth_wrapper.dart';
 import 'package:isd_application/core/constants/my_font.dart';
 import 'package:isd_application/core/di/injection_container.dart';
+import 'package:isd_application/features%20new/auth/presentation/screens/auth_gate.dart';
+import 'package:isd_application/features%20new/auth/presentation/screens/auth_screen.dart';
 
 import 'package:isd_application/features/auth/bloc/auth_bloc.dart';
 import 'package:isd_application/features/auth/presentation/auth_check.dart';
@@ -17,7 +19,7 @@ import 'package:isd_application/features/user_manager/presentation/every_users.d
 
 import 'package:isd_application/firebase_options.dart';
 import 'package:isd_application/features%20new/dashboard_admin/presentation/screens/admin_dashboard.dart';
-import 'package:isd_application/features%20new/dashboard_admin/presentation/screens/promoter%20dashboard/promoter_dashboard.dart';
+import 'package:isd_application/features%20new/dashboard_promoter/presentation/screens/promoter_dashboard_screen.dart';
 import 'package:isd_application/screens/admin_home_screen.dart';
 
 void main() async {

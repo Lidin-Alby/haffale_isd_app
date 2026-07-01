@@ -8,12 +8,20 @@ abstract class IncentiveRemoteDatasource {
   Future<List<IncentiveModel>> getIncentives();
   Future<List<CategoryModel>> getCategories(String incentiveId);
   Future<List<ProductModel>> getProducts(String incentiveId, String categoryId);
-  Future<void> addIncentive(IncentiveModel newIncentive);
-  Future<void> addCategory(String incentiveId, CategoryModel newCategory);
-  Future<void> addProduct(
+  Future<IncentiveModel> addIncentive(IncentiveModel newIncentive);
+  Future<CategoryModel> addCategory(
+    String incentiveId,
+    CategoryModel newCategory,
+  );
+  Future<ProductModel> addProduct(
     String incentiveId,
     String categoryId,
     ProductModel newProduct,
+  );
+  Future<ProductModel> editProduct(
+    String incentiveId,
+    String categoryId,
+    ProductModel product,
   );
 }
 
@@ -95,7 +103,7 @@ class IncentiveRemoteDatasourrceImpl implements IncentiveRemoteDatasource {
   }
 
   @override
-  Future<void> addCategory(
+  Future<CategoryModel> addCategory(
     String incentiveId,
     CategoryModel newCategory,
   ) async {
@@ -108,24 +116,26 @@ class IncentiveRemoteDatasourrceImpl implements IncentiveRemoteDatasource {
               .doc();
       final model = newCategory.copyWith(id: docRef.id);
       await docRef.set(model.toJson());
+      return model;
     } catch (e) {
       throw ServerException(message: e.toString());
     }
   }
 
   @override
-  Future<void> addIncentive(IncentiveModel newIncentive) async {
+  Future<IncentiveModel> addIncentive(IncentiveModel newIncentive) async {
     try {
       final docRef = firestore.collection('incentives').doc();
       final model = newIncentive.copyWith(id: docRef.id);
       await docRef.set(model.toJson());
+      return model;
     } catch (e) {
-      ServerException(message: e.toString());
+      throw ServerException(message: e.toString());
     }
   }
 
   @override
-  Future<void> addProduct(
+  Future<ProductModel> addProduct(
     String incentiveId,
     String categoryId,
     ProductModel newProduct,
@@ -141,8 +151,30 @@ class IncentiveRemoteDatasourrceImpl implements IncentiveRemoteDatasource {
               .doc();
       final model = newProduct.copyWith(id: docRef.id);
       await docRef.set(model.toJson());
+      return model;
     } catch (e) {
-      ServerException(message: e.toString());
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<ProductModel> editProduct(
+    String incentiveId,
+    String categoryId,
+    ProductModel product,
+  ) async {
+    try {
+      final docRef = firestore
+          .collection('incentives')
+          .doc(incentiveId)
+          .collection('categories')
+          .doc(categoryId)
+          .collection('products')
+          .doc(product.id);
+      await docRef.set(product.toJson());
+      return product;
+    } catch (e) {
+      throw ServerException(message: e.toString());
     }
   }
 }

@@ -8,7 +8,7 @@ class AddBill {
   final BillRepository repository;
 
   AddBill(this.repository);
-  Future<Result<void>> call(
+  Future<Result<Bill>> call(
     String uid,
     File invoiceFile,
     Bill newBill,

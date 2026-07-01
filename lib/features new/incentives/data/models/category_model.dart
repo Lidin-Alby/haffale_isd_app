@@ -13,14 +13,23 @@ class CategoryModel extends Category {
   }
 
   Map<String, dynamic> toJson() {
-    return {'name': name, 'modified': FieldValue.serverTimestamp()};
+    return {'id': id, 'name': name, 'modified': FieldValue.serverTimestamp()};
   }
 
   factory CategoryModel.fromEntity(Category category) {
-    return CategoryModel(name: category.name, id: category.id);
+    return CategoryModel(
+      name: category.name,
+      id: category.id,
+      productCount: category.productCount,
+    );
   }
 
-  CategoryModel copyWith({String? name, String? id}) {
-    return CategoryModel(name: name ?? this.name, id: id ?? this.id);
+  @override
+  CategoryModel copyWith({String? name, String? id, int? productCount}) {
+    return CategoryModel(
+      name: name ?? this.name,
+      id: id ?? this.id,
+      productCount: productCount ?? this.productCount,
+    );
   }
 }

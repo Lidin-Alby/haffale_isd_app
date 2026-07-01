@@ -37,7 +37,7 @@ class BillRepositoryImpl implements BillRepository {
   }
 
   @override
-  Future<Result<void>> addBill(
+  Future<Result<Bill>> addBill(
     String uid,
     File invoiceFile,
     Bill newBill,
@@ -45,8 +45,13 @@ class BillRepositoryImpl implements BillRepository {
   ) async {
     try {
       final billModel = BillModel.fromEntity(newBill);
-      await remoteDatasource.addBill(uid, invoiceFile, billModel, onProgress);
-      return Success(null);
+      final updatedModel = await remoteDatasource.addBill(
+        uid,
+        invoiceFile,
+        billModel,
+        onProgress,
+      );
+      return Success(updatedModel);
     } on ServerException catch (e) {
       return Error(ServerFailure(message: e.message));
     } catch (e) {

@@ -12,8 +12,8 @@ class ProductLoaded extends ProductState {
   ProductLoaded(this.products);
 }
 
-class ProductError extends ProductState {
-  final String error;
+class ProductLoadError extends ProductState {
+  final String? error;
 
-  ProductError(this.error);
+  ProductLoadError(this.error);
 }

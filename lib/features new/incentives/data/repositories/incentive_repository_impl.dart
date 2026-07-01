@@ -57,11 +57,11 @@ class IncentiveRepositoryImpl implements IncentiveRepository {
   }
 
   @override
-  Future<Result<void>> addIncentive(Incentive newIncentive) async {
+  Future<Result<Incentive>> addIncentive(Incentive newIncentive) async {
     try {
       final incentiveModel = IncentiveModel.fromEntity(newIncentive);
-      await remoteDatasource.addIncentive(incentiveModel);
-      return Success(null);
+      final newModel = await remoteDatasource.addIncentive(incentiveModel);
+      return Success(newModel);
     } on ServerException catch (e) {
       return Error(ServerFailure(message: e.message));
     } catch (e) {
@@ -70,14 +70,17 @@ class IncentiveRepositoryImpl implements IncentiveRepository {
   }
 
   @override
-  Future<Result<void>> addCategory(
+  Future<Result<Category>> addCategory(
     String incentiveId,
     Category newCategory,
   ) async {
     try {
       final categoryModel = CategoryModel.fromEntity(newCategory);
-      await remoteDatasource.addCategory(incentiveId, categoryModel);
-      return Success(null);
+      final newModel = await remoteDatasource.addCategory(
+        incentiveId,
+        categoryModel,
+      );
+      return Success(newModel);
     } on ServerException catch (e) {
       return Error(ServerFailure(message: e.message));
     } catch (e) {
@@ -86,15 +89,40 @@ class IncentiveRepositoryImpl implements IncentiveRepository {
   }
 
   @override
-  Future<Result<void>> addProduct(
+  Future<Result<Product>> addProduct(
     String incentiveId,
     String categoryId,
     Product newProduct,
   ) async {
     try {
       final productModel = ProductModel.fromEntity(newProduct);
-      await remoteDatasource.addProduct(incentiveId, categoryId, productModel);
-      return Success(null);
+      final newModel = await remoteDatasource.addProduct(
+        incentiveId,
+        categoryId,
+        productModel,
+      );
+      return Success(newModel);
+    } on ServerException catch (e) {
+      return Error(ServerFailure(message: e.message));
+    } catch (e) {
+      return Error(UnexpectedFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  Future<Result<Product>> editProduct(
+    String incentiveId,
+    String categoryId,
+    Product product,
+  ) async {
+    try {
+      final productModel = ProductModel.fromEntity(product);
+      final newModel = await remoteDatasource.editProduct(
+        incentiveId,
+        categoryId,
+        productModel,
+      );
+      return Success(newModel);
     } on ServerException catch (e) {
       return Error(ServerFailure(message: e.message));
     } catch (e) {

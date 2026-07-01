@@ -5,7 +5,7 @@ class AssignIncentive {
   final AssignIncentiveRepository repository;
 
   AssignIncentive(this.repository);
-  Future<Result<String>> call(String uid, String incentiveName) {
-    return repository.assignIncentive(uid, incentiveName);
+  Future<Result<String>> call(List<String> uids, String incentiveName) {
+    return repository.assignIncentive(uids, incentiveName);
   }
 }
