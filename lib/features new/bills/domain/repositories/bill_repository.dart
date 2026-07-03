@@ -12,4 +12,5 @@ abstract class BillRepository {
     Bill newBill,
     Function(double progress) onProgress,
   );
+  Future<Result<void>> deleteBill(String uid, String invoiceId);
 }

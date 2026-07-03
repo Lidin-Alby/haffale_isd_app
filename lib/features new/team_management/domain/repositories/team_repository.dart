@@ -3,5 +3,7 @@ import 'package:isd_application/features%20new/team_management/domain/entities/t
 
 abstract class TeamRepository {
   Future<Result<void>> assignToTeam(List<String> uids, String teamId);
-  Future<Result<Team>> createTeam(Team newTeam);
+  Future<Result<Team>> createTeam(String uid, Team newTeam);
+  Future<Result<List<Team>>> getTeams();
+  Future<Result<void>> deleteTeam(String teamId);
 }

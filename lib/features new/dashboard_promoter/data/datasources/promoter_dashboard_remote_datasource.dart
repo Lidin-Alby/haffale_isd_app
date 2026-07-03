@@ -57,10 +57,14 @@ class PromoterDashboardRemoteDatasourceImpl
         selfQuery.where('billStatus', isEqualTo: 0).count().get(),
         selfQuery.where('billStatus', isEqualTo: 1).count().get(),
         selfQuery.where('isPaid', isEqualTo: true).count().get(),
+        selfQuery.where('isPaid', isEqualTo: false).count().get(),
+
         spotQuery.where('billStatus', isEqualTo: -1).count().get(),
         spotQuery.where('billStatus', isEqualTo: 0).count().get(),
         spotQuery.where('billStatus', isEqualTo: 1).count().get(),
         spotQuery.where('isPaid', isEqualTo: true).count().get(),
+        spotQuery.where('isPaid', isEqualTo: false).count().get(),
+
         selfDateQuery.get(),
         spotDateQuery.get(),
       ]);
@@ -74,14 +78,19 @@ class PromoterDashboardRemoteDatasourceImpl
         AggregateQuerySnapshot selfRejectedCountSnap,
         AggregateQuerySnapshot selfApprovedCountSnap,
         AggregateQuerySnapshot selfPaidCountSnap,
+        AggregateQuerySnapshot selfunPaidCountSnap,
+
         AggregateQuerySnapshot spotPendingCountSnap,
         AggregateQuerySnapshot spotRejectedCountSnap,
         AggregateQuerySnapshot spotApprovedCountSnap,
         AggregateQuerySnapshot spotPaidCountSnap,
+        AggregateQuerySnapshot spotunPaidCountSnap,
+
         QuerySnapshot selfMonthBillsSnap,
         QuerySnapshot spotMonthBillsSnap,
       ] = results as List<dynamic>;
       PromoterDashboardStat self = PromoterDashboardStat(
+        unPaidCount: selfunPaidCountSnap.count ?? 0,
         approvedCount: selfApprovedCountSnap.count ?? 0,
         paidCount: selfPaidCountSnap.count ?? 0,
         pendingCount: selfPendingCountSnap.count ?? 0,
@@ -89,12 +98,13 @@ class PromoterDashboardRemoteDatasourceImpl
         saleValue: selfSaleValueSnap.getSum('totalSaleValue') ?? 0,
         allIncentiveAmt:
             selfAllIncentiveAmtSnap.getSum('totalBillIncentive') ?? 0,
-        monthBills: [],
-        // selfMonthBillsSnap.docs
-        //     .map((e) => BillModel.fromJson(e.data()))
-        //     .toList(),
+        monthBills:
+            selfMonthBillsSnap.docs
+                .map((e) => BillModel.fromJson(e.data()))
+                .toList(),
       );
       PromoterDashboardStat spot = PromoterDashboardStat(
+        unPaidCount: spotunPaidCountSnap.count ?? 0,
         approvedCount: spotApprovedCountSnap.count ?? 0,
         paidCount: spotPaidCountSnap.count ?? 0,
         pendingCount: spotPendingCountSnap.count ?? 0,
@@ -102,10 +112,10 @@ class PromoterDashboardRemoteDatasourceImpl
         saleValue: spotSaleValueSnap.getSum('totalSaleValue') ?? 0,
         allIncentiveAmt:
             spotAllIncentiveAmtSnap.getSum('totalBillIncentive') ?? 0,
-        monthBills: [],
-        // spotMonthBillsSnap.docs
-        //     .map((e) => BillModel.fromJson(e.data()))
-        //     .toList(),
+        monthBills:
+            spotMonthBillsSnap.docs
+                .map((e) => BillModel.fromJson(e.data()))
+                .toList(),
       );
       return PromoterDashboard(self: self, spot: spot);
     } catch (e) {

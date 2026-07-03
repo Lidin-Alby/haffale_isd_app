@@ -6,10 +6,11 @@ class UserManagementInitial extends UserManagementState {}
 
 class UserManagementLoading extends UserManagementState {}
 
-class UserManagementSuccess extends UserManagementState {
+class UserManagementLoaded extends UserManagementState {
   final List<MyUser> myUsers;
+  final String? uid;
 
-  UserManagementSuccess(this.myUsers);
+  UserManagementLoaded(this.myUsers, [this.uid]);
 }
 
 class UserManagementError extends UserManagementState {

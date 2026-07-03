@@ -7,6 +7,7 @@ class SoldProductModel extends SoldProduct {
     required super.categoryName,
     required super.qty,
     required super.value,
+    super.incentiveType,
   });
   factory SoldProductModel.fromJson(json) {
     return SoldProductModel(
@@ -25,6 +26,7 @@ class SoldProductModel extends SoldProduct {
       'qty': qty,
       'incentiveAmt': incentiveAmt,
       'value': value,
+      'incentiveType': incentiveType.name,
     };
   }
 
@@ -35,6 +37,7 @@ class SoldProductModel extends SoldProduct {
       categoryName: soldProduct.categoryName,
       qty: soldProduct.qty,
       value: soldProduct.value,
+      incentiveType: soldProduct.incentiveType,
     );
   }
 }

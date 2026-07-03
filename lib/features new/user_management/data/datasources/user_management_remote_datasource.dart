@@ -31,8 +31,15 @@ class UserManagementRemoteDatasourceImpl
   }
 
   @override
-  Future<void> updateUserRole(String uid, Role updateRole) {
-    // TODO: implement updateUserRole
-    throw UnimplementedError();
+  Future<void> updateUserRole(String uid, Role updateRole) async {
+    try {
+      await firestore.collection('users').doc(uid).update({
+        'role': updateRole.name,
+      });
+    } on FirebaseException catch (e) {
+      throw ServerException(message: e.message);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
   }
 }

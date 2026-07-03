@@ -1,345 +1,301 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:isd_application/core/constants/my_font.dart';
-import 'package:isd_application/features%20new/dashboard_admin/presentation/widgets/dashed_widget.dart';
+import 'package:isd_application/core/di/injection_container.dart';
+import 'package:isd_application/features%20new/auth/presentation/bloc/auth_bloc.dart';
+import 'package:isd_application/features%20new/bills/domain/entities/bill.dart';
+import 'package:isd_application/features%20new/bills/domain/entities/sold_product.dart';
+import 'package:isd_application/features%20new/bills/domain/enums/incentive_type.dart';
+import 'package:isd_application/features%20new/bills/presentation/cubit/upload_bill_cubit.dart';
+import 'package:isd_application/features%20new/bills/presentation/screens/widgets/invoice_pick_widget.dart';
+import 'package:isd_application/features%20new/bills/presentation/screens/widgets/sold_product_container.dart';
+import 'package:isd_application/features%20new/bills/presentation/screens/widgets/spot_choice_container.dart';
+import 'package:isd_application/features%20new/incentives/presentation/bloc/category/category_bloc.dart';
+import 'package:isd_application/shared/entities/my_user.dart';
+import 'package:isd_application/shared/widgets/dashed_widget.dart';
 import 'package:isd_application/shared/widgets/my_container.dart';
-import 'package:isd_application/features%20new/dashboard_admin/presentation/widgets/my_dropdown_field.dart';
+import 'package:isd_application/shared/widgets/my_date_field.dart';
 import 'package:isd_application/shared/widgets/my_text_field.dart';
 
-class NewBillScreen extends StatelessWidget {
+class NewBillScreen extends StatefulWidget {
   const NewBillScreen({super.key});
+
+  @override
+  State<NewBillScreen> createState() => _NewBillScreenState();
+}
+
+class _NewBillScreenState extends State<NewBillScreen> {
+  TextEditingController spotNameController = TextEditingController();
+  TextEditingController invoiceIdController = TextEditingController();
+
+  late DateTime soldDate;
+  late XFile invoiceFile;
+  bool forSpot = false;
+  final ValueNotifier<List<SoldProduct>> soldProductsNofifier = ValueNotifier([
+   
+  ]);
+
+  MyUser? myUser;
+  @override
+  void initState() {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is AuthSuccess) {
+      myUser = authState.myUser;
+    }
+    soldProductsNofifier.value.add(
+      SoldProduct(
+        productName: '',
+        incentiveAmt: 0,
+        categoryName: '',
+        qty: 0,
+        value: 0,
+        incentiveType: IncentiveType.defaultAmt,
+      ),
+    );
+
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text('New Bill')),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            spacing: 24,
-            children: [
-              Container(
-                padding: EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.secondary,
-                  ),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Column(
-                  spacing: 4,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Submission For',
-                      style: myFont.copyWith(fontWeight: FontWeight.w500),
-                    ),
-                    Container(
-                      padding: EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: Color(0xffF3F4F5),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Container(
-                              alignment: Alignment.center,
-                              padding: EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(6),
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
-                              child: Text(
-                                'Myself',
-                                style: myFont.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: Container(
-                              alignment: Alignment.center,
-                              padding: EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                'Spot',
-                                style: myFont.copyWith(
-                                  color: Color(0xff555F6D),
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 8),
-
-                    MyTextField(
-                      label: 'Spot Name',
-                      placeholder: 'Enter person\'s name',
-                    ),
-                  ],
-                ),
-              ),
-              MyContainer(
-                child: Column(
-                  spacing: 24,
-                  children: [
-                    MyTextField(
-                      label: 'Invoice ID',
-                      placeholder: 'e.g. INV-585-HIJ',
-                    ),
-                    MyTextField(label: 'Bill Date', placeholder: 'dd-MM-yyyy'),
-                  ],
-                ),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Products',
-                    style: myFont.copyWith(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                  ),
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      color: Color(0xffD6E0F1),
-                    ),
-                    child: Text(
-                      '2 Items Added',
-                      style: myFont.copyWith(fontSize: 12),
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.secondary,
-                  ),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: IntrinsicHeight(
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 6,
-                        color: Theme.of(context).primaryColor,
-                      ),
-
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Column(
-                            spacing: 24,
-                            children: [
-                              MyDropdownField(label: 'Category'),
-                              MyDropdownField(label: 'Product'),
-                              Row(
-                                children: [
-                                  Transform.scale(
-                                    scale: 1.4,
-                                    child: Checkbox(
-                                      materialTapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
-                                      visualDensity: VisualDensity(
-                                        horizontal: -4,
-                                      ),
-                                      value: true,
-                                      onChanged: (value) {},
-                                    ),
-                                  ),
-                                  SizedBox(width: 12),
-                                  Text(
-                                    'Aging',
-                                    style: myFont.copyWith(
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                  SizedBox(width: 32),
-                                  Transform.scale(
-                                    scale: 1.4,
-                                    child: Checkbox(
-                                      materialTapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
-                                      visualDensity: VisualDensity(
-                                        horizontal: -4,
-                                      ),
-                                      value: false,
-                                      onChanged: (value) {},
-                                    ),
-                                  ),
-                                  SizedBox(width: 12),
-                                  Text(
-                                    'Combo',
-                                    style: myFont.copyWith(
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Row(
-                                spacing: 16,
-                                children: [
-                                  Expanded(
-                                    child: MyTextField(
-                                      label: 'Quantity',
-                                      placeholder: '0.0',
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: MyTextField(
-                                      label: 'Value',
-                                      placeholder: '₹',
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              SizedBox(),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              DashedWidget(
-                borderRadius: 4,
-                child: SizedBox(
-                  width: double.infinity,
-                  child: TextButton.icon(
-                    onPressed: () {},
-                    label: Text('Add another product'),
-                    icon: Icon(Icons.add_circle_outline),
-                  ),
-                ),
-              ),
-              MyContainer(
-                child: Column(
-                  spacing: 24,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Receipt',
-                      style: myFont.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 48),
-                      width: double.infinity,
-
-                      height: 160,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(6),
-                        color: Color(0xffC7C8C8),
-                      ),
+      body: BlocProvider.value(
+        value:
+            sl<CategoryBloc>()
+              ..add(FetchCategoryEvent(incentiveId: myUser!.incentiveId!)),
+        child: BlocBuilder<CategoryBloc, CategoryState>(
+          builder: (context, categoryState) {
+            switch (categoryState) {
+              case CategoryInitial():
+                return Text('Not fetched');
+              case CategoryLoading():
+                return Center(child: CircularProgressIndicator());
+              case CategoryLoaded(:var categories):
+                return BlocProvider(
+                  create: (context) => sl<UploadBillCubit>(),
+                  child: SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
                       child: Column(
-                        spacing: 8,
-                        mainAxisAlignment: MainAxisAlignment.center,
+                        spacing: 24,
                         children: [
-                          Icon(
-                            Icons.receipt,
-                            color: Color(0xff737686),
-                            size: 32,
+                          SpotChoiceContainer(
+                            controller: spotNameController,
+                            onSelected: (value) {
+                              forSpot = value;
+                            },
                           ),
-                          Text(
-                            textAlign: TextAlign.center,
-                            'Capture or upload your receipt for verification',
+                          MyContainer(
+                            child: Column(
+                              spacing: 24,
+                              children: [
+                                MyTextField(
+                                  controller: invoiceIdController,
+                                  label: 'Invoice ID',
+                                  placeholder: 'e.g. INV-585-HIJ',
+                                ),
+                                MyDateField(
+                                  label: 'Bill Date',
+                                  placeholder: 'dd-MM-yyyy',
+                                  onSelected: (date) {
+                                    soldDate = date;
+                                  },
+                                ),
+                              ],
+                            ),
                           ),
+                          ValueListenableBuilder(
+                            valueListenable: soldProductsNofifier,
+                            builder: (context, value, child) {
+                              return Column(
+                                spacing: 8,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        'Products',
+                                        style: myFont.copyWith(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w600,
+                                          color:
+                                              Theme.of(
+                                                context,
+                                              ).colorScheme.primary,
+                                        ),
+                                      ),
+                                      Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                            16,
+                                          ),
+                                          color: Color(0xffD6E0F1),
+                                        ),
+                                        child: Text(
+                                          '${value.length} Items Added',
+                                          style: myFont.copyWith(fontSize: 12),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  for (
+                                    int index = 0;
+                                    index < value.length;
+                                    index++
+                                  )
+                                    SoldProductContainer(
+                                      initialProduct: value[index],
+                                      key: ValueKey(value[index].id),
+                                      index: value.length == 1 ? null : index,
+                                      incentiveId: myUser!.incentiveId!,
+                                      categories: categories,
+                                      onChanged: (soldProduct) {
+                                        soldProductsNofifier.value[index] =
+                                            soldProduct;
+                                      },
+                                      onDelete: (index) {
+                                        soldProductsNofifier.value.removeAt(
+                                          index,
+                                        );
+                                        soldProductsNofifier.value = [
+                                          ...soldProductsNofifier.value,
+                                        ];
+                                      },
+                                    ),
+                                ],
+                              );
+                            },
+                          ),
+
+                          DashedWidget(
+                            borderRadius: 4,
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: TextButton.icon(
+                                onPressed: () {
+                                  soldProductsNofifier.value = [
+                                    ...soldProductsNofifier.value,
+                                    SoldProduct(
+                                      productName: '',
+                                      incentiveAmt: 0,
+                                      categoryName: '',
+                                      qty: 0,
+                                      value: 0,
+                                      incentiveType: IncentiveType.defaultAmt,
+                                    ),
+                                  ];
+                                },
+                                label: Text('Add another product'),
+                                icon: Icon(Icons.add_circle_outline),
+                              ),
+                            ),
+                          ),
+                          InvoicePickWidget(
+                            onDone: (file) {
+                              invoiceFile = file!;
+                            },
+                          ),
+                          BlocProvider(
+                            create: (context) => sl<UploadBillCubit>(),
+                            child: BlocBuilder<
+                              UploadBillCubit,
+                              UploadBillState
+                            >(
+                              builder: (context, state) {
+                                return Column(
+                                  children: [
+                                    if (state is UploadingBill)
+                                      Row(
+                                        spacing: 6,
+                                        children: [
+                                          Expanded(
+                                            child: LinearProgressIndicator(
+                                              value: state.progress,
+                                            ),
+                                          ),
+                                          Text(
+                                            '${(state.progress * 100).toStringAsFixed(1)}%',
+                                          ),
+                                        ],
+                                      ),
+                                    SizedBox(height: 24),
+                                    state is UploadingBill
+                                        ? CircularProgressIndicator()
+                                        : SizedBox(
+                                          width: double.infinity,
+                                          child: ElevatedButton.icon(
+                                            style: ElevatedButton.styleFrom(
+                                              padding: EdgeInsets.symmetric(
+                                                vertical: 16,
+                                              ),
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadiusGeometry.circular(
+                                                      6,
+                                                    ),
+                                              ),
+                                              backgroundColor:
+                                                  Theme.of(
+                                                    context,
+                                                  ).colorScheme.primary,
+                                              foregroundColor: Colors.white,
+                                            ),
+                                            onPressed: () {
+                                              final bill = Bill(
+                                                invoiceId:
+                                                    invoiceIdController.text
+                                                        .trim(),
+                                                soldDate: soldDate,
+                                                soldProducts:
+                                                    soldProductsNofifier.value,
+                                                fileName: invoiceFile.name,
+                                                forSpot: forSpot,
+                                                spotName:
+                                                    spotNameController.text
+                                                        .trim(),
+                                              );
+                                              context
+                                                  .read<UploadBillCubit>()
+                                                  .uploadBill(
+                                                    myUser!.uid,
+                                                    File(invoiceFile.path),
+                                                    bill,
+                                                    // (p) {
+                                                    //   print(p);
+                                                    //   progress = p;
+                                                    // },
+                                                  );
+                                            },
+                                            label: Text('Save Bill'),
+                                            icon: Icon(Icons.check_circle),
+                                          ),
+                                        ),
+                                  ],
+                                );
+                              },
+                            ),
+                          ),
+
+                          SizedBox(height: 75),
                         ],
                       ),
                     ),
-                    Row(
-                      spacing: 16,
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              side: BorderSide(
-                                color: Theme.of(context).colorScheme.secondary,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                            onPressed: () {},
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 16.0,
-                              ),
-                              child: Column(
-                                spacing: 8,
-                                children: [
-                                  Icon(Icons.camera_alt),
-                                  Text('Take Picture'),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              side: BorderSide(
-                                color: Theme.of(context).colorScheme.secondary,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                            onPressed: () {},
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 16.0,
-                              ),
-                              child: Column(
-                                spacing: 8,
-                                children: [
-                                  Icon(Icons.cloud_upload_rounded),
-                                  Text('Upload Bill'),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadiusGeometry.circular(6),
-                    ),
-                    backgroundColor: Theme.of(context).colorScheme.primary,
-                    foregroundColor: Colors.white,
                   ),
-                  onPressed: () {},
-                  label: Text('Save Bill'),
-                  icon: Icon(Icons.check_circle),
-                ),
-              ),
-              SizedBox(height: 75),
-            ],
-          ),
+                );
+
+              case CategoryError(:var error):
+                return Text(error!);
+            }
+          },
         ),
       ),
     );

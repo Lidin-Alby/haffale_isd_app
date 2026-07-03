@@ -1,17 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:isd_application/core/constants/my_font.dart';
+import 'package:isd_application/features%20new/bills/domain/entities/bill.dart';
 import 'package:isd_application/features%20new/bills/presentation/screens/bill_details_screen.dart';
+import 'package:isd_application/features%20new/bills/presentation/screens/utils/bill_status_colors.dart';
 
 class BillCard extends StatelessWidget {
-  const BillCard({super.key});
+  const BillCard({super.key, required this.bill});
+  final Bill bill;
 
   @override
   Widget build(BuildContext context) {
+    bool isSpot = bill.forSpot;
+    var (fore, back) = BillStatusColors.getColor(bill.billStatus, bill.isPaid);
+
     return InkWell(
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => BillDetailsScreen()),
+          MaterialPageRoute(
+            builder: (context) => BillDetailsScreen(bill: bill),
+          ),
         );
       },
       child: Container(
@@ -35,19 +44,19 @@ class BillCard extends StatelessWidget {
                           Container(
                             padding: EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: Color(0xffC6DDD7),
+                              color: back,
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Icon(
                               Icons.receipt_long_outlined,
-                              color: Color(0xff005438),
+                              color: fore,
                             ),
                           ),
 
                           Padding(
                             padding: const EdgeInsets.only(left: 16, right: 12),
                             child: Icon(
-                              Icons.person_outline,
+                              bill.forSpot ? Icons.stars : Icons.person_outline,
                               color: Theme.of(context).colorScheme.primary,
                             ),
                           ),
@@ -55,12 +64,12 @@ class BillCard extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'INV-234-13',
+                                bill.invoiceId,
                                 style: myFont.copyWith(
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              Text('Oct 18'),
+                              Text(DateFormat('MMM dd').format(bill.soldDate)),
                             ],
                           ),
                           Spacer(),
@@ -68,7 +77,7 @@ class BillCard extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                '₹2000',
+                                bill.totalBillIncentive.toString(),
                                 style: myFont.copyWith(
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -79,14 +88,16 @@ class BillCard extends StatelessWidget {
                                   horizontal: 6,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Color(0xffC6DDD7),
+                                  color: back,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
-                                  'APPROVED',
+                                  bill.isPaid
+                                      ? 'PAID'
+                                      : bill.billStatus.name.toUpperCase(),
                                   style: myFont.copyWith(
                                     fontSize: 10,
-                                    color: Color(0xff005438),
+                                    color: fore,
                                   ),
                                 ),
                               ),
@@ -94,40 +105,50 @@ class BillCard extends StatelessWidget {
                           ),
                         ],
                       ),
-                      SizedBox(height: 20),
-                      Divider(),
-                      SizedBox(height: 4),
-                      Row(
-                        spacing: 4,
-                        children: [
-                          Icon(
-                            Icons.subdirectory_arrow_right_rounded,
-                            size: 18,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                          Text.rich(
-                            TextSpan(
+                      if (isSpot)
+                        Column(
+                          children: [
+                            SizedBox(height: 20),
+                            Divider(),
+                            SizedBox(height: 4),
+                            Row(
+                              spacing: 4,
                               children: [
-                                TextSpan(
-                                  text: 'Submitted for ',
-                                  style: myFont.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 12,
-                                    color: Color.fromARGB(255, 96, 106, 121),
-                                  ),
+                                Icon(
+                                  Icons.subdirectory_arrow_right_rounded,
+                                  size: 18,
+                                  color: Theme.of(context).colorScheme.primary,
                                 ),
-                                TextSpan(
-                                  text: 'Mike R',
-                                  style: myFont.copyWith(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
+                                Text.rich(
+                                  TextSpan(
+                                    children: [
+                                      TextSpan(
+                                        text: 'Submitted for ',
+                                        style: myFont.copyWith(
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 12,
+                                          color: Color.fromARGB(
+                                            255,
+                                            96,
+                                            106,
+                                            121,
+                                          ),
+                                        ),
+                                      ),
+                                      TextSpan(
+                                        text: bill.spotName,
+                                        style: myFont.copyWith(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
                     ],
                   ),
                 ),

@@ -18,7 +18,18 @@ class PromoterDashboardBloc
     FetchPromoterDashboard event,
     Emitter<PromoterDashboardState> emit,
   ) async {
-    emit(PromoterDashboardLoading());
+    final current = state;
+
+    if (current is PromoterDashboardLoaded) {
+      emit(
+        PromoterDashboardLoaded(
+          promoterDashboard: current.promoterDashboard,
+          isRefreshing: true,
+        ),
+      );
+    } else {
+      emit(PromoterDashboardLoading());
+    }
     final result = await getPromoterDashboard(event.uid, event.month);
     switch (result) {
       case Success<PromoterDashboard>(:var data):

@@ -33,7 +33,7 @@ class _AllUsersScreenState extends State<AllUsersScreen> {
 
                 case UserManagementLoading():
                   return Center(child: CircularProgressIndicator());
-                case UserManagementSuccess(:var myUsers):
+                case UserManagementLoaded(:var myUsers, :var uid):
                   return Column(
                     children: [
                       MyTextField(
@@ -46,40 +46,59 @@ class _AllUsersScreenState extends State<AllUsersScreen> {
                           itemCount: myUsers.length,
                           itemBuilder: (context, index) {
                             MyUser myUser = myUsers[index];
-                            return MyContainer(
-                              child: Row(
-                                children: [
-                                  Column(
-                                    spacing: 6,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        myUser.fullName,
-                                        style: myFont.copyWith(
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 16,
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 16.0),
+                              child: MyContainer(
+                                child: Row(
+                                  children: [
+                                    Column(
+                                      spacing: 6,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          myUser.fullName,
+                                          style: myFont.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 16,
+                                          ),
                                         ),
-                                      ),
-                                      Text(myUser.email),
-                                    ],
-                                  ),
-                                  Spacer(),
-                                  DropdownButton(
-                                    value: myUser.role,
-                                    items:
-                                        Role.values
-                                            .map(
-                                              (e) => DropdownMenuItem(
-                                                value: e,
-                                                child: Text(e.name),
-                                              ),
-                                            )
-                                            .toList(),
-                                    onChanged: (value) {},
-                                  ),
-                                  // Checkbox(value: true, onChanged: (value) {}),
-                                ],
+                                        Text(myUser.email),
+                                      ],
+                                    ),
+                                    Spacer(),
+                                    DropdownButton(
+                                      value: myUser.role,
+                                      items:
+                                          Role.values
+                                              .map(
+                                                (e) => DropdownMenuItem(
+                                                  value: e,
+                                                  child: Text(e.name),
+                                                ),
+                                              )
+                                              .toList(),
+                                      onChanged:
+                                          uid == myUser.uid
+                                              ? null
+                                              : (value) {
+                                                context
+                                                    .read<UserManagementBloc>()
+                                                    .add(
+                                                      UpdateRoleEvent(
+                                                        name: myUser.fullName,
+                                                        oldRole: myUser.role!,
+                                                        uid: myUser.uid,
+                                                        updateRole:
+                                                            value as Role,
+                                                        teamId: myUser.teamId!,
+                                                      ),
+                                                    );
+                                              },
+                                    ),
+                                    // Checkbox(value: true, onChanged: (value) {}),
+                                  ],
+                                ),
                               ),
                             );
                           },

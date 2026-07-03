@@ -58,4 +58,16 @@ class BillRepositoryImpl implements BillRepository {
       return Error(UnexpectedFailure(message: e.toString()));
     }
   }
+
+  @override
+  Future<Result<void>> deleteBill(String uid, String invoiceId) async {
+    try {
+      await remoteDatasource.deleteBill(uid, invoiceId);
+      return Success(null);
+    } on ServerException catch (e) {
+      return Error(ServerFailure(message: e.message));
+    } catch (e) {
+      return Error(UnexpectedFailure(message: e.toString()));
+    }
+  }
 }

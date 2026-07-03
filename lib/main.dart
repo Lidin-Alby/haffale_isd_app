@@ -4,10 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:isd_application/auth_wrapper.dart';
 import 'package:isd_application/core/constants/my_font.dart';
 import 'package:isd_application/core/di/injection_container.dart';
+import 'package:isd_application/features%20new/auth/presentation/bloc/auth_bloc.dart';
 import 'package:isd_application/features%20new/auth/presentation/screens/auth_gate.dart';
 import 'package:isd_application/features%20new/auth/presentation/screens/auth_screen.dart';
 
-import 'package:isd_application/features/auth/bloc/auth_bloc.dart';
+import 'package:isd_application/features/auth/bloc/auth_bloc.dart'
+    hide AuthBloc;
 import 'package:isd_application/features/auth/presentation/auth_check.dart';
 import 'package:isd_application/features/category_and_products/bloc/category_and_products_bloc.dart';
 import 'package:isd_application/features/category_and_products/bloc/new_category_bloc.dart';
@@ -27,7 +29,12 @@ void main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await initDependencies();
 
-  runApp(MyRealApp());
+  runApp(
+    BlocProvider.value(
+      value: sl<AuthBloc>()..add(AuthStarted()),
+      child: MyRealApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -38,7 +45,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (context) => AuthBloc()),
+        // BlocProvider(create: (context) => AuthBloc()),
         BlocProvider(create: (context) => AdminDashboardBloc()),
 
         BlocProvider(

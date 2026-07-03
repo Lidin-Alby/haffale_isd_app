@@ -6,7 +6,7 @@ class CreateTeam {
   final TeamRepository repository;
 
   CreateTeam(this.repository);
-  Future<Result<Team>> call(Team newTeam) {
-    return repository.createTeam(newTeam);
+  Future<Result<Team>> call(String uid, Team newTeam) {
+    return repository.createTeam(uid, newTeam);
   }
 }

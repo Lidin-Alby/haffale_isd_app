@@ -6,7 +6,7 @@ class UpdateUserRole {
   final UserManagementRepository repository;
 
   UpdateUserRole(this.repository);
-  // Future<Result<void>> call(String uid,Role updateRole) {
-  //   return;
-  // }
+  Future<Result<void>> call(String uid, Role updateRole) {
+    return repository.updateRole(uid, updateRole);
+  }
 }

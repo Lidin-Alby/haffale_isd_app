@@ -4,7 +4,11 @@ sealed class UploadBillState {}
 
 class UploadBillInitial extends UploadBillState {}
 
-class UploadingBill extends UploadBillState {}
+class UploadingBill extends UploadBillState {
+  final double progress;
+
+  UploadingBill(this.progress);
+}
 
 class UploadBillSuccess extends UploadBillState {
   final Bill bill;

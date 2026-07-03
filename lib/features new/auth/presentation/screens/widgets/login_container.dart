@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:isd_application/core/constants/my_font.dart';
 import 'package:isd_application/features%20new/auth/presentation/cubits/login_cubit.dart';
 import 'package:isd_application/shared/widgets/my_container.dart';
 import 'package:isd_application/shared/widgets/my_text_field.dart';
@@ -48,24 +49,42 @@ class _LoginContainerState extends State<LoginContainer> {
           SizedBox(),
           SizedBox(height: 16),
 
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              iconAlignment: IconAlignment.end,
-              style: FilledButton.styleFrom(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(6),
-                ),
-              ),
-              onPressed:
-                  () => context.read<LoginCubit>().onLoginSubmit(
-                    emailController.text.trim(),
-                    passwordController.text.trim(),
+          BlocBuilder<LoginCubit, LoginState>(
+            builder: (context, state) {
+              if (state is LoginLoading) {
+                return CircularProgressIndicator();
+              }
+
+              return Column(
+                spacing: 16,
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      iconAlignment: IconAlignment.end,
+                      style: FilledButton.styleFrom(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                      ),
+                      onPressed:
+                          () => context.read<LoginCubit>().onLoginSubmit(
+                            emailController.text.trim(),
+                            passwordController.text.trim(),
+                          ),
+                      icon: Icon(Icons.arrow_forward),
+                      label: Text('Login'),
+                    ),
                   ),
-              icon: Icon(Icons.arrow_forward),
-              label: Text('Login'),
-            ),
+                  if (state is LoginError)
+                    Text(
+                      state.message!,
+                      style: myFont.copyWith(color: Colors.red[800]),
+                    ),
+                ],
+              );
+            },
           ),
         ],
       ),

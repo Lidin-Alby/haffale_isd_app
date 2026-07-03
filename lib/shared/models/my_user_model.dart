@@ -19,7 +19,7 @@ class MyUserModel extends MyUser {
     required super.upi,
     required super.isEmployee,
     super.bills,
-    super.incentiveName,
+    super.incentiveId,
     super.lowerCaseName,
     super.teamId,
   });
@@ -39,7 +39,7 @@ class MyUserModel extends MyUser {
       shopName: json['shopName'] ?? '',
       bankName: json['bankName'] ?? '',
       accountNo: json['accountNo'] ?? '',
-      incentiveName: json['incentiveName'] ?? '',
+      incentiveId: json['incentiveId'] ?? '',
       ifsc: json['ifsc'] ?? '',
       upi: json['upi'] ?? '',
       employeeId: json['employeeId'] ?? '',
@@ -61,7 +61,7 @@ class MyUserModel extends MyUser {
       shopName: user.shopName,
       bankName: user.bankName,
       accountNo: user.accountNo,
-      incentiveName: user.incentiveName,
+      incentiveId: user.incentiveId,
       ifsc: user.ifsc,
       upi: user.upi,
       employeeId: user.employeeId,
@@ -81,7 +81,7 @@ class MyUserModel extends MyUser {
       'state': state,
       'shopName': shopName,
       'employeeId': employeeId,
-      'incentiveName': incentiveName,
+      'incentiveName': incentiveId,
       'bankName': bankName,
       'accountNo': accountNo,
       'ifsc': ifsc,
@@ -93,6 +93,7 @@ class MyUserModel extends MyUser {
     };
   }
 
+  @override
   MyUserModel copyWith({
     String? email,
     Role? role,
@@ -105,7 +106,7 @@ class MyUserModel extends MyUser {
     String? employeeId,
     String? bankName,
     String? accountNo,
-    String? incentiveName,
+    String? incentiveId,
     String? ifsc,
     String? upi,
     String? teamId,
@@ -124,7 +125,7 @@ class MyUserModel extends MyUser {
       shopName: shopName ?? this.shopName,
       employeeId: employeeId ?? this.employeeId,
       bankName: bankName ?? this.bankName,
-      incentiveName: incentiveName ?? this.incentiveName,
+      incentiveId: incentiveId ?? this.incentiveId,
       bills: bills ?? this.bills,
       accountNo: accountNo ?? this.accountNo,
       ifsc: ifsc ?? this.ifsc,
@@ -152,9 +153,8 @@ class MyUserModel extends MyUser {
       upi: upi,
       isEmployee: isEmployee,
       role: role,
-      allBills: allBills,
       bills: bills,
-      incentiveName: incentiveName,
+      incentiveId: incentiveId,
       lowerCaseName: fullName.toLowerCase(),
       teamId: teamId,
     );

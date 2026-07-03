@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:isd_application/core/constants/app_info.dart';
 import 'package:isd_application/core/constants/my_font.dart';
 import 'package:isd_application/core/di/injection_container.dart';
-import 'package:isd_application/features%20new/auth/presentation/bloc/auth_bloc.dart';
 import 'package:isd_application/features%20new/dashboard_admin/presentation/bloc/dashboard_admin_bloc.dart';
 import 'package:isd_application/features%20new/dashboard_admin/presentation/screens/widgets/dashboard_card.dart';
 import 'package:isd_application/features%20new/incentives/presentation/screens/incentives_screen.dart';
 import 'package:isd_application/features%20new/incentive_assignment/presentation/screens/assign_incentive_screen.dart';
 import 'package:isd_application/features%20new/team_management/presentation/screens/team_list_screen.dart';
 import 'package:isd_application/features%20new/user_management/presentation/screens/all_users_screen.dart';
+import 'package:isd_application/shared/widgets/my_drawer.dart';
 
 class AdminDashboard extends StatelessWidget {
   const AdminDashboard({super.key});
@@ -17,60 +16,8 @@ class AdminDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: Drawer(
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            DrawerHeader(
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: 'Trizone ISD\n',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    TextSpan(
-                      text: appVersion,
-                      style: TextStyle(color: Colors.white, fontSize: 10),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Expanded(
-              child: Container(
-                color: Colors.white,
-                child: Column(
-                  children: [
-                    // ListTile(
-                    //   leading: Icon(Icons.file_download_outlined),
-                    //   title: Text('CSV Report'),
-                    //   onTap:
-                    //       () => showDialog(
-                    //         context: context,
-                    //         builder: (context) => DownloadCsvDialog(),
-                    //       ),
-                    // ),
-                    ListTile(
-                      leading: Icon(Icons.logout_rounded),
-                      title: Text('Logout'),
-                      onTap: () => context.read<AuthBloc>().add(Logout()),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      drawer: MyDrawer(),
+
       appBar: AppBar(
         title: Text('Dashboard'),
         // leading: IconButton(onPressed: () =, icon: Icon(Icons.menu)),
@@ -105,7 +52,7 @@ class AdminDashboard extends StatelessWidget {
                           style: myFont.copyWith(fontWeight: FontWeight.w600),
                         ),
                         tail: Text(
-                          dashboardStats.totalPromoters.toString(),
+                          dashboardStats.allUsersCount.toString(),
                           style: myFont.copyWith(
                             fontWeight: FontWeight.bold,
                             color: Theme.of(context).colorScheme.primary,

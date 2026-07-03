@@ -9,12 +9,14 @@ class MyTextField extends StatelessWidget {
     this.fillColor = const Color(0xffF3F4F5),
     this.icon,
     this.controller,
+    this.onChanged,
   });
   final String? label;
   final Widget? icon;
   final String? placeholder;
   final Color fillColor;
   final TextEditingController? controller;
+  final Function(String value)? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +34,7 @@ class MyTextField extends StatelessWidget {
           ),
 
         TextField(
+          onChanged: onChanged,
           controller: controller,
           decoration: InputDecoration(
             prefixIcon: icon,

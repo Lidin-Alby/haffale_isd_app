@@ -14,6 +14,7 @@ abstract class BillRemoteDatasource {
     BillModel newBill,
     Function(double progress) onProgress,
   );
+  Future<void> deleteBill(String uid, String invoiceId);
 }
 
 class BillRemoteDatasourceImpl implements BillRemoteDatasource {
@@ -84,6 +85,22 @@ class BillRemoteDatasourceImpl implements BillRemoteDatasource {
           .doc(newBill.invoiceId)
           .set(model.toJson());
       return model;
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<void> deleteBill(String uid, String invoiceId) async {
+    try {
+      await firestore
+          .collection('users')
+          .doc(uid)
+          .collection('sales')
+          .doc(invoiceId)
+          .delete();
+    } on FirebaseException catch (e) {
+      throw ServerException(message: e.message);
     } catch (e) {
       throw ServerException(message: e.toString());
     }

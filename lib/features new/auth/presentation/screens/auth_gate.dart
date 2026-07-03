@@ -12,20 +12,17 @@ class AuthGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => sl<AuthBloc>()..add(AuthStarted()),
-      child: BlocBuilder<AuthBloc, AuthState>(
-        builder: (context, state) {
-          return switch (state) {
-            AuthInitial() => Center(child: CircularProgressIndicator()),
-            AuthSuccess(:var myUser) => _routeByRole(myUser),
+    return BlocBuilder<AuthBloc, AuthState>(
+      builder: (context, state) {
+        return switch (state) {
+          AuthInitial() => Center(child: CircularProgressIndicator()),
+          AuthSuccess(:var myUser) => _routeByRole(myUser),
 
-            AuthError() => AuthScreen(),
+          AuthError() => AuthScreen(),
 
-            Unauthenticated() => AuthScreen(),
-          };
-        },
-      ),
+          Unauthenticated() => AuthScreen(),
+        };
+      },
     );
   }
 

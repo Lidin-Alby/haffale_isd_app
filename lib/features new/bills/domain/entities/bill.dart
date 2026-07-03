@@ -1,4 +1,5 @@
 import 'package:isd_application/features%20new/bills/domain/entities/sold_product.dart';
+import 'package:isd_application/features%20new/bills/domain/enums/bill_status.dart';
 
 class Bill {
   final String invoiceId;
@@ -9,13 +10,14 @@ class Bill {
   final DateTime? uploadDate;
   final String? invoiceUrl;
   final String? fileName;
-  final int billStatus; // 1=approve, 0=rejected , -1=revokde/nothing
+  final BillStatus billStatus;
   final String? remarks;
   final String? approvedBy;
   final double totalBillIncentive;
   final double totalSaleValue;
   final bool forSpot;
   final String? spotName;
+  final String? transactionId;
 
   Bill({
     this.fileName,
@@ -24,7 +26,7 @@ class Bill {
     required this.soldDate,
     this.invoiceUrl,
     this.isPaid = false,
-    this.billStatus = -1,
+    this.billStatus = BillStatus.pending,
     this.remarks,
     this.uploadDate,
     this.approvedBy,
@@ -32,5 +34,6 @@ class Bill {
     this.forSpot = false,
     this.spotName,
     this.totalSaleValue = 0,
+    this.transactionId,
   });
 }

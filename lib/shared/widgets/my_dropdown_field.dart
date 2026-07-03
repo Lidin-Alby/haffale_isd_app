@@ -1,9 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:isd_application/core/constants/my_font.dart';
 
-class MyDropdownField extends StatelessWidget {
-  const MyDropdownField({super.key, required this.label});
+class MyDropdownField<T extends Object?> extends StatelessWidget {
+  const MyDropdownField({
+    super.key,
+    required this.label,
+    required this.dropdownEntries,
+    required this.onSelected,
+    this.enable = true,
+  });
   final String label;
+  final List<DropdownMenuEntry<T>> dropdownEntries;
+  final ValueChanged<T?> onSelected;
+  final bool enable;
 
   @override
   Widget build(BuildContext context) {
@@ -19,9 +28,13 @@ class MyDropdownField extends StatelessWidget {
           ),
         ),
         DropdownMenu(
+          enabled: enable,
+          enableFilter: true,
           hintText: 'Select option',
+          requestFocusOnTap: true,
+          onSelected: (value) => onSelected(value),
           expandedInsets: EdgeInsets.zero,
-          dropdownMenuEntries: [DropdownMenuEntry(value: 'data', label: label)],
+          dropdownMenuEntries: dropdownEntries,
 
           inputDecorationTheme: InputDecorationTheme(
             constraints: BoxConstraints(maxHeight: 48),

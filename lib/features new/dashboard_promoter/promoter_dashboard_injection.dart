@@ -6,7 +6,7 @@ import 'package:isd_application/features%20new/dashboard_promoter/domain/usecase
 import 'package:isd_application/features%20new/dashboard_promoter/presentation/bloc/promoter_dashboard_bloc.dart';
 
 initPromoterDasboard(GetIt sl) {
-  sl.registerFactory(() => PromoterDashboardBloc(sl()));
+  sl.registerLazySingleton(() => PromoterDashboardBloc(sl()));
   sl.registerLazySingleton(() => GetPromoterDashboard(sl()));
   sl.registerLazySingleton<PromoterDashboardRepository>(
     () => PromoterDashboardRepositoryImpl(sl()),

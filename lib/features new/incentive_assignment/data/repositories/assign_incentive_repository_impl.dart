@@ -12,12 +12,12 @@ class AssignIncentiveRepositoryImpl implements AssignIncentiveRepository {
   @override
   Future<Result<String>> assignIncentive(
     List<String> uids,
-    String incentiveName,
+    String incentiveId,
   ) async {
     try {
       final incentive = await remoteDatasource.assignIncentiveToPromoter(
         uids,
-        incentiveName,
+        incentiveId,
       );
       return Success(incentive);
     } on ServerException catch (e) {

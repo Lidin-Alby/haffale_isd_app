@@ -24,11 +24,35 @@ class TeamRepositoryImpl implements TeamRepository {
   }
 
   @override
-  Future<Result<Team>> createTeam(Team newTeam) async {
+  Future<Result<Team>> createTeam(String uid, Team newTeam) async {
     try {
       final teamModel = TeamModel.fromEntity(newTeam);
-      final team = await remoteDatasource.createTeam(teamModel);
+      final team = await remoteDatasource.createTeam(uid, teamModel);
       return Success(team);
+    } on ServerException catch (e) {
+      return Error(ServerFailure(message: e.message));
+    } catch (e) {
+      return Error(UnexpectedFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  Future<Result<List<Team>>> getTeams() async {
+    try {
+      final teams = await remoteDatasource.getTeams();
+      return Success(teams);
+    } on ServerException catch (e) {
+      return Error(ServerFailure(message: e.message));
+    } catch (e) {
+      return Error(UnexpectedFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  Future<Result<void>> deleteTeam(String teamId) async {
+    try {
+      await remoteDatasource.deleteTeam(teamId);
+      return Success(null);
     } on ServerException catch (e) {
       return Error(ServerFailure(message: e.message));
     } catch (e) {

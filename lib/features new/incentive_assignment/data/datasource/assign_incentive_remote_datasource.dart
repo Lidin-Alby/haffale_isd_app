@@ -6,7 +6,7 @@ abstract class AssignIncentiveRemoteDatasource {
   Future<List<MyUserModel>> getAllPromoters();
   Future<String> assignIncentiveToPromoter(
     List<String> uid,
-    String incentiveName,
+    String incentiveId,
   );
 }
 
@@ -18,16 +18,16 @@ class AssignIncentiveRemoteDatasourceImpl
   @override
   Future<String> assignIncentiveToPromoter(
     List<String> uids,
-    String incentiveName,
+    String incentiveId,
   ) async {
     try {
       final batch = firestore.batch();
       for (var uid in uids) {
         final docRef = firestore.collection('users').doc(uid);
-        batch.update(docRef, {'incentivename': incentiveName});
+        batch.update(docRef, {'incentiveId': incentiveId});
       }
       await batch.commit();
-      return incentiveName;
+      return incentiveId;
     } catch (e) {
       throw ServerException(message: e.toString());
     }

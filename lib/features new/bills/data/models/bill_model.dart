@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:isd_application/features%20new/bills/data/models/sold_product_model.dart';
 import 'package:isd_application/features%20new/bills/domain/entities/bill.dart';
 import 'package:isd_application/features%20new/bills/domain/entities/sold_product.dart';
+import 'package:isd_application/features%20new/bills/domain/enums/bill_status.dart';
 
 class BillModel extends Bill {
   BillModel({
@@ -19,6 +20,7 @@ class BillModel extends Bill {
     super.totalSaleValue,
     required super.forSpot,
     required super.spotName,
+    super.transactionId,
   });
 
   factory BillModel.fromJson(json) {
@@ -32,13 +34,14 @@ class BillModel extends Bill {
       isPaid: json['isPaid'],
       uploadDate: (json['uploadDate'] as Timestamp).toDate(),
       fileName: json['fileName'],
-      billStatus: json['billStatus'],
+      billStatus: BillStatus.values.byName(json['billStatus']),
       remarks: json['remarks'],
       approvedBy: json['approvedBy'],
       forSpot: json['forSpot'],
       spotName: json['spotName'],
       totalBillIncentive: json['totalBillIncentive'],
       totalSaleValue: json['totalSaleValue'],
+      transactionId: json['transationId'],
     );
   }
 
@@ -47,7 +50,7 @@ class BillModel extends Bill {
     double value = 0;
     final products = [];
     for (var i in soldProducts) {
-      incentive += i.incentiveAmt;
+      incentive += i.incentiveAmt * i.qty;
       value += i.value;
       products.add(SoldProductModel.fromEntity(i).toJson());
     }
@@ -59,12 +62,13 @@ class BillModel extends Bill {
       'fileName': fileName,
       'isPaid': isPaid,
       'uploadDate': FieldValue.serverTimestamp(),
-      'billStatus': billStatus,
+      'billStatus': billStatus.name,
       'remarks': remarks,
       'spotName': spotName,
       'forSpot': forSpot,
       'totalBillIncentive': incentive,
       'totalSaleValue': value,
+      'transactionId': transactionId,
     };
   }
 
@@ -84,6 +88,7 @@ class BillModel extends Bill {
       forSpot: bill.forSpot,
       spotName: bill.spotName,
       totalSaleValue: bill.totalSaleValue,
+      transactionId: bill.transactionId,
     );
   }
 
@@ -103,6 +108,7 @@ class BillModel extends Bill {
       totalBillIncentive: bill.totalBillIncentive,
       totalSaleValue: bill.totalSaleValue,
       uploadDate: bill.uploadDate,
+      transactionId: bill.transactionId,
     );
   }
 
@@ -114,13 +120,14 @@ class BillModel extends Bill {
     DateTime? uploadDate,
     String? invoiceUrl,
     String? fileName,
-    int? billStatus,
+    BillStatus? billStatus,
     String? remarks,
     String? approvedBy,
     double? totalBillIncentive,
     bool? forSpot,
     String? spotName,
     double? totalSaleValue,
+    String? transactionId,
   }) {
     return BillModel(
       invoiceId: invoiceId ?? this.invoiceId,
@@ -137,6 +144,7 @@ class BillModel extends Bill {
       forSpot: forSpot ?? this.forSpot,
       spotName: spotName ?? this.spotName,
       totalSaleValue: totalSaleValue ?? this.totalSaleValue,
+      transactionId: transactionId ?? this.transactionId,
     );
   }
 }

@@ -8,8 +8,12 @@ class PromoterDashboardLoading extends PromoterDashboardState {}
 
 class PromoterDashboardLoaded extends PromoterDashboardState {
   final PromoterDashboard promoterDashboard;
+  final bool isRefreshing;
 
-  PromoterDashboardLoaded({required this.promoterDashboard});
+  PromoterDashboardLoaded({
+    required this.promoterDashboard,
+    this.isRefreshing = false,
+  });
 }
 
 class PromoterDashboardError extends PromoterDashboardState {

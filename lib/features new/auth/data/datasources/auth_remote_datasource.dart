@@ -39,7 +39,7 @@ class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
         ifsc: newUser.ifsc,
         upi: newUser.upi,
         isEmployee: newUser.isEmployee,
-        incentiveName: newUser.incentiveName,
+        incentiveId: newUser.incentiveId,
       );
       await firestore
           .collection('users')

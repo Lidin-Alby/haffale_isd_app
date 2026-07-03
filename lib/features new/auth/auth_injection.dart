@@ -17,7 +17,7 @@ void initAuth(GetIt sl) {
   sl.registerLazySingleton(() => WatchAuth(sl()));
   sl.registerLazySingleton(() => SignOut(sl()));
 
-  sl.registerFactory(() => AuthBloc(sl(), sl()));
+  sl.registerLazySingleton(() => AuthBloc(sl(), sl()));
 
   sl.registerFactory(() => LoginCubit(sl()));
   sl.registerLazySingleton(() => Login(sl()));
