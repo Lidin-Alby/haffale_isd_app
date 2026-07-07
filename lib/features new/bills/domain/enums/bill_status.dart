@@ -1,1 +1,1 @@
-enum BillStatus { pending, approved, rejected }
+enum BillStatus { pending, approved, rejected, paid }

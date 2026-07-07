@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:isd_application/core/constants/my_font.dart';
+import 'package:isd_application/features%20new/auth/domain/validators/signup_validator.dart';
 import 'package:isd_application/features%20new/auth/presentation/cubits/login_cubit.dart';
+import 'package:isd_application/features%20new/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:isd_application/shared/widgets/my_container.dart';
 import 'package:isd_application/shared/widgets/my_text_field.dart';
 
@@ -26,12 +28,14 @@ class _LoginContainerState extends State<LoginContainer> {
             controller: emailController,
             placeholder: '',
             label: 'Email',
+            validator: (value) => SignupValidator.email(value),
           ),
           SizedBox(height: 16),
           MyTextField(
             controller: passwordController,
             placeholder: '',
             label: 'Password',
+            validator: (value) => SignupValidator.password(value),
           ),
 
           Align(
@@ -42,7 +46,13 @@ class _LoginContainerState extends State<LoginContainer> {
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 foregroundColor: Color(0xff434654),
               ),
-              onPressed: () {},
+              onPressed:
+                  () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ForgotPasswordScreen(),
+                    ),
+                  ),
               child: Text('Forgot Password?'),
             ),
           ),

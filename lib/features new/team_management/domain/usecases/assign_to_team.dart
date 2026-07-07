@@ -5,7 +5,11 @@ class AssignToTeam {
   final TeamRepository repository;
 
   AssignToTeam(this.repository);
-  Future<Result<void>> call(List<String> uids, String teamId) {
-    return repository.assignToTeam(uids, teamId);
+  Future<Result<void>> call(
+    List<String> uids,
+    String teamId,
+    String managerName,
+  ) {
+    return repository.assignToTeam(uids, teamId, managerName);
   }
 }

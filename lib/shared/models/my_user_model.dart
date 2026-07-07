@@ -18,10 +18,12 @@ class MyUserModel extends MyUser {
     required super.ifsc,
     required super.upi,
     required super.isEmployee,
-    super.bills,
+    // super.bills,
     super.incentiveId,
     super.lowerCaseName,
     super.teamId,
+    super.incentiveName,
+    super.managerName,
   });
 
   factory MyUserModel.fromJson(json) {
@@ -46,6 +48,8 @@ class MyUserModel extends MyUser {
       isEmployee: json['isEmployee'] ?? false,
       lowerCaseName: json['lowerCaseName'],
       teamId: json['teamId'],
+      incentiveName: json['incentiveName'],
+      managerName: json['managerName'],
     );
   }
   factory MyUserModel.fromEntity(MyUser user) {
@@ -68,6 +72,8 @@ class MyUserModel extends MyUser {
       isEmployee: user.isEmployee,
       lowerCaseName: user.fullName.toLowerCase(),
       teamId: user.teamId,
+      incentiveName: user.incentiveName,
+      managerName: user.managerName,
     );
   }
   Map<String, dynamic> toJson() {
@@ -81,7 +87,7 @@ class MyUserModel extends MyUser {
       'state': state,
       'shopName': shopName,
       'employeeId': employeeId,
-      'incentiveName': incentiveId,
+      'incentiveId': incentiveId,
       'bankName': bankName,
       'accountNo': accountNo,
       'ifsc': ifsc,
@@ -90,6 +96,8 @@ class MyUserModel extends MyUser {
       'isEmployee': isEmployee,
       'lowerCaseName': fullName.toLowerCase(),
       'teamId': teamId,
+      'incentiveName': incentiveName,
+      'managerName': managerName,
     };
   }
 
@@ -112,6 +120,8 @@ class MyUserModel extends MyUser {
     String? teamId,
     bool? isEmployee,
     List<Bill>? bills,
+    String? incentiveName,
+    String? managerName,
   }) {
     return MyUserModel(
       uid: uid,
@@ -126,13 +136,15 @@ class MyUserModel extends MyUser {
       employeeId: employeeId ?? this.employeeId,
       bankName: bankName ?? this.bankName,
       incentiveId: incentiveId ?? this.incentiveId,
-      bills: bills ?? this.bills,
+      // bills: bills ?? this.bills,
       accountNo: accountNo ?? this.accountNo,
       ifsc: ifsc ?? this.ifsc,
       upi: upi ?? this.upi,
       isEmployee: isEmployee ?? this.isEmployee,
-      lowerCaseName: fullName?.toLowerCase(),
-      teamId: teamId,
+      lowerCaseName: fullName ?? this.fullName.toLowerCase(),
+      teamId: teamId ?? this.teamId,
+      incentiveName: incentiveName ?? this.incentiveName,
+      managerName: managerName ?? this.managerName,
     );
   }
 
@@ -153,10 +165,12 @@ class MyUserModel extends MyUser {
       upi: upi,
       isEmployee: isEmployee,
       role: role,
-      bills: bills,
+      // bills: bills,
       incentiveId: incentiveId,
       lowerCaseName: fullName.toLowerCase(),
       teamId: teamId,
+      incentiveName: incentiveName,
+      managerName: managerName,
     );
   }
 }

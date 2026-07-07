@@ -1,13 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:isd_application/core/constants/my_font.dart';
-import 'package:isd_application/features%20new/incentive_assignment/presentation/bloc/assign_incentive_cubit.dart';
 import 'package:isd_application/shared/entities/my_user.dart';
 import 'package:isd_application/shared/widgets/my_container.dart';
 
 class PromoterWithCheckbox extends StatelessWidget {
-  const PromoterWithCheckbox({super.key, required this.promoter});
+  const PromoterWithCheckbox({
+    super.key,
+    required this.promoter,
+    required this.selected,
+    required this.assignedValue,
+    required this.onChanged,
+    required this.icon,
+  });
   final MyUser promoter;
+  final bool selected;
+  final String? assignedValue;
+  final IconData icon;
+  final Function(bool? value) onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -56,13 +65,11 @@ class PromoterWithCheckbox extends StatelessWidget {
                         spacing: 2,
 
                         children: [
-                          Icon(
-                            Icons.person_outline,
-                            size: 14,
-                            color: Color(0xff434654),
-                          ),
+                          Icon(icon, size: 14, color: Color(0xff434654)),
                           Text(
-                            'Unassigned',
+                            assignedValue == null || assignedValue == ''
+                                ? 'unassigned'
+                                : assignedValue!,
                             style: myFont.copyWith(
                               color: Color(0xff434654),
                               fontSize: 12,
@@ -77,20 +84,7 @@ class PromoterWithCheckbox extends StatelessWidget {
               ],
             ),
           ),
-          BlocBuilder<AssignIncentiveCubit, AssignIncentiveState>(
-            builder: (context, state) {
-              final isSelected = state.selectedUids.contains(promoter.uid);
-              return Checkbox(
-                value: isSelected,
-                onChanged: (value) {
-                  context.read<AssignIncentiveCubit>().toggle(promoter.uid);
-                  // if (!isSelected) {
-                  //   context.read<PromotersBloc>().add(SortListEvent(promoter));
-                  // }
-                },
-              );
-            },
-          ),
+          Checkbox(value: selected, onChanged: onChanged),
         ],
       ),
     );

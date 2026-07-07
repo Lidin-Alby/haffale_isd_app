@@ -1,25 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:isd_application/core/constants/my_font.dart';
+import 'package:isd_application/features%20new/auth/presentation/bloc/auth_bloc.dart';
 import 'package:isd_application/features%20new/bills/domain/entities/bill.dart';
 import 'package:isd_application/features%20new/bills/presentation/screens/bill_details_screen.dart';
+import 'package:isd_application/features%20new/bills/presentation/screens/bill_details_screen_manager.dart';
 import 'package:isd_application/features%20new/bills/presentation/screens/utils/bill_status_colors.dart';
+import 'package:isd_application/shared/entities/my_user.dart';
 
 class BillCard extends StatelessWidget {
-  const BillCard({super.key, required this.bill});
+  const BillCard({super.key, required this.bill, this.promoter});
   final Bill bill;
+  final MyUser? promoter;
 
   @override
   Widget build(BuildContext context) {
     bool isSpot = bill.forSpot;
-    var (fore, back) = BillStatusColors.getColor(bill.billStatus, bill.isPaid);
+    var (fore, back) = BillStatusColors.getColor(bill.billStatus);
 
     return InkWell(
       onTap: () {
+        final authState = context.read<AuthBloc>().state;
+        final role = authState is AuthSuccess ? authState.myUser.role : null;
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => BillDetailsScreen(bill: bill),
+            builder:
+                (context) =>
+                    role == Role.manager
+                        ? BillDetailsScreenManager(
+                          invoiceId: bill.invoiceId,
+                          promoter: promoter!,
+                        )
+                        : BillDetailsScreen(bill: bill),
           ),
         );
       },
@@ -92,9 +106,7 @@ class BillCard extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: Text(
-                                  bill.isPaid
-                                      ? 'PAID'
-                                      : bill.billStatus.name.toUpperCase(),
+                                  bill.billStatus.name.toUpperCase(),
                                   style: myFont.copyWith(
                                     fontSize: 10,
                                     color: fore,

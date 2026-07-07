@@ -4,9 +4,11 @@ import 'package:get_it/get_it.dart';
 import 'package:isd_application/features%20new/auth/auth_injection.dart';
 import 'package:isd_application/features%20new/bills/bill_injection.dart';
 import 'package:isd_application/features%20new/dashboard_admin/dashboard_admin_injection.dart';
+import 'package:isd_application/features%20new/dashboard_manager/manager_dashboard_injection.dart';
 import 'package:isd_application/features%20new/dashboard_promoter/promoter_dashboard_injection.dart';
 import 'package:isd_application/features%20new/incentive_assignment/assign_incentive_injection.dart';
 import 'package:isd_application/features%20new/incentives/incentive_injection.dart';
+import 'package:isd_application/features%20new/promoters/promoter_injection.dart';
 import 'package:isd_application/features%20new/team_management/team_management_injection.dart';
 import 'package:isd_application/features%20new/user_management/user_management_injection.dart';
 
@@ -22,4 +24,6 @@ Future<void> initDependencies() async {
   initAssignIncentive(sl);
   initBill(sl);
   initTeamManagement(sl);
+  initPromoters(sl);
+  initManagerDashboard(sl);
 }

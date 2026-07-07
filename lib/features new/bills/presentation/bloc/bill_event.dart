@@ -8,9 +8,23 @@ class FetchBillsEvent extends BillEvent {
   FetchBillsEvent({required this.uid});
 }
 
-class FetchBillDetailsEvent extends BillEvent {
+class UpdateBillStatusEvent extends BillEvent {
   final String uid;
   final String invoiceId;
+  final BillStatus newStatus;
+  final String? remarks;
 
-  FetchBillDetailsEvent({required this.uid, required this.invoiceId});
+  UpdateBillStatusEvent({
+    required this.invoiceId,
+    required this.newStatus,
+    required this.uid,
+    this.remarks,
+  });
 }
+
+// class FetchBillDetailsEvent extends BillEvent {
+//   final String uid;
+//   final String invoiceId;
+
+//   FetchBillDetailsEvent({required this.uid, required this.invoiceId});
+// }

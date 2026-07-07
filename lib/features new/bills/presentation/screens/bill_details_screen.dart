@@ -5,8 +5,11 @@ import 'package:isd_application/core/constants/my_font.dart';
 import 'package:isd_application/core/di/injection_container.dart';
 import 'package:isd_application/features%20new/auth/presentation/bloc/auth_bloc.dart';
 import 'package:isd_application/features%20new/bills/domain/entities/bill.dart';
+import 'package:isd_application/features%20new/bills/domain/enums/bill_status.dart';
 import 'package:isd_application/features%20new/bills/presentation/cubit/delete_bill_cubit.dart';
 import 'package:isd_application/features%20new/bills/presentation/screens/utils/bill_status_colors.dart';
+import 'package:isd_application/features%20new/bills/presentation/screens/widgets/if_paid_container.dart';
+import 'package:isd_application/features%20new/bills/presentation/screens/widgets/if_spot_container.dart';
 import 'package:isd_application/features%20new/bills/presentation/screens/widgets/invoice_preview_widget.dart';
 import 'package:isd_application/features%20new/bills/presentation/screens/widgets/row_with_four.dart';
 import 'package:isd_application/features%20new/bills/presentation/screens/widgets/row_with_two.dart';
@@ -35,7 +38,7 @@ class _BillDetailsScreenState extends State<BillDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    var (fore, back) = BillStatusColors.getColor(bill.billStatus, bill.isPaid);
+    var (fore, back) = BillStatusColors.getColor(bill.billStatus);
     return Scaffold(
       appBar: AppBar(title: Text('Bill Details')),
       body: SingleChildScrollView(
@@ -81,46 +84,7 @@ class _BillDetailsScreenState extends State<BillDetailsScreen> {
                     ],
                   ),
                 ),
-              if (bill.forSpot)
-                Container(
-                  padding: EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Color(0xffDBE1FF),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Color(0xffB4C5F8)),
-                  ),
-                  child: Row(
-                    spacing: 16,
-                    children: [
-                      Icon(Icons.stars, color: Color(0xff1A56DB), size: 36),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'SUBMISSION CATEGORY',
-                            style: myFont.copyWith(
-                              color: Color(0xff2C3F71),
-                              fontWeight: FontWeight.w500,
-                              fontSize: 12,
-                            ),
-                          ),
-                          Text(
-                            'Spot Submission',
-                            style: myFont.copyWith(
-                              color: Color(0xff00174D),
-                              fontWeight: FontWeight.w600,
-                              fontSize: 20,
-                            ),
-                          ),
-                          Text(
-                            'Submitted for: ${bill.spotName}',
-                            style: myFont.copyWith(color: Color(0xff00174D)),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
+              if (bill.forSpot) IfSpotContainer(spotName: bill.spotName!),
               Container(
                 padding: EdgeInsets.all(24),
                 decoration: BoxDecoration(
@@ -164,9 +128,7 @@ class _BillDetailsScreenState extends State<BillDetailsScreen> {
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
-                                bill.isPaid
-                                    ? 'PAID'
-                                    : bill.billStatus.name.toUpperCase(),
+                                bill.billStatus.name.toUpperCase(),
                                 style: myFont.copyWith(
                                   fontWeight: FontWeight.w500,
                                   color: fore,
@@ -281,26 +243,9 @@ class _BillDetailsScreenState extends State<BillDetailsScreen> {
                 ),
               ),
               InvoicePreviewWidget(invoiceUrl: bill.invoiceUrl!),
-              if (bill.isPaid)
-                Container(
-                  padding: EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Color(0xffE1E3E4),
-                    border: Border.all(color: Color(0xff737686)),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Column(
-                    spacing: 8,
-                    children: [
-                      RowWithTwo(
-                        title: 'TRANSACTION ID',
-                        value: bill.transactionId.toString(),
-                      ),
-                      RowWithTwo(title: 'PAYMENT STATUS', value: 'Deposited'),
-                    ],
-                  ),
-                ),
-              if (!bill.isPaid)
+              if (bill.billStatus == BillStatus.paid)
+                IfPaidContainer(transactionId: bill.transactionId.toString()),
+              if (bill.billStatus != BillStatus.paid)
                 BlocProvider(
                   create: (context) => sl<DeleteBillCubit>(),
                   child: BlocConsumer<DeleteBillCubit, DeleteBillState>(

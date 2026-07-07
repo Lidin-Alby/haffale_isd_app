@@ -6,14 +6,17 @@ class MyContainer extends StatelessWidget {
     required this.child,
     this.height,
     this.padding = 24,
+    this.width,
   });
   final Widget child;
   final double? height;
+  final double? width;
   final double padding;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
+      width: width,
       height: height,
       child: Material(
         color: Colors.white,

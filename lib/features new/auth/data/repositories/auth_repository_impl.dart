@@ -51,4 +51,16 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> signOut() {
     return remoteDatasource.signOut();
   }
+
+  @override
+  Future<Result<void>> resetPassword(String email) async {
+    try {
+      await remoteDatasource.resetPassword(email);
+      return Success(null);
+    } on ServerException catch (e) {
+      return Error(ServerFailure(message: e.message));
+    } catch (e) {
+      return Error(ServerFailure(message: e.toString()));
+    }
+  }
 }

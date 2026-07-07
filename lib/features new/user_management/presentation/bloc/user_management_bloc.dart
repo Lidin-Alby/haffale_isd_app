@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:isd_application/core/utils/result.dart';
+import 'package:isd_application/features%20new/dashboard_admin/presentation/bloc/dashboard_admin_bloc.dart';
 import 'package:isd_application/features%20new/team_management/domain/entities/team.dart';
 import 'package:isd_application/features%20new/team_management/presentation/bloc/team_bloc.dart';
 import 'package:isd_application/features%20new/user_management/domain/usecases/get_all_users.dart';
@@ -14,8 +15,13 @@ class UserManagementBloc
   final GetAllUsers getAllUsers;
   final UpdateUserRole _updateUserRole;
   final TeamBloc _teamBloc;
-  UserManagementBloc(this.getAllUsers, this._updateUserRole, this._teamBloc)
-    : super(UserManagementInitial()) {
+  final DashboardAdminBloc _adminBloc;
+  UserManagementBloc(
+    this.getAllUsers,
+    this._updateUserRole,
+    this._teamBloc,
+    this._adminBloc,
+  ) : super(UserManagementInitial()) {
     on<FetchAllUsersEvent>(_onFetchAllUsersEvent);
     on<UpdateRoleEvent>(_onUpdateRole);
   }
@@ -61,5 +67,6 @@ class UserManagementBloc
     if (event.oldRole == Role.manager) {
       _teamBloc.add(DeleteTeamEvent(event.teamId));
     }
+    _adminBloc.add(FetchDashboardAdminStats());
   }
 }

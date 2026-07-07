@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:isd_application/core/errors/exception.dart';
 import 'package:isd_application/features%20new/bills/data/models/bill_model.dart';
+import 'package:isd_application/features%20new/bills/domain/enums/bill_status.dart';
 import 'package:isd_application/features%20new/dashboard_promoter/domain/entites/promoter_dashboard.dart';
 import 'package:isd_application/features%20new/dashboard_promoter/domain/entites/promoter_dsahboard_stat.dart';
 
@@ -49,22 +50,43 @@ class PromoterDashboardRemoteDatasourceImpl
         spotDateQuery.aggregate(sum('totalBillIncentive')).get(),
         spotDateQuery.aggregate(sum('totalSaleValue')).get(),
         selfQuery
-            .where('billStatus', isEqualTo: -1)
+            .where('billStatus', isEqualTo: BillStatus.pending.name)
             .where('soldDate', isGreaterThanOrEqualTo: startDate)
             .where('soldDate', isLessThanOrEqualTo: endDate)
             .count()
             .get(),
-        selfQuery.where('billStatus', isEqualTo: 0).count().get(),
-        selfQuery.where('billStatus', isEqualTo: 1).count().get(),
-        selfQuery.where('isPaid', isEqualTo: true).count().get(),
-        selfQuery.where('isPaid', isEqualTo: false).count().get(),
+        selfQuery
+            .where('billStatus', isEqualTo: BillStatus.rejected.name)
+            .count()
+            .get(),
+        selfQuery
+            .where('billStatus', isEqualTo: BillStatus.approved.name)
+            .count()
+            .get(),
+        selfQuery
+            .where('billStatus', isEqualTo: BillStatus.paid.name)
+            .count()
+            .get(),
 
-        spotQuery.where('billStatus', isEqualTo: -1).count().get(),
-        spotQuery.where('billStatus', isEqualTo: 0).count().get(),
-        spotQuery.where('billStatus', isEqualTo: 1).count().get(),
-        spotQuery.where('isPaid', isEqualTo: true).count().get(),
-        spotQuery.where('isPaid', isEqualTo: false).count().get(),
+        // selfQuery.where('billStatus', isEqualTo: bi).count().get(),
+        spotQuery
+            .where('billStatus', isEqualTo: BillStatus.pending.name)
+            .count()
+            .get(),
+        spotQuery
+            .where('billStatus', isEqualTo: BillStatus.rejected.name)
+            .count()
+            .get(),
+        spotQuery
+            .where('billStatus', isEqualTo: BillStatus.approved.name)
+            .count()
+            .get(),
+        spotQuery
+            .where('billStatus', isEqualTo: BillStatus.paid.name)
+            .count()
+            .get(),
 
+        // spotQuery.where('isPaid', isEqualTo: false).count().get(),
         selfDateQuery.get(),
         spotDateQuery.get(),
       ]);
@@ -78,19 +100,18 @@ class PromoterDashboardRemoteDatasourceImpl
         AggregateQuerySnapshot selfRejectedCountSnap,
         AggregateQuerySnapshot selfApprovedCountSnap,
         AggregateQuerySnapshot selfPaidCountSnap,
-        AggregateQuerySnapshot selfunPaidCountSnap,
 
+        // AggregateQuerySnapshot selfunPaidCountSnap,
         AggregateQuerySnapshot spotPendingCountSnap,
         AggregateQuerySnapshot spotRejectedCountSnap,
         AggregateQuerySnapshot spotApprovedCountSnap,
         AggregateQuerySnapshot spotPaidCountSnap,
-        AggregateQuerySnapshot spotunPaidCountSnap,
 
+        // AggregateQuerySnapshot spotunPaidCountSnap,
         QuerySnapshot selfMonthBillsSnap,
         QuerySnapshot spotMonthBillsSnap,
       ] = results as List<dynamic>;
       PromoterDashboardStat self = PromoterDashboardStat(
-        unPaidCount: selfunPaidCountSnap.count ?? 0,
         approvedCount: selfApprovedCountSnap.count ?? 0,
         paidCount: selfPaidCountSnap.count ?? 0,
         pendingCount: selfPendingCountSnap.count ?? 0,
@@ -104,7 +125,7 @@ class PromoterDashboardRemoteDatasourceImpl
                 .toList(),
       );
       PromoterDashboardStat spot = PromoterDashboardStat(
-        unPaidCount: spotunPaidCountSnap.count ?? 0,
+        // unPaidCount: spotunPaidCountSnap.count ?? 0,
         approvedCount: spotApprovedCountSnap.count ?? 0,
         paidCount: spotPaidCountSnap.count ?? 0,
         pendingCount: spotPendingCountSnap.count ?? 0,

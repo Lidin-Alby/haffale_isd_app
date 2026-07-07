@@ -6,6 +6,7 @@ import 'package:isd_application/core/utils/result.dart';
 import 'package:isd_application/features%20new/bills/data/datasources/bill_remote_datasource.dart';
 import 'package:isd_application/features%20new/bills/data/models/bill_model.dart';
 import 'package:isd_application/features%20new/bills/domain/entities/bill.dart';
+import 'package:isd_application/features%20new/bills/domain/enums/bill_status.dart';
 import 'package:isd_application/features%20new/bills/domain/repositories/bill_repository.dart';
 
 class BillRepositoryImpl implements BillRepository {
@@ -63,6 +64,28 @@ class BillRepositoryImpl implements BillRepository {
   Future<Result<void>> deleteBill(String uid, String invoiceId) async {
     try {
       await remoteDatasource.deleteBill(uid, invoiceId);
+      return Success(null);
+    } on ServerException catch (e) {
+      return Error(ServerFailure(message: e.message));
+    } catch (e) {
+      return Error(UnexpectedFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  Future<Result<void>> updateBillStatus(
+    String uid,
+    String invoiceId,
+    BillStatus newStatus,
+    String? remarks,
+  ) async {
+    try {
+      await remoteDatasource.updateBillStatus(
+        uid,
+        invoiceId,
+        newStatus,
+        remarks,
+      );
       return Success(null);
     } on ServerException catch (e) {
       return Error(ServerFailure(message: e.message));

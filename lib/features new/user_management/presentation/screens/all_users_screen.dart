@@ -15,7 +15,8 @@ class AllUsersScreen extends StatefulWidget {
 }
 
 class _AllUsersScreenState extends State<AllUsersScreen> {
-  final TextEditingController _searchController = TextEditingController();
+  ValueNotifier<String> searchQueryNotifier = ValueNotifier('');
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -37,69 +38,93 @@ class _AllUsersScreenState extends State<AllUsersScreen> {
                   return Column(
                     children: [
                       MyTextField(
-                        controller: _searchController,
                         placeholder: 'Search',
+                        onChanged: (value) {
+                          searchQueryNotifier.value = value;
+                        },
                       ),
                       SizedBox(height: 24),
                       Expanded(
-                        child: ListView.builder(
-                          itemCount: myUsers.length,
-                          itemBuilder: (context, index) {
-                            MyUser myUser = myUsers[index];
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 16.0),
-                              child: MyContainer(
-                                child: Row(
-                                  children: [
-                                    Column(
-                                      spacing: 6,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                        child: ValueListenableBuilder(
+                          valueListenable: searchQueryNotifier,
+                          builder: (context, value, child) {
+                            final filtered =
+                                myUsers
+                                    .where(
+                                      (element) => element.lowerCaseName!
+                                          .contains(value),
+                                    )
+                                    .toList();
+                            if (filtered.isEmpty) {
+                              return Center(child: Text('No user found'));
+                            }
+                            return ListView.builder(
+                              itemCount: filtered.length,
+                              itemBuilder: (context, index) {
+                                MyUser myUser = filtered[index];
+                                return Padding(
+                                  key: ValueKey(myUser.uid),
+                                  padding: const EdgeInsets.only(bottom: 16.0),
+                                  child: MyContainer(
+                                    child: Row(
                                       children: [
-                                        Text(
-                                          myUser.fullName,
-                                          style: myFont.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 16,
-                                          ),
+                                        Column(
+                                          spacing: 6,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              myUser.fullName,
+                                              style: myFont.copyWith(
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: 16,
+                                              ),
+                                            ),
+                                            Text(myUser.email),
+                                          ],
                                         ),
-                                        Text(myUser.email),
+                                        Spacer(),
+                                        DropdownButton(
+                                          value: myUser.role,
+                                          items:
+                                              Role.values
+                                                  .map(
+                                                    (e) => DropdownMenuItem(
+                                                      value: e,
+                                                      child: Text(e.name),
+                                                    ),
+                                                  )
+                                                  .toList(),
+                                          onChanged:
+                                              uid == myUser.uid
+                                                  ? null
+                                                  : (value) {
+                                                    context
+                                                        .read<
+                                                          UserManagementBloc
+                                                        >()
+                                                        .add(
+                                                          UpdateRoleEvent(
+                                                            name:
+                                                                myUser.fullName,
+                                                            oldRole:
+                                                                myUser.role!,
+                                                            uid: myUser.uid,
+                                                            updateRole:
+                                                                value as Role,
+                                                            teamId:
+                                                                myUser.teamId
+                                                                    .toString(),
+                                                          ),
+                                                        );
+                                                  },
+                                        ),
+                                        // Checkbox(value: true, onChanged: (value) {}),
                                       ],
                                     ),
-                                    Spacer(),
-                                    DropdownButton(
-                                      value: myUser.role,
-                                      items:
-                                          Role.values
-                                              .map(
-                                                (e) => DropdownMenuItem(
-                                                  value: e,
-                                                  child: Text(e.name),
-                                                ),
-                                              )
-                                              .toList(),
-                                      onChanged:
-                                          uid == myUser.uid
-                                              ? null
-                                              : (value) {
-                                                context
-                                                    .read<UserManagementBloc>()
-                                                    .add(
-                                                      UpdateRoleEvent(
-                                                        name: myUser.fullName,
-                                                        oldRole: myUser.role!,
-                                                        uid: myUser.uid,
-                                                        updateRole:
-                                                            value as Role,
-                                                        teamId: myUser.teamId!,
-                                                      ),
-                                                    );
-                                              },
-                                    ),
-                                    // Checkbox(value: true, onChanged: (value) {}),
-                                  ],
-                                ),
-                              ),
+                                  ),
+                                );
+                              },
                             );
                           },
                         ),

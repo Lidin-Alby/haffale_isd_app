@@ -6,7 +6,7 @@ import 'package:isd_application/features%20new/dashboard_admin/presentation/bloc
 import 'package:isd_application/features%20new/dashboard_admin/presentation/screens/widgets/dashboard_card.dart';
 import 'package:isd_application/features%20new/incentives/presentation/screens/incentives_screen.dart';
 import 'package:isd_application/features%20new/incentive_assignment/presentation/screens/assign_incentive_screen.dart';
-import 'package:isd_application/features%20new/team_management/presentation/screens/team_list_screen.dart';
+import 'package:isd_application/features%20new/team_management/presentation/screens/assign_team_screen.dart';
 import 'package:isd_application/features%20new/user_management/presentation/screens/all_users_screen.dart';
 import 'package:isd_application/shared/widgets/my_drawer.dart';
 
@@ -136,7 +136,7 @@ class AdminDashboard extends StatelessWidget {
                             () => Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => TeamListScreen(),
+                                builder: (context) => AssignTeamScreen(),
                               ),
                             ),
                         head: Container(

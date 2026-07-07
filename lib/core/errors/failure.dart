@@ -11,3 +11,10 @@ class ServerFailure extends Failure {
 class UnexpectedFailure extends Failure {
   UnexpectedFailure({required super.message});
 }
+
+class ValidationFailure extends Failure {
+  final Map<String, String> fieldErrors;
+
+  ValidationFailure(this.fieldErrors)
+    : super(message: fieldErrors.values.first);
+}

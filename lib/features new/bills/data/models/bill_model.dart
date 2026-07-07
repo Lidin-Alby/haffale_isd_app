@@ -11,7 +11,6 @@ class BillModel extends Bill {
     required super.soldDate,
     super.fileName,
     super.invoiceUrl,
-    super.isPaid,
     super.billStatus,
     super.remarks,
     super.uploadDate,
@@ -31,7 +30,7 @@ class BillModel extends Bill {
       soldProducts:
           soldProducts.map((e) => SoldProductModel.fromJson(e)).toList(),
       invoiceUrl: json['invoiceUrl'],
-      isPaid: json['isPaid'],
+      // isPaid: json['isPaid'],
       uploadDate: (json['uploadDate'] as Timestamp).toDate(),
       fileName: json['fileName'],
       billStatus: BillStatus.values.byName(json['billStatus']),
@@ -60,7 +59,7 @@ class BillModel extends Bill {
       'soldDate': soldDate,
       'invoiceUrl': invoiceUrl,
       'fileName': fileName,
-      'isPaid': isPaid,
+      // 'isPaid': isPaid,
       'uploadDate': FieldValue.serverTimestamp(),
       'billStatus': billStatus.name,
       'remarks': remarks,
@@ -81,7 +80,7 @@ class BillModel extends Bill {
       billStatus: bill.billStatus,
       fileName: bill.fileName,
       invoiceUrl: bill.invoiceUrl,
-      isPaid: bill.isPaid,
+      // isPaid: bill.isPaid,
       remarks: bill.remarks,
       totalBillIncentive: bill.totalBillIncentive,
       uploadDate: bill.uploadDate,
@@ -102,7 +101,7 @@ class BillModel extends Bill {
       fileName: bill.fileName,
       forSpot: bill.forSpot,
       invoiceUrl: bill.invoiceUrl,
-      isPaid: bill.isPaid,
+      // isPaid: bill.isPaid,
       remarks: bill.remarks,
       spotName: bill.spotName,
       totalBillIncentive: bill.totalBillIncentive,
@@ -112,6 +111,7 @@ class BillModel extends Bill {
     );
   }
 
+  @override
   BillModel copyWith({
     String? invoiceId,
     List<SoldProduct>? soldProducts,
@@ -137,7 +137,7 @@ class BillModel extends Bill {
       billStatus: billStatus ?? this.billStatus,
       fileName: fileName ?? this.fileName,
       invoiceUrl: invoiceUrl ?? this.invoiceUrl,
-      isPaid: isPaid ?? this.isPaid,
+      // isPaid: isPaid ?? this.isPaid,
       remarks: remarks ?? this.remarks,
       totalBillIncentive: totalBillIncentive ?? this.totalBillIncentive,
       uploadDate: uploadDate ?? this.uploadDate,

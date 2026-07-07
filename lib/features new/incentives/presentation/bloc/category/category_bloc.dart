@@ -36,7 +36,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
   ) async {
     final current = state;
     if (current is CategoryLoaded) {
-      emit(CategoryLoaded([...current.categories, event.category]));
+      emit(CategoryLoaded([...current.categories, ...event.categories]));
       _incentiveBloc.add(UpdateCategoryCount(event.incentiveId));
     }
   }

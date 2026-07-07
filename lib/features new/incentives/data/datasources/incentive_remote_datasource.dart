@@ -3,6 +3,7 @@ import 'package:isd_application/core/errors/exception.dart';
 import 'package:isd_application/features%20new/incentives/data/models/category_model.dart';
 import 'package:isd_application/features%20new/incentives/data/models/incentive_model.dart';
 import 'package:isd_application/features%20new/incentives/data/models/product_model.dart';
+import 'package:isd_application/features%20new/incentives/domain/usecases/parse_categories_from_csv.dart';
 
 abstract class IncentiveRemoteDatasource {
   Future<List<IncentiveModel>> getIncentives();
@@ -22,6 +23,10 @@ abstract class IncentiveRemoteDatasource {
     String incentiveId,
     String categoryId,
     ProductModel product,
+  );
+  Future<void> saveCategoriesAndProducts(
+    List<ParsedCategory> data,
+    String incentiveId,
   );
 }
 
@@ -87,14 +92,13 @@ class IncentiveRemoteDatasourrceImpl implements IncentiveRemoteDatasource {
     String categoryId,
   ) async {
     try {
-      final productSnapshot =
-          await firestore
-              .collection('incentives')
-              .doc(incentiveId)
-              .collection('categories')
-              .doc(categoryId)
-              .collection('products')
-              .get();
+      final categoryRef = firestore
+          .collection('incentives')
+          .doc(incentiveId)
+          .collection('categories')
+          .doc(categoryId);
+
+      final productSnapshot = await categoryRef.collection('products').get();
       final docs = productSnapshot.docs;
       return docs.map((doc) => ProductModel.fromJson(doc.data())).toList();
     } catch (e) {
@@ -173,6 +177,38 @@ class IncentiveRemoteDatasourrceImpl implements IncentiveRemoteDatasource {
           .doc(product.id);
       await docRef.set(product.toJson());
       return product;
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<void> saveCategoriesAndProducts(
+    List<ParsedCategory> data,
+    String incentiveId,
+  ) async {
+    try {
+      final batch = firestore.batch();
+      for (var d in data) {
+        final categoryRef =
+            firestore
+                .collection('incentives')
+                .doc(incentiveId)
+                .collection('categories')
+                .doc();
+        final model = CategoryModel.fromEntity(
+          d.category.copyWith(id: categoryRef.id),
+        );
+        batch.set(categoryRef, model.toJson());
+        for (final product in d.products) {
+          final productRef = categoryRef.collection('products').doc();
+          final productModel = ProductModel.fromEntity(
+            product.copyWith(id: productRef.id),
+          );
+          batch.set(productRef, productModel.toJson());
+        }
+      }
+      await batch.commit();
     } catch (e) {
       throw ServerException(message: e.toString());
     }

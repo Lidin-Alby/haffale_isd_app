@@ -7,7 +7,7 @@ class AddCategoryInitial extends AddCategoryState {}
 class AddCategoryProcessing extends AddCategoryState {}
 
 class AddCategorySuccess extends AddCategoryState {
-  final Category category;
+  final Category? category;
 
   AddCategorySuccess(this.category);
 }

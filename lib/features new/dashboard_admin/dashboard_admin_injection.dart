@@ -6,7 +6,7 @@ import 'package:isd_application/features%20new/dashboard_admin/domain/usecases/g
 import 'package:isd_application/features%20new/dashboard_admin/presentation/bloc/dashboard_admin_bloc.dart';
 
 void initDasboardAdmin(GetIt sl) {
-  sl.registerFactory(() => DashboardAdminBloc(getDashboardStats: sl()));
+  sl.registerLazySingleton(() => DashboardAdminBloc(getDashboardStats: sl()));
 
   sl.registerLazySingleton(() => GetDashboardStats(sl()));
   sl.registerLazySingleton<DashboardRepository>(

@@ -1,1 +1,0 @@
-enum BillSort { paid, date }

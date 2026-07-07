@@ -16,7 +16,7 @@ class DashboardRemoteDatasourceImpl implements DashboardRemoteDatasource {
       final results = await Future.wait([
         firestore
             .collection('users')
-            .where('role', isEqualTo: 'promoter')
+            .where('role', isEqualTo: 'user')
             .count()
             .get(),
         firestore

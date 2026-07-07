@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:isd_application/core/utils/result.dart';
 import 'package:isd_application/features%20new/bills/domain/entities/bill.dart';
+import 'package:isd_application/features%20new/bills/domain/enums/bill_status.dart';
 
 abstract class BillRepository {
   Future<Result<List<Bill>>> getBills(String uid);
@@ -13,4 +14,10 @@ abstract class BillRepository {
     Function(double progress) onProgress,
   );
   Future<Result<void>> deleteBill(String uid, String invoiceId);
+  Future<Result<void>> updateBillStatus(
+    String uid,
+    String invoiceId,
+    BillStatus newStatus,
+    String? remarks,
+  );
 }

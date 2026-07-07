@@ -10,9 +10,9 @@ class FetchCategoryEvent extends CategoryEvent {
 
 class AppendCategoryEvent extends CategoryEvent {
   final String incentiveId;
-  final Category category;
+  final List<Category> categories;
 
-  AppendCategoryEvent({required this.category, required this.incentiveId});
+  AppendCategoryEvent({required this.categories, required this.incentiveId});
 }
 
 class UpdateProductCountEvent extends CategoryEvent {

@@ -39,6 +39,8 @@ class _MyDateFieldState extends State<MyDateField> {
           ),
 
         TextField(
+          showCursor: false,
+          readOnly: true,
           controller: dateController,
           onTap: () async {
             final date = await showDatePicker(

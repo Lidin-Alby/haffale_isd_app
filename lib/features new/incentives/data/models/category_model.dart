@@ -7,13 +7,19 @@ class CategoryModel extends Category {
   factory CategoryModel.fromJson(json, int productCount) {
     return CategoryModel(
       productCount: productCount,
+      // productCount: json['productCount'] ?? 0,
       name: json['name'] ?? '',
       id: json['id'] ?? '',
     );
   }
 
   Map<String, dynamic> toJson() {
-    return {'id': id, 'name': name, 'modified': FieldValue.serverTimestamp()};
+    return {
+      'id': id,
+      'name': name,
+      'modified': FieldValue.serverTimestamp(),
+      'productCount': productCount,
+    };
   }
 
   factory CategoryModel.fromEntity(Category category) {

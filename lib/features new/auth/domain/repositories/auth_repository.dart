@@ -6,4 +6,5 @@ abstract class AuthRepository {
   Future<Result<MyUser>> login(String email, String password);
   Future<Result<MyUser>> signup(MyUser newUser, String password);
   Future<void> signOut();
+  Future<Result<void>> resetPassword(String email);
 }

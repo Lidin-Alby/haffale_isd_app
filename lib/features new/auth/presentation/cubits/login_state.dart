@@ -12,6 +12,12 @@ class LoginSuccess extends LoginState {
   LoginSuccess({required this.myUser});
 }
 
+class LoginValidationError extends LoginState {
+  final Map<String, String> fieldErrors;
+
+  LoginValidationError(this.fieldErrors);
+}
+
 class LoginError extends LoginState {
   final String? message;
 

@@ -18,10 +18,12 @@ class MyUser {
   final Role? role;
   final String ifsc;
   final String upi;
-  final List<Bill>? bills;
+  // final List<Bill>? bills;
   final bool isEmployee;
   final String? lowerCaseName;
   final String? teamId;
+  final String? incentiveName;
+  final String? managerName;
 
   MyUser({
     this.role = Role.user,
@@ -39,10 +41,12 @@ class MyUser {
     required this.accountNo,
     required this.ifsc,
     required this.upi,
-    this.bills,
+    // this.bills,
     required this.isEmployee,
     this.lowerCaseName,
     this.teamId,
+    this.incentiveName,
+    this.managerName,
   });
 
   MyUser copyWith({
@@ -63,6 +67,8 @@ class MyUser {
     List<Bill>? bills,
     String? teamId,
     bool? isEmployee,
+    String? incentiveName,
+    String? managerName,
   }) {
     return MyUser(
       uid: uid,
@@ -81,9 +87,11 @@ class MyUser {
       isEmployee: isEmployee ?? this.isEmployee,
       incentiveId: incentiveId ?? this.incentiveId,
       role: role ?? this.role,
-      bills: bills ?? this.bills,
+      // bills: bills ?? this.bills,
       lowerCaseName: fullName?.toLowerCase(),
       teamId: teamId ?? this.teamId,
+      incentiveName: incentiveName ?? this.incentiveName,
+      managerName: managerName ?? this.managerName,
     );
   }
 }

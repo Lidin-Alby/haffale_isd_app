@@ -7,8 +7,15 @@ import 'package:isd_application/features%20new/incentives/presentation/screens/w
 import 'package:isd_application/shared/widgets/my_button.dart';
 import 'package:isd_application/shared/widgets/my_text_field.dart';
 
-class IncentivesScreen extends StatelessWidget {
+class IncentivesScreen extends StatefulWidget {
   const IncentivesScreen({super.key});
+
+  @override
+  State<IncentivesScreen> createState() => _IncentivesScreenState();
+}
+
+class _IncentivesScreenState extends State<IncentivesScreen> {
+  ValueNotifier<String> searchQueryNotifier = ValueNotifier('');
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +37,13 @@ class IncentivesScreen extends StatelessWidget {
               child: Column(
                 spacing: 16,
                 children: [
-                  MyTextField(placeholder: 'Search', icon: Icon(Icons.search)),
+                  MyTextField(
+                    placeholder: 'Search',
+                    icon: Icon(Icons.search),
+                    onChanged: (value) {
+                      searchQueryNotifier.value = value;
+                    },
+                  ),
                   MyButton(
                     label: 'New Incentive',
                     onPressed:
@@ -42,42 +55,56 @@ class IncentivesScreen extends StatelessWidget {
                         ),
                     icon: Icon(Icons.add_circle_outline),
                   ),
-                  BlocProvider.value(
-                    value: sl<IncentiveBloc>()..add(FetchIncentivesEvent()),
-                    child: BlocBuilder<IncentiveBloc, IncentiveState>(
-                      builder: (context, state) {
-                        switch (state) {
-                          case IncentiveInitial():
-                            return Center(child: Text('Not Fetched'));
-                          case IncentiveLoading():
-                            return Center(child: CircularProgressIndicator());
+                  Expanded(
+                    child: BlocProvider.value(
+                      value: sl<IncentiveBloc>()..add(FetchIncentivesEvent()),
+                      child: BlocBuilder<IncentiveBloc, IncentiveState>(
+                        builder: (context, state) {
+                          switch (state) {
+                            case IncentiveInitial():
+                              return Center(child: Text('Not Fetched'));
+                            case IncentiveLoading():
+                              return Center(child: CircularProgressIndicator());
 
-                          case IncentiveLoaded(:var incentives):
-                            if (incentives.isEmpty) {
-                              return Expanded(
-                                child: Center(
-                                  child: Text('No incentives found'),
-                                ),
-                              );
-                            }
-                            return Expanded(
-                              child: ListView.builder(
-                                itemCount: incentives.length,
-                                itemBuilder: (context, index) {
-                                  final incentive = incentives[index];
-                                  return Padding(
-                                    padding: const EdgeInsets.only(
-                                      bottom: 16.0,
-                                    ),
-                                    child: IncentiveCard(incentive: incentive),
+                            case IncentiveLoaded(:var incentives):
+                              return ValueListenableBuilder(
+                                valueListenable: searchQueryNotifier,
+                                builder: (context, value, child) {
+                                  final filtered =
+                                      incentives
+                                          .where(
+                                            (element) => element.name
+                                                .toLowerCase()
+                                                .contains(value),
+                                          )
+                                          .toList();
+                                  if (filtered.isEmpty) {
+                                    return Center(
+                                      child: Text('No incentives found'),
+                                    );
+                                  }
+                                  return ListView.builder(
+                                    itemCount: filtered.length,
+                                    itemBuilder: (context, index) {
+                                      final incentive = filtered[index];
+                                      return Padding(
+                                        key: ValueKey(incentive.id),
+                                        padding: const EdgeInsets.only(
+                                          bottom: 16.0,
+                                        ),
+                                        child: IncentiveCard(
+                                          incentive: incentive,
+                                        ),
+                                      );
+                                    },
                                   );
                                 },
-                              ),
-                            );
-                          case IncentiveError(:var error):
-                            return Center(child: Text(error!));
-                        }
-                      },
+                              );
+                            case IncentiveError(:var error):
+                              return Center(child: Text(error!));
+                          }
+                        },
+                      ),
                     ),
                   ),
                 ],

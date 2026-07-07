@@ -4,11 +4,13 @@ import 'package:isd_application/features%20new/auth/data/datasources/auth_remote
 import 'package:isd_application/features%20new/auth/data/repositories/auth_repository_impl.dart';
 import 'package:isd_application/features%20new/auth/domain/repositories/auth_repository.dart';
 import 'package:isd_application/features%20new/auth/domain/usecases/login.dart';
+import 'package:isd_application/features%20new/auth/domain/usecases/password_reset.dart';
 import 'package:isd_application/features%20new/auth/domain/usecases/sign_out.dart';
 import 'package:isd_application/features%20new/auth/domain/usecases/signup.dart';
 import 'package:isd_application/features%20new/auth/domain/usecases/watch_auth.dart';
 import 'package:isd_application/features%20new/auth/presentation/bloc/auth_bloc.dart';
 import 'package:isd_application/features%20new/auth/presentation/cubits/login_cubit.dart';
+import 'package:isd_application/features%20new/auth/presentation/cubits/password_reset_cubit.dart';
 import 'package:isd_application/features%20new/auth/presentation/cubits/signup_cubit.dart';
 
 void initAuth(GetIt sl) {
@@ -27,4 +29,6 @@ void initAuth(GetIt sl) {
   sl.registerLazySingleton<AuthRemoteDatasource>(
     () => AuthRemoteDatasourceImpl(sl(), sl()),
   );
+  sl.registerFactory(() => PasswordResetCubit(sl()));
+  sl.registerLazySingleton(() => PasswordReset(sl()));
 }

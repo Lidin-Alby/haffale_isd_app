@@ -6,6 +6,7 @@ class TeamModel extends Team {
     required super.id,
     required super.managerId,
     required super.managerName,
+    super.membersCount,
     super.modifiedAt,
   });
 
@@ -14,6 +15,7 @@ class TeamModel extends Team {
       id: json['id'],
       managerId: json['managerId'],
       managerName: json['managerName'],
+      membersCount: json['membersCount'] ?? 0,
     );
   }
   Map<String, dynamic> toJson() {
@@ -31,6 +33,7 @@ class TeamModel extends Team {
       managerId: team.managerId,
       managerName: team.managerName,
       modifiedAt: team.modifiedAt,
+      membersCount: team.membersCount,
     );
   }
   TeamModel copyWith({
@@ -38,12 +41,14 @@ class TeamModel extends Team {
     String? managerId,
     String? managerName,
     DateTime? modifiedAt,
+    int? membersCount,
   }) {
     return TeamModel(
       id: id ?? this.id,
       managerId: managerId ?? this.managerId,
       managerName: managerName ?? this.managerName,
       modifiedAt: modifiedAt ?? this.modifiedAt,
+      membersCount: membersCount ?? this.membersCount,
     );
   }
 }

@@ -9,6 +9,7 @@ abstract class AuthRemoteDatasource {
   Future<void> signOut();
   Future<MyUserModel?> getCurrentUserDetails();
   Stream<User?> get watchAuthState;
+  Future<void> resetPassword(String email);
 }
 
 class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
@@ -92,4 +93,15 @@ class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
 
   @override
   Stream<User?> get watchAuthState => firebaseAuth.authStateChanges();
+
+  @override
+  Future<void> resetPassword(String email) async {
+    try {
+      await firebaseAuth.sendPasswordResetEmail(email: email);
+    } on FirebaseAuthException catch (e) {
+      throw ServerException(message: e.message);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
 }

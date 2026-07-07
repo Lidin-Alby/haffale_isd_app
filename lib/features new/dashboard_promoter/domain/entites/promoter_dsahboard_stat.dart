@@ -7,7 +7,7 @@ class PromoterDashboardStat {
   final int rejectedCount;
   final int approvedCount;
   final int paidCount;
-  final int unPaidCount;
+  // final int unPaidCount;
   final List<Bill> monthBills;
 
   PromoterDashboardStat({
@@ -18,6 +18,6 @@ class PromoterDashboardStat {
     required this.approvedCount,
     required this.paidCount,
     required this.monthBills,
-    required this.unPaidCount,
+    // required this.unPaidCount,
   });
 }

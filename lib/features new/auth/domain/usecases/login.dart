@@ -6,7 +6,7 @@ class Login {
   final AuthRepository authRepository;
 
   Login(this.authRepository);
-  Future<Result<MyUser>> call(String email, String password) {
+  Future<Result<MyUser>> call(String email, String password) async {
     return authRepository.login(email, password);
   }
 }

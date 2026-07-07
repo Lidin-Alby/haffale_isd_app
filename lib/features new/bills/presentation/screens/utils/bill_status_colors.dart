@@ -4,10 +4,7 @@ import 'package:isd_application/features%20new/bills/domain/enums/bill_status.da
 
 class BillStatusColors {
   // BillStatusColors._();
-  static (Color fore, Color back) getColor(BillStatus status, bool isPaid) {
-    if (isPaid) {
-      return (Color(0xff003FB1), Color(0xffDBE1FF));
-    }
+  static (Color fore, Color back) getColor(BillStatus status) {
     switch (status) {
       case BillStatus.pending:
         return (Color(0xff555F6D), Color(0xffD6E0F1));
@@ -16,6 +13,8 @@ class BillStatusColors {
 
       case BillStatus.rejected:
         return (Color(0xffBA1A1A), Color(0xffFFDAD6));
+      case BillStatus.paid:
+        return (Color(0xff003FB1), Color(0xffDBE1FF));
     }
   }
 }

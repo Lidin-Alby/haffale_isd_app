@@ -10,6 +10,9 @@ class MyTextField extends StatelessWidget {
     this.icon,
     this.controller,
     this.onChanged,
+    this.validator,
+    this.obscureText = false,
+    this.keyboardType,
   });
   final String? label;
   final Widget? icon;
@@ -17,6 +20,9 @@ class MyTextField extends StatelessWidget {
   final Color fillColor;
   final TextEditingController? controller;
   final Function(String value)? onChanged;
+  final String? Function(String? value)? validator;
+  final bool obscureText;
+  final TextInputType? keyboardType;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +39,11 @@ class MyTextField extends StatelessWidget {
             ),
           ),
 
-        TextField(
+        TextFormField(
+          validator: validator,
+          obscureText: obscureText,
+          keyboardType: keyboardType,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           onChanged: onChanged,
           controller: controller,
           decoration: InputDecoration(

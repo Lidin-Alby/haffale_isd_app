@@ -12,6 +12,12 @@ class SignupSuccess extends SignupState {
   SignupSuccess({required this.myUser});
 }
 
+class SignupValidationError extends SignupState {
+  final Map<String, String> fieldErrors;
+
+  SignupValidationError(this.fieldErrors);
+}
+
 class SignupError extends SignupState {
   final String? message;
 

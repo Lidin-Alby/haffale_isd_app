@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:isd_application/core/constants/my_font.dart';
 import 'package:isd_application/core/di/injection_container.dart';
 import 'package:isd_application/features%20new/incentive_assignment/presentation/bloc/assign_incentive_cubit.dart';
+import 'package:isd_application/features%20new/incentives/domain/entities/incentive.dart';
 import 'package:isd_application/features%20new/incentives/presentation/bloc/incentive/incentive_bloc.dart';
 import 'package:isd_application/shared/widgets/my_container.dart';
 
@@ -15,9 +16,16 @@ class ConfirmAssignmentDialog extends StatefulWidget {
 }
 
 class _ConfirmAssignmentDialogState extends State<ConfirmAssignmentDialog> {
-  final ValueNotifier<String?> onIncentiveSelected = ValueNotifier<String?>(
-    null,
-  );
+  final ValueNotifier<Incentive?> onIncentiveSelected =
+      ValueNotifier<Incentive?>(null);
+  late final IncentiveBloc incentiveBloc;
+
+  @override
+  void initState() {
+    incentiveBloc = sl<IncentiveBloc>()..add(FetchIncentivesEvent());
+    super.initState();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -59,7 +67,7 @@ class _ConfirmAssignmentDialogState extends State<ConfirmAssignmentDialog> {
             SizedBox(height: 24),
             Expanded(
               child: BlocProvider.value(
-                value: sl<IncentiveBloc>()..add(FetchIncentivesEvent()),
+                value: incentiveBloc,
                 child: BlocBuilder<IncentiveBloc, IncentiveState>(
                   builder: (context, state) {
                     switch (state) {
@@ -97,7 +105,7 @@ class _ConfirmAssignmentDialogState extends State<ConfirmAssignmentDialog> {
                                           ),
                                         ),
 
-                                        value: incentive.id,
+                                        value: incentive,
                                         // onFocusChange: (value) {
                                         // },
                                       ),
@@ -136,7 +144,8 @@ class _ConfirmAssignmentDialogState extends State<ConfirmAssignmentDialog> {
                                       context
                                           .read<AssignIncentiveCubit>()
                                           .onAssignIncentive(
-                                            onIncentiveSelected.value!,
+                                            onIncentiveSelected.value!.id,
+                                            onIncentiveSelected.value!.name,
                                           );
                                     },
                             child: Text('Confirm'),

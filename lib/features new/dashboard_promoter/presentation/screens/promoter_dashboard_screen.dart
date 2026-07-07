@@ -10,6 +10,7 @@ import 'package:isd_application/features%20new/dashboard_promoter/presentation/b
 import 'package:isd_application/features%20new/bills/presentation/screens/widgets/bill_card.dart';
 import 'package:isd_application/features%20new/dashboard_promoter/presentation/screens/widgets/color_coded_container.dart';
 import 'package:isd_application/features%20new/dashboard_promoter/presentation/screens/widgets/info_select_container.dart';
+import 'package:isd_application/shared/entities/my_user.dart';
 import 'package:isd_application/shared/widgets/my_drawer.dart';
 
 class PromoterDashboardScreen extends StatefulWidget {
@@ -24,6 +25,7 @@ class _PromoterDashboardScreenState extends State<PromoterDashboardScreen> {
   DateTime now = DateTime.now();
   late ValueNotifier<DateTime> dateNotifier;
   final ValueNotifier<bool> isSpotNotifier = ValueNotifier(false);
+  MyUser? myUser;
   String? uid;
   @override
   void initState() {
@@ -41,7 +43,8 @@ class _PromoterDashboardScreenState extends State<PromoterDashboardScreen> {
         child: BlocProvider(
           create: (context) {
             final authState = context.read<AuthBloc>().state;
-            uid = (authState as AuthSuccess).myUser.uid;
+            myUser = (authState as AuthSuccess).myUser;
+            uid = myUser!.uid;
             return sl<PromoterDashboardBloc>()..add(
               FetchPromoterDashboard(
                 uid: uid!,
@@ -225,6 +228,16 @@ class _PromoterDashboardScreenState extends State<PromoterDashboardScreen> {
                             ValueListenableBuilder(
                               valueListenable: isSpotNotifier,
                               builder: (context, value, child) {
+                                int selfTotalCount =
+                                    self.paidCount +
+                                    self.pendingCount +
+                                    self.rejectedCount +
+                                    self.approvedCount;
+                                int spotTotalCount =
+                                    spot.paidCount +
+                                    spot.pendingCount +
+                                    spot.rejectedCount +
+                                    spot.approvedCount;
                                 return Row(
                                   spacing: 16,
                                   children: [
@@ -235,8 +248,7 @@ class _PromoterDashboardScreenState extends State<PromoterDashboardScreen> {
                                         title: 'Myself',
                                         amount: self.allIncentiveAmt,
                                         progressValue:
-                                            self.paidCount /
-                                            (self.paidCount + self.unPaidCount),
+                                            self.paidCount / selfTotalCount,
                                         onTap: () {
                                           isSpotNotifier.value = false;
                                         },
@@ -249,8 +261,7 @@ class _PromoterDashboardScreenState extends State<PromoterDashboardScreen> {
                                         title: 'Spot',
                                         amount: spot.allIncentiveAmt,
                                         progressValue:
-                                            spot.paidCount /
-                                            (spot.paidCount + spot.unPaidCount),
+                                            spot.paidCount / spotTotalCount,
                                         onTap: () {
                                           isSpotNotifier.value = true;
                                         },
@@ -362,7 +373,9 @@ class _PromoterDashboardScreenState extends State<PromoterDashboardScreen> {
                                         context,
                                         MaterialPageRoute(
                                           builder:
-                                              (context) => AllBillsScreen(),
+                                              (context) => AllBillsScreen(
+                                                myUser: myUser,
+                                              ),
                                         ),
                                       ),
                                   child: Text('View All'),

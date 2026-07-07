@@ -12,9 +12,13 @@ class TeamRepositoryImpl implements TeamRepository {
   TeamRepositoryImpl(this.remoteDatasource);
 
   @override
-  Future<Result<void>> assignToTeam(List<String> uids, String teamId) async {
+  Future<Result<void>> assignToTeam(
+    List<String> uids,
+    String teamId,
+    String managerName,
+  ) async {
     try {
-      await remoteDatasource.assignPromoterToManager(uids, teamId);
+      await remoteDatasource.assignPromoterToManager(uids, teamId, managerName);
       return Success(null);
     } on ServerException catch (e) {
       return Error(ServerFailure(message: e.message));

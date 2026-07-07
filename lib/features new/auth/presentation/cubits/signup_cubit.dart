@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:isd_application/core/errors/failure.dart';
 import 'package:isd_application/core/utils/result.dart';
 import 'package:isd_application/shared/entities/my_user.dart';
 import 'package:isd_application/features%20new/auth/domain/usecases/signup.dart';
@@ -15,7 +16,11 @@ class SignupCubit extends Cubit<SignupState> {
       case Success<MyUser>(:final data):
         emit(SignupSuccess(myUser: data));
       case Error<MyUser>(:var failure):
-        emit(SignupError(failure.message));
+        if (failure is ValidationFailure) {
+          emit(SignupValidationError(failure.fieldErrors));
+        } else {
+          emit(SignupError(failure.message));
+        }
     }
   }
 }

@@ -5,8 +5,6 @@ class Bill {
   final String invoiceId;
   final List<SoldProduct> soldProducts;
   final DateTime soldDate;
-  final bool isPaid;
-
   final DateTime? uploadDate;
   final String? invoiceUrl;
   final String? fileName;
@@ -25,7 +23,6 @@ class Bill {
     required this.soldProducts,
     required this.soldDate,
     this.invoiceUrl,
-    this.isPaid = false,
     this.billStatus = BillStatus.pending,
     this.remarks,
     this.uploadDate,
@@ -36,4 +33,39 @@ class Bill {
     this.totalSaleValue = 0,
     this.transactionId,
   });
+  Bill copyWith({
+    String? invoiceId,
+    List<SoldProduct>? soldProducts,
+    DateTime? soldDate,
+    bool? isPaid,
+    DateTime? uploadDate,
+    String? invoiceUrl,
+    String? fileName,
+    BillStatus? billStatus,
+    String? remarks,
+    String? approvedBy,
+    double? totalBillIncentive,
+    bool? forSpot,
+    String? spotName,
+    double? totalSaleValue,
+    String? transactionId,
+  }) {
+    return Bill(
+      invoiceId: invoiceId ?? this.invoiceId,
+      soldProducts: soldProducts ?? this.soldProducts,
+      soldDate: soldDate ?? this.soldDate,
+      approvedBy: approvedBy ?? this.approvedBy,
+      billStatus: billStatus ?? this.billStatus,
+      fileName: fileName ?? this.fileName,
+      invoiceUrl: invoiceUrl ?? this.invoiceUrl,
+      // isPaid: isPaid ?? this.isPaid,
+      remarks: remarks ?? this.remarks,
+      totalBillIncentive: totalBillIncentive ?? this.totalBillIncentive,
+      uploadDate: uploadDate ?? this.uploadDate,
+      forSpot: forSpot ?? this.forSpot,
+      spotName: spotName ?? this.spotName,
+      totalSaleValue: totalSaleValue ?? this.totalSaleValue,
+      transactionId: transactionId ?? this.transactionId,
+    );
+  }
 }

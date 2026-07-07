@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:isd_application/core/constants/my_font.dart';
 import 'package:isd_application/core/di/injection_container.dart';
 import 'package:isd_application/features%20new/incentive_assignment/presentation/bloc/assign_incentive_cubit.dart';
-import 'package:isd_application/features%20new/incentive_assignment/presentation/bloc/promoters_bloc.dart';
+import 'package:isd_application/features%20new/promoters/presentation/bloc/promoters_bloc.dart';
 import 'package:isd_application/features%20new/incentive_assignment/presentation/screens/widgets/confirm_assignment_dialog.dart';
 import 'package:isd_application/shared/widgets/my_text_field.dart';
 import 'package:isd_application/features%20new/incentive_assignment/presentation/screens/widgets/promoter_with_checkbox.dart';
@@ -49,11 +49,9 @@ class _AssignIncentiveScreenState extends State<AssignIncentiveScreen> {
                       children: [
                         MyTextField(placeholder: 'Search Promoter'),
                         Expanded(
-                          child: BlocProvider(
-                            create:
-                                (context) =>
-                                    sl<PromotersBloc>()
-                                      ..add(FetchPromotersEvent()),
+                          child: BlocProvider.value(
+                            value:
+                                sl<PromotersBloc>()..add(FetchPromotersEvent()),
                             child: BlocBuilder<PromotersBloc, PromotersState>(
                               builder: (context, state) {
                                 switch (state) {
@@ -85,12 +83,44 @@ class _AssignIncentiveScreenState extends State<AssignIncentiveScreen> {
                                         return ListView.builder(
                                           itemCount: promoters.length,
                                           itemBuilder: (context, index) {
+                                            final promoter = promoters[index];
                                             return Padding(
+                                              key: ValueKey(promoter.uid),
                                               padding: const EdgeInsets.only(
                                                 bottom: 16.0,
                                               ),
-                                              child: PromoterWithCheckbox(
-                                                promoter: promoters[index],
+                                              child: BlocBuilder<
+                                                AssignIncentiveCubit,
+                                                AssignIncentiveState
+                                              >(
+                                                builder:
+                                                    (
+                                                      context,
+                                                      state,
+                                                    ) => PromoterWithCheckbox(
+                                                      icon:
+                                                          Icons
+                                                              .payments_outlined,
+
+                                                      assignedValue:
+                                                          promoter
+                                                              .incentiveName,
+                                                      selected: state
+                                                          .selectedUids
+                                                          .contains(
+                                                            promoter.uid,
+                                                          ),
+                                                      promoter: promoter,
+                                                      onChanged: (value) {
+                                                        context
+                                                            .read<
+                                                              AssignIncentiveCubit
+                                                            >()
+                                                            .toggle(
+                                                              promoter.uid,
+                                                            );
+                                                      },
+                                                    ),
                                               ),
                                             );
                                           },

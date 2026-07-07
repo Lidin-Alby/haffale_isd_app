@@ -4,7 +4,11 @@ import 'package:isd_application/features%20new/team_management/data/models/team_
 
 abstract class TeamRemoteDatasource {
   Future<TeamModel> createTeam(String uid, TeamModel team);
-  Future<void> assignPromoterToManager(List<String> uids, String teamId);
+  Future<void> assignPromoterToManager(
+    List<String> uids,
+    String teamId,
+    String managerName,
+  );
   Future<List<TeamModel>> getTeams();
   Future<void> deleteTeam(String teamId);
 }
@@ -29,13 +33,21 @@ class TeamRemoteDatasourceImpl implements TeamRemoteDatasource {
   }
 
   @override
-  Future<void> assignPromoterToManager(List<String> uids, String teamId) async {
+  Future<void> assignPromoterToManager(
+    List<String> uids,
+    String teamId,
+    String managerName,
+  ) async {
     try {
       final batch = firestore.batch();
       for (final uid in uids) {
         final docRef = firestore.collection('users').doc(uid);
-        batch.update(docRef, {'teamId': teamId});
+        batch.update(docRef, {'teamId': teamId, 'managerName': managerName});
       }
+      final teamRef = firestore.collection('teams').doc(teamId);
+      batch.update(teamRef, {
+        'membersCount': FieldValue.increment(uids.length),
+      });
       await batch.commit();
     } catch (e) {
       throw ServerException(message: e.toString());

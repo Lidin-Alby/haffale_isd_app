@@ -9,6 +9,7 @@ import 'package:isd_application/features%20new/incentives/domain/entities/produc
 import 'package:isd_application/features%20new/incentives/data/datasources/incentive_remote_datasource.dart';
 import 'package:isd_application/features%20new/incentives/domain/entities/incentive.dart';
 import 'package:isd_application/features%20new/incentives/domain/repositories/incentive_repository.dart';
+import 'package:isd_application/features%20new/incentives/domain/usecases/parse_categories_from_csv.dart';
 
 class IncentiveRepositoryImpl implements IncentiveRepository {
   final IncentiveRemoteDatasource remoteDatasource;
@@ -123,6 +124,21 @@ class IncentiveRepositoryImpl implements IncentiveRepository {
         productModel,
       );
       return Success(newModel);
+    } on ServerException catch (e) {
+      return Error(ServerFailure(message: e.message));
+    } catch (e) {
+      return Error(UnexpectedFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  Future<Result<void>> addCategoryBundle(
+    List<ParsedCategory> data,
+    String incentiveId,
+  ) async {
+    try {
+      await remoteDatasource.saveCategoriesAndProducts(data, incentiveId);
+      return Success(null);
     } on ServerException catch (e) {
       return Error(ServerFailure(message: e.message));
     } catch (e) {

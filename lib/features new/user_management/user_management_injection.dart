@@ -7,7 +7,7 @@ import 'package:isd_application/features%20new/user_management/domain/usecases/u
 import 'package:isd_application/features%20new/user_management/presentation/bloc/user_management_bloc.dart';
 
 void initUserManagement(GetIt sl) {
-  sl.registerFactory(() => UserManagementBloc(sl(), sl(), sl()));
+  sl.registerFactory(() => UserManagementBloc(sl(), sl(), sl(), sl()));
   sl.registerLazySingleton(() => UpdateUserRole(sl()));
   sl.registerLazySingleton<UserManagementRepository>(
     () => UserManagementRepositoryImpl(sl()),

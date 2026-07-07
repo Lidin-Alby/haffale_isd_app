@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:isd_application/core/errors/exception.dart';
 import 'package:isd_application/features%20new/bills/data/models/bill_model.dart';
+import 'package:isd_application/features%20new/bills/domain/enums/bill_status.dart';
 
 abstract class BillRemoteDatasource {
   Future<List<BillModel>> getBills(String uid);
@@ -15,6 +16,12 @@ abstract class BillRemoteDatasource {
     Function(double progress) onProgress,
   );
   Future<void> deleteBill(String uid, String invoiceId);
+  Future<void> updateBillStatus(
+    String uid,
+    String invoiceId,
+    BillStatus newStatus,
+    String? remarks,
+  );
 }
 
 class BillRemoteDatasourceImpl implements BillRemoteDatasource {
@@ -99,6 +106,27 @@ class BillRemoteDatasourceImpl implements BillRemoteDatasource {
           .collection('sales')
           .doc(invoiceId)
           .delete();
+    } on FirebaseException catch (e) {
+      throw ServerException(message: e.message);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<void> updateBillStatus(
+    String uid,
+    String invoiceId,
+    BillStatus newStatus,
+    String? remarks,
+  ) async {
+    try {
+      await firestore
+          .collection('users')
+          .doc(uid)
+          .collection('sales')
+          .doc(invoiceId)
+          .update({'billStatus': newStatus.name, 'remarks': remarks});
     } on FirebaseException catch (e) {
       throw ServerException(message: e.message);
     } catch (e) {

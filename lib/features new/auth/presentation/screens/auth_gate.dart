@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:isd_application/core/di/injection_container.dart';
+import 'package:isd_application/features%20new/dashboard_manager/presentation/screens/manager_dashboard_screen.dart';
 import 'package:isd_application/features%20new/dashboard_promoter/presentation/screens/promoter_dashboard_screen.dart';
 import 'package:isd_application/shared/entities/my_user.dart';
 import 'package:isd_application/features%20new/auth/presentation/bloc/auth_bloc.dart';
@@ -31,7 +31,7 @@ class AuthGate extends StatelessWidget {
       null => Scaffold(body: Center(child: Text('Unauthorised User'))),
       Role.user => PromoterDashboardScreen(),
       Role.admin => AdminDashboard(),
-      Role.manager => Text('Yet to Implement'),
+      Role.manager => ManagerDashboardScreen(),
     };
   }
 }
