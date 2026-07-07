@@ -112,12 +112,11 @@ class IncentiveRemoteDatasourrceImpl implements IncentiveRemoteDatasource {
     CategoryModel newCategory,
   ) async {
     try {
-      final docRef =
-          firestore
-              .collection('incentives')
-              .doc(incentiveId)
-              .collection('categories')
-              .doc();
+      final docRef = firestore
+          .collection('incentives')
+          .doc(incentiveId)
+          .collection('categories')
+          .doc(newCategory.name);
       final model = newCategory.copyWith(id: docRef.id);
       await docRef.set(model.toJson());
       return model;
@@ -145,14 +144,13 @@ class IncentiveRemoteDatasourrceImpl implements IncentiveRemoteDatasource {
     ProductModel newProduct,
   ) async {
     try {
-      final docRef =
-          firestore
-              .collection('incentives')
-              .doc(incentiveId)
-              .collection('categories')
-              .doc(categoryId)
-              .collection('products')
-              .doc();
+      final docRef = firestore
+          .collection('incentives')
+          .doc(incentiveId)
+          .collection('categories')
+          .doc(categoryId)
+          .collection('products')
+          .doc(newProduct.name);
       final model = newProduct.copyWith(id: docRef.id);
       await docRef.set(model.toJson());
       return model;
@@ -190,22 +188,23 @@ class IncentiveRemoteDatasourrceImpl implements IncentiveRemoteDatasource {
     try {
       final batch = firestore.batch();
       for (var d in data) {
-        final categoryRef =
-            firestore
-                .collection('incentives')
-                .doc(incentiveId)
-                .collection('categories')
-                .doc();
+        final categoryRef = firestore
+            .collection('incentives')
+            .doc(incentiveId)
+            .collection('categories')
+            .doc(d.category.name);
         final model = CategoryModel.fromEntity(
           d.category.copyWith(id: categoryRef.id),
         );
-        batch.set(categoryRef, model.toJson());
+        batch.set(categoryRef, model.toJson(), SetOptions(merge: true));
         for (final product in d.products) {
-          final productRef = categoryRef.collection('products').doc();
+          final productRef = categoryRef
+              .collection('products')
+              .doc(product.name);
           final productModel = ProductModel.fromEntity(
             product.copyWith(id: productRef.id),
           );
-          batch.set(productRef, productModel.toJson());
+          batch.set(productRef, productModel.toJson(), SetOptions(merge: true));
         }
       }
       await batch.commit();

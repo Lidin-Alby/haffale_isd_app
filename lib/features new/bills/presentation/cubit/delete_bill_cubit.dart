@@ -10,9 +10,14 @@ class DeleteBillCubit extends Cubit<DeleteBillState> {
   final PromoterDashboardBloc _promoterDashboardBloc;
   DeleteBillCubit(this._deleteBill, this._promoterDashboardBloc)
     : super(DeleteBillInitial());
-  Future<void> onDelete(String uid, String invoiceId, DateTime soldDate) async {
+  Future<void> onDelete(
+    String uid,
+    String invoiceId,
+    DateTime soldDate,
+    String invoiceUrl,
+  ) async {
     emit(DeleteBillProcessing());
-    final results = await _deleteBill(uid, invoiceId);
+    final results = await _deleteBill(uid, invoiceId, invoiceUrl);
     switch (results) {
       case Success<void>():
         emit(DeleteBillSuccess());

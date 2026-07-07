@@ -19,8 +19,8 @@ class ParseCategoriesFromCsv {
       final product = Product(
         name: row[1].toString(),
         defaultAmt: double.tryParse(row[2].toString()) ?? 0,
-        comboAmt: double.tryParse(row[2].toString()) ?? 0,
-        agingAmt: double.tryParse(row[2].toString()) ?? 0,
+        comboAmt: double.tryParse(row[3].toString()) ?? 0,
+        agingAmt: double.tryParse(row[4].toString()) ?? 0,
         id: '',
       );
       grouped.putIfAbsent(categoryName, () => []).add(product);

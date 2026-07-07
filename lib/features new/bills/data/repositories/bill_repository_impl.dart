@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:isd_application/core/errors/exception.dart';
 import 'package:isd_application/core/errors/failure.dart';
@@ -40,7 +40,8 @@ class BillRepositoryImpl implements BillRepository {
   @override
   Future<Result<Bill>> addBill(
     String uid,
-    File invoiceFile,
+    Uint8List invoiceBytes,
+    String filename,
     Bill newBill,
     Function(double progress) onProgress,
   ) async {
@@ -48,7 +49,8 @@ class BillRepositoryImpl implements BillRepository {
       final billModel = BillModel.fromEntity(newBill);
       final updatedModel = await remoteDatasource.addBill(
         uid,
-        invoiceFile,
+        invoiceBytes,
+        filename,
         billModel,
         onProgress,
       );
@@ -61,9 +63,13 @@ class BillRepositoryImpl implements BillRepository {
   }
 
   @override
-  Future<Result<void>> deleteBill(String uid, String invoiceId) async {
+  Future<Result<void>> deleteBill(
+    String uid,
+    String invoiceId,
+    String invoiceUrl,
+  ) async {
     try {
-      await remoteDatasource.deleteBill(uid, invoiceId);
+      await remoteDatasource.deleteBill(uid, invoiceId, invoiceUrl);
       return Success(null);
     } on ServerException catch (e) {
       return Error(ServerFailure(message: e.message));

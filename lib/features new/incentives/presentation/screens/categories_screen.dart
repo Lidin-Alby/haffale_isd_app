@@ -9,8 +9,13 @@ import 'package:isd_application/shared/widgets/my_text_field.dart';
 import 'package:isd_application/features%20new/incentives/presentation/screens/products_screen.dart';
 
 class CategoriesScreen extends StatefulWidget {
-  const CategoriesScreen({required this.incentiveId, super.key});
+  const CategoriesScreen({
+    required this.incentiveId,
+    super.key,
+    required this.incentiveName,
+  });
   final String incentiveId;
+  final String incentiveName;
 
   @override
   State<CategoriesScreen> createState() => _CategoriesScreenState();
@@ -22,7 +27,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Categories')),
+      appBar: AppBar(title: Text('${widget.incentiveName} Categories')),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

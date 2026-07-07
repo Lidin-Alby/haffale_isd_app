@@ -1,8 +1,7 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:isd_application/core/constants/my_font.dart';
 import 'package:isd_application/core/di/injection_container.dart';
 import 'package:isd_application/features%20new/auth/presentation/bloc/auth_bloc.dart';
@@ -32,7 +31,8 @@ class _NewBillScreenState extends State<NewBillScreen> {
   TextEditingController invoiceIdController = TextEditingController();
 
   late DateTime soldDate;
-  late XFile invoiceFile;
+  Uint8List? invoiceBytes;
+  String? filename;
   bool forSpot = false;
   final ValueNotifier<List<SoldProduct>> soldProductsNofifier = ValueNotifier([
    
@@ -200,8 +200,9 @@ class _NewBillScreenState extends State<NewBillScreen> {
                             ),
                           ),
                           InvoicePickWidget(
-                            onDone: (file) {
-                              invoiceFile = file!;
+                            onDone: (bytes, name) {
+                              invoiceBytes = bytes!;
+                              filename = name;
                             },
                           ),
                           BlocProvider(
@@ -257,7 +258,7 @@ class _NewBillScreenState extends State<NewBillScreen> {
                                                 soldDate: soldDate,
                                                 soldProducts:
                                                     soldProductsNofifier.value,
-                                                fileName: invoiceFile.name,
+                                                fileName: filename,
                                                 forSpot: forSpot,
                                                 spotName:
                                                     spotNameController.text
@@ -267,12 +268,9 @@ class _NewBillScreenState extends State<NewBillScreen> {
                                                   .read<UploadBillCubit>()
                                                   .uploadBill(
                                                     myUser!.uid,
-                                                    File(invoiceFile.path),
+                                                    invoiceBytes!,
                                                     bill,
-                                                    // (p) {
-                                                    //   print(p);
-                                                    //   progress = p;
-                                                    // },
+                                                    filename!,
                                                   );
                                             },
                                             label: Text('Save Bill'),

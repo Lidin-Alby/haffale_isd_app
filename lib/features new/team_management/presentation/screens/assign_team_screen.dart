@@ -38,7 +38,6 @@ class _AssignTeamScreenState extends State<AssignTeamScreen> {
                       placeholder: 'Search promoters',
                       icon: Icon(Icons.search),
                       onChanged: (value) {
-                        print(value);
                         searchQueryNotifier.value = value;
                       },
                     ),

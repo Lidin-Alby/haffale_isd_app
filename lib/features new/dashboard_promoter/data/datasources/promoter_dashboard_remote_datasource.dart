@@ -34,6 +34,7 @@ class PromoterDashboardRemoteDatasourceImpl
       final selfDateQuery = selfQuery
           .where('soldDate', isGreaterThanOrEqualTo: startDate)
           .where('soldDate', isLessThanOrEqualTo: endDate);
+
       final spotQuery = firestore
           .collection('users')
           .doc(uid)
@@ -90,7 +91,6 @@ class PromoterDashboardRemoteDatasourceImpl
         selfDateQuery.get(),
         spotDateQuery.get(),
       ]);
-
       final [
         AggregateQuerySnapshot selfAllIncentiveAmtSnap,
         AggregateQuerySnapshot selfSaleValueSnap,
@@ -116,9 +116,10 @@ class PromoterDashboardRemoteDatasourceImpl
         paidCount: selfPaidCountSnap.count ?? 0,
         pendingCount: selfPendingCountSnap.count ?? 0,
         rejectedCount: selfRejectedCountSnap.count ?? 0,
-        saleValue: selfSaleValueSnap.getSum('totalSaleValue') ?? 0,
+        saleValue: (selfSaleValueSnap.getSum('totalSaleValue') ?? 0).toDouble(),
         allIncentiveAmt:
-            selfAllIncentiveAmtSnap.getSum('totalBillIncentive') ?? 0,
+            (selfAllIncentiveAmtSnap.getSum('totalBillIncentive') ?? 0)
+                .toDouble(),
         monthBills:
             selfMonthBillsSnap.docs
                 .map((e) => BillModel.fromJson(e.data()))
@@ -130,14 +131,16 @@ class PromoterDashboardRemoteDatasourceImpl
         paidCount: spotPaidCountSnap.count ?? 0,
         pendingCount: spotPendingCountSnap.count ?? 0,
         rejectedCount: spotRejectedCountSnap.count ?? 0,
-        saleValue: spotSaleValueSnap.getSum('totalSaleValue') ?? 0,
+        saleValue: (spotSaleValueSnap.getSum('totalSaleValue') ?? 0).toDouble(),
         allIncentiveAmt:
-            spotAllIncentiveAmtSnap.getSum('totalBillIncentive') ?? 0,
+            (spotAllIncentiveAmtSnap.getSum('totalBillIncentive') ?? 0)
+                .toDouble(),
         monthBills:
             spotMonthBillsSnap.docs
                 .map((e) => BillModel.fromJson(e.data()))
                 .toList(),
       );
+
       return PromoterDashboard(self: self, spot: spot);
     } catch (e) {
       throw ServerException(message: e.toString());

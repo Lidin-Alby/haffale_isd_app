@@ -4,9 +4,10 @@ import 'package:intl/intl.dart';
 import 'package:isd_application/core/constants/my_font.dart';
 import 'package:isd_application/core/di/injection_container.dart';
 import 'package:isd_application/features%20new/auth/presentation/bloc/auth_bloc.dart';
-import 'package:isd_application/features%20new/bills/presentation/screens/all_bills_screen.dart';
 import 'package:isd_application/features%20new/dashboard_manager/presentation/bloc/manager_dashboard_bloc.dart';
+import 'package:isd_application/features%20new/dashboard_manager/presentation/screens/my_all_promoters.dart';
 import 'package:isd_application/features%20new/dashboard_manager/presentation/screens/widgets/csv_download_dialog.dart';
+import 'package:isd_application/features%20new/dashboard_manager/presentation/screens/widgets/promoter_card.dart';
 import 'package:isd_application/shared/entities/my_user.dart';
 import 'package:isd_application/shared/widgets/my_container.dart';
 import 'package:isd_application/shared/widgets/my_drawer.dart';
@@ -183,7 +184,16 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
                                   ),
                                 ),
                                 TextButton(
-                                  onPressed: () {},
+                                  onPressed:
+                                      () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder:
+                                              (context) => MyAllPromoters(
+                                                teamId: myUser!.teamId!,
+                                              ),
+                                        ),
+                                      ),
                                   style: TextButton.styleFrom(
                                     padding: EdgeInsets.zero,
                                     visualDensity: VisualDensity(vertical: -3),
@@ -215,76 +225,8 @@ class _ManagerDashboardScreenState extends State<ManagerDashboardScreen> {
                                 itemBuilder: (context, index) {
                                   final promoter =
                                       managerDashboard.promoters[index];
-                                  return InkWell(
-                                    borderRadius: BorderRadius.circular(8),
-                                    onTap:
-                                        () => Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder:
-                                                (context) => AllBillsScreen(
-                                                  myUser: promoter.myUser,
-                                                ),
-                                          ),
-                                        ),
-                                    child: Ink(
-                                      padding: EdgeInsets.all(16),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                promoter.myUser.fullName,
-                                                style: myFont.copyWith(
-                                                  fontWeight: FontWeight.bold,
-                                                  fontSize: 16,
-                                                ),
-                                              ),
-                                              Text(
-                                                '${promoter.pending} Pending',
-                                                style: myFont.copyWith(
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: 12,
-                                                  color: Color(0xff434654),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          Spacer(),
-                                          Column(
-                                            children: [
-                                              Text(
-                                                'Total Value',
-                                                style: myFont.copyWith(
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: 12,
-                                                  color: Color(0xff434654),
-                                                ),
-                                              ),
-                                              Text(
-                                                '₹${promoter.saleValue}',
-                                                style: myFont.copyWith(
-                                                  fontWeight: FontWeight.bold,
-                                                  fontSize: 16,
-                                                  color:
-                                                      Theme.of(
-                                                        context,
-                                                      ).colorScheme.primary,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          SizedBox(width: 16),
-                                          Icon(Icons.arrow_forward_ios),
-                                        ],
-                                      ),
-                                    ),
+                                  return PromoterCard(
+                                    promoterSummary: promoter,
                                   );
                                 },
                               ),

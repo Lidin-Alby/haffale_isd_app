@@ -53,8 +53,10 @@ class IncentiveCard extends StatelessWidget {
                           context,
                           MaterialPageRoute(
                             builder:
-                                (context) =>
-                                    CategoriesScreen(incentiveId: incentive.id),
+                                (context) => CategoriesScreen(
+                                  incentiveId: incentive.id,
+                                  incentiveName: incentive.name,
+                                ),
                           ),
                         ),
                     child: Text('Manage'),

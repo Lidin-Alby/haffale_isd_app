@@ -5,7 +5,7 @@ class DeleteBill {
   final BillRepository repository;
 
   DeleteBill(this.repository);
-  Future<Result<void>> call(String uid, String invoiceId) {
-    return repository.deleteBill(uid, invoiceId);
+  Future<Result<void>> call(String uid, String invoiceId, String invoiceUrl) {
+    return repository.deleteBill(uid, invoiceId, invoiceUrl);
   }
 }

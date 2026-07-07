@@ -60,24 +60,20 @@ class CsvExporter {
     }
     final csv = const ListToCsvConverter().convert(rows);
     final filename = 'users_data_${DateTime.now().millisecondsSinceEpoch}.csv';
-    try {
-      if (kIsWeb) {
-        await FileSaver.instance.saveFile(
-          name: filename,
-          bytes: Uint8List.fromList(csv.codeUnits),
-          fileExtension: 'csv',
-          mimeType: MimeType.csv,
-        );
-      } else {
-        final String path = '/storage/emulated/0/Download/$filename';
+    if (kIsWeb) {
+      await FileSaver.instance.saveFile(
+        name: filename,
+        bytes: Uint8List.fromList(csv.codeUnits),
+        fileExtension: 'csv',
+        mimeType: MimeType.csv,
+      );
+    } else {
+      final String path = '/storage/emulated/0/Download/$filename';
 
-        final File file = File(path);
-        await file.writeAsString(csv);
-        return path;
-      }
-      return null;
-    } catch (e) {
-      print(e.toString());
+      final File file = File(path);
+      await file.writeAsString(csv);
+      return path;
     }
+    return null;
   }
 }

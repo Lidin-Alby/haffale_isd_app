@@ -21,7 +21,7 @@ class PromoterDashboardRepositoryImpl implements PromoterDashboardRepository {
       );
       return Success(result);
     } on ServerException catch (e) {
-      return Error(ServerFailure(message: e.toString()));
+      return Error(ServerFailure(message: e.message));
     } catch (e) {
       return Error(UnexpectedFailure(message: e.toString()));
     }

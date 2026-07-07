@@ -27,7 +27,7 @@ initIncentives(GetIt sl) {
 
   sl.registerLazySingleton(() => IncentiveBloc(sl()));
   sl.registerLazySingleton(() => CategoryBloc(sl(), sl()));
-  sl.registerFactory(() => ProductBloc(sl(), sl()));
+  sl.registerLazySingleton(() => ProductBloc(sl(), sl()));
 
   sl.registerLazySingleton(() => GetIncentives(sl()));
   sl.registerLazySingleton(() => GetCategories(sl()));

@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:isd_application/core/utils/result.dart';
 import 'package:isd_application/features%20new/bills/domain/entities/bill.dart';
@@ -9,11 +9,16 @@ abstract class BillRepository {
   Future<Result<Bill>> getBillDetails(String uid, String invoiceId);
   Future<Result<Bill>> addBill(
     String uid,
-    File invoiceFile,
+    Uint8List invoiceBytes,
+    String filename,
     Bill newBill,
     Function(double progress) onProgress,
   );
-  Future<Result<void>> deleteBill(String uid, String invoiceId);
+  Future<Result<void>> deleteBill(
+    String uid,
+    String invoiceId,
+    String invoiceUrl,
+  );
   Future<Result<void>> updateBillStatus(
     String uid,
     String invoiceId,

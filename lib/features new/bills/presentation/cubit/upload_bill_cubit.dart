@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:isd_application/core/utils/result.dart';
@@ -14,9 +14,14 @@ class UploadBillCubit extends Cubit<UploadBillState> {
   UploadBillCubit(this.addBill, this._promoterDashboardBloc)
     : super(UploadBillInitial());
 
-  void uploadBill(String uid, File file, Bill bill) async {
+  void uploadBill(
+    String uid,
+    Uint8List fileBytes,
+    Bill bill,
+    String filename,
+  ) async {
     emit(UploadingBill(0));
-    final results = await addBill(uid, file, bill, (progress) {
+    final results = await addBill(uid, fileBytes, filename, bill, (progress) {
       emit(UploadingBill(progress));
     });
     switch (results) {

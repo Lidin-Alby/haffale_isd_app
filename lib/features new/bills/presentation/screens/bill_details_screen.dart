@@ -278,6 +278,7 @@ class _BillDetailsScreenState extends State<BillDetailsScreen> {
                               myUser!.uid,
                               bill.invoiceId,
                               bill.soldDate,
+                              bill.invoiceUrl!,
                             );
                           },
                           icon: Icon(Icons.delete_outlined),

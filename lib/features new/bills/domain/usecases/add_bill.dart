@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:isd_application/core/utils/result.dart';
 import 'package:isd_application/features%20new/bills/domain/entities/bill.dart';
@@ -10,10 +10,11 @@ class AddBill {
   AddBill(this.repository);
   Future<Result<Bill>> call(
     String uid,
-    File invoiceFile,
+    Uint8List invoiceBytes,
+    String filename,
     Bill newBill,
     Function(double progress) onProgress,
   ) {
-    return repository.addBill(uid, invoiceFile, newBill, onProgress);
+    return repository.addBill(uid, invoiceBytes, filename, newBill, onProgress);
   }
 }

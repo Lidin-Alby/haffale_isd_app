@@ -9,14 +9,15 @@ import 'package:printing/printing.dart';
 
 class InvoicePickWidget extends StatefulWidget {
   const InvoicePickWidget({super.key, required this.onDone});
-  final Function(XFile? file) onDone;
+  final Function(Uint8List? fileBytes, String? filename) onDone;
 
   @override
   State<InvoicePickWidget> createState() => _InvoicePickWidgetState();
 }
 
 class _InvoicePickWidgetState extends State<InvoicePickWidget> {
-  final ValueNotifier<XFile?> invoiceNotifier = ValueNotifier(null);
+  final ValueNotifier<Uint8List?> invoiceNotifier = ValueNotifier(null);
+  String? filename;
   Future<Uint8List?> rasturePdf(Uint8List pdfbytes) async {
     await for (final page in Printing.raster(pdfbytes, pages: [0], dpi: 100)) {
       return page.toPng();
@@ -44,34 +45,20 @@ class _InvoicePickWidgetState extends State<InvoicePickWidget> {
             ),
             child: ValueListenableBuilder(
               valueListenable: invoiceNotifier,
-              builder: (context, value, child) {
-                if (value != null) {
-                  return FutureBuilder(
-                    future: value.readAsBytes(),
-                    builder: (context, snapshot) {
-                      if (snapshot.hasData) {
-                        final data = snapshot.data;
-                        if (value.name.toLowerCase().endsWith('.pdf')) {
-                          return FutureBuilder(
-                            future: rasturePdf(data!),
-                            builder:
-                                (context, pdfSnap) =>
-                                    pdfSnap.hasData
-                                        ? Image.memory(pdfSnap.data!)
-                                        : Center(
-                                          child: CircularProgressIndicator(),
-                                        ),
-                          );
-                        } else {
-                          return Image.memory(
-                            snapshot.data!,
-                            fit: BoxFit.cover,
-                          );
-                        }
-                      }
-                      return Center(child: CircularProgressIndicator());
-                    },
-                  );
+              builder: (context, data, child) {
+                if (data != null) {
+                  if (filename != null &&
+                      filename!.toLowerCase().endsWith('.pdf')) {
+                    return FutureBuilder(
+                      future: rasturePdf(data),
+                      builder:
+                          (context, pdfSnap) =>
+                              pdfSnap.hasData
+                                  ? Image.memory(pdfSnap.data!)
+                                  : Center(child: CircularProgressIndicator()),
+                    );
+                  }
+                  return Image.memory(data, fit: BoxFit.cover);
                 }
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 48.0),
@@ -107,8 +94,11 @@ class _InvoicePickWidgetState extends State<InvoicePickWidget> {
                     final image = await ImagePicker().pickImage(
                       source: ImageSource.camera,
                     );
-                    invoiceNotifier.value = image;
-                    widget.onDone(image);
+                    if (image == null) return;
+                    filename = image.name;
+                    final bytes = await image.readAsBytes();
+                    invoiceNotifier.value = bytes;
+                    widget.onDone(bytes, filename);
                   },
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16.0),
@@ -132,11 +122,15 @@ class _InvoicePickWidgetState extends State<InvoicePickWidget> {
                   onPressed: () async {
                     final result = await FilePicker.platform.pickFiles(
                       type: FileType.custom,
+                      withData: true,
                       allowedExtensions: ['pdf', 'jpg', 'webp', 'jpeg'],
                     );
+                    final picked = result?.files.first;
+                    if (picked == null) return;
+                    filename = picked.name;
 
-                    invoiceNotifier.value = result?.files.first.xFile;
-                    widget.onDone(invoiceNotifier.value);
+                    invoiceNotifier.value = picked.bytes;
+                    widget.onDone(invoiceNotifier.value, filename);
                   },
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16.0),

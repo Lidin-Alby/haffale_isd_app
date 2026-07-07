@@ -14,6 +14,7 @@ abstract class ManagerDashboardRemoteDatasource {
     DateTime startDate,
     DateTime endDate,
   );
+  Future<List<PromoterSummaryModel>> getMyPromoters(String teamId);
 }
 
 class ManagerDashboardRemoteDatasourceImpl
@@ -99,6 +100,42 @@ class ManagerDashboardRemoteDatasourceImpl
         }),
       );
       return data;
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<List<PromoterSummaryModel>> getMyPromoters(String teamId) async {
+    try {
+      final promotersSnapshot =
+          await firestore
+              .collection('users')
+              .where('teamId', isEqualTo: teamId)
+              .where('role', isEqualTo: 'user')
+              .limit(10)
+              .get();
+
+      List<PromoterSummaryModel> promoterSummaries = await Future.wait(
+        promotersSnapshot.docs.map((doc) async {
+          final salesRef = doc.reference.collection('sales');
+          final totalSaleValueSnap =
+              await salesRef.aggregate(sum('totalSaleValue')).get();
+          final pendingSnap =
+              await salesRef
+                  .where('billStatus', isEqualTo: 'pending')
+                  .count()
+                  .get();
+          final userSale = totalSaleValueSnap.getSum('totalSaleValue') ?? 0;
+          final userPending = pendingSnap.count ?? 0;
+          return PromoterSummaryModel(
+            myUser: MyUserModel.fromJson(doc.data()),
+            pending: userPending,
+            saleValue: userSale,
+          );
+        }),
+      );
+      return promoterSummaries;
     } catch (e) {
       throw ServerException(message: e.toString());
     }

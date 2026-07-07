@@ -13,10 +13,10 @@ class SoldProductModel extends SoldProduct {
     return SoldProductModel(
       categoryName: json['categoryName'],
       productName: json['productName'],
-      incentiveAmt: json['incentiveAmt'].toDouble(),
+      incentiveAmt: (json['incentiveAmt'] as num).toDouble(),
 
       qty: json['qty'],
-      value: json['value'] ?? 0,
+      value: (json['value'] as num?)?.toDouble() ?? 0,
     );
   }
   Map toJson() {

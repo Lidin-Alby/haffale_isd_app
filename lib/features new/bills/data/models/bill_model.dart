@@ -38,9 +38,9 @@ class BillModel extends Bill {
       approvedBy: json['approvedBy'],
       forSpot: json['forSpot'],
       spotName: json['spotName'],
-      totalBillIncentive: json['totalBillIncentive'],
-      totalSaleValue: json['totalSaleValue'],
-      transactionId: json['transationId'],
+      totalBillIncentive: (json['totalBillIncentive'] as num?)?.toDouble() ?? 0,
+      totalSaleValue: (json['totalSaleValue'] as num?)?.toDouble() ?? 0,
+      transactionId: json['transactionId'],
     );
   }
 
@@ -65,8 +65,8 @@ class BillModel extends Bill {
       'remarks': remarks,
       'spotName': spotName,
       'forSpot': forSpot,
-      'totalBillIncentive': incentive,
-      'totalSaleValue': value,
+      'totalBillIncentive': incentive.toDouble(),
+      'totalSaleValue': value.toDouble(),
       'transactionId': transactionId,
     };
   }

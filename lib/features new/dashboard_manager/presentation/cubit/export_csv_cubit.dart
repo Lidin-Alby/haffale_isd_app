@@ -27,6 +27,5 @@ class ExportCsvCubit extends Cubit<ExportCsvState> {
       case Error<List<CsvStructure>>(:var failure):
         emit(state.copyWith(error: failure.message, status: CsvStatus.error));
     }
-    ;
   }
 }
